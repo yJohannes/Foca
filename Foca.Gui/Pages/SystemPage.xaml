@@ -1,0 +1,250 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Foca.Pages.SystemPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Foca.Pages"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:foca="using:Foca.Controls"
+    mc:Ignorable="d"
+    NavigationCacheMode="Required">
+
+
+    <ScrollViewer
+        HorizontalContentAlignment="Center"
+        VerticalScrollBarVisibility="Auto">
+
+        <Grid>
+
+            <StackPanel Spacing="2"
+                    Margin="20, 24"
+                    MaxWidth="1000">
+
+                <TextBlock
+                    Text="System"
+                    Style="{StaticResource FocaTitleTextBlockStyle}" />
+
+                <TextBlock
+                    Text="Controls"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+                <controls:SettingsExpander x:Name="settingsCard33223"
+                               VerticalAlignment="Top"
+                               Header="Hotkeys"
+                               Description="Configure hotkeys for the overlay."
+                               IsEnabled="True"
+                               IsExpanded="True">
+                    
+                    <controls:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xF73D;" />
+                    </controls:SettingsExpander.HeaderIcon>
+
+                    <controls:SettingsExpander.Items>
+
+                        <controls:SettingsCard
+                            Header="Toggle overlay visibility"
+                            Description="Show and hide the overlay.">
+
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xED1A;" />
+                            </controls:SettingsCard.HeaderIcon>
+
+                            <foca:HotkeyPicker
+                                Width="200"
+                                HotkeyChanged="VisibilityHotkeyChanged"/>
+
+                        </controls:SettingsCard>
+
+                        <controls:SettingsCard
+                            Header="Quit overlay"
+                            Description="Stops the overlay process.">
+
+                            <controls:SettingsCard.HeaderIcon>
+                                <SymbolIcon Symbol="Cancel" />
+                            </controls:SettingsCard.HeaderIcon>
+
+                            <foca:HotkeyPicker
+                                Width="200"
+                                HotkeyChanged="QuitHotkeyChanged"/>
+
+
+                        </controls:SettingsCard>
+
+
+
+                    </controls:SettingsExpander.Items>
+                    
+                </controls:SettingsExpander>
+
+
+
+                <TextBlock
+                    Text="Appearance and behavior"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+                
+                <controls:SettingsCard
+                    Header="App language"
+                    Description="If your language is not listed, it will default to English.">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <SymbolIcon Symbol="Globe" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ComboBox Header=""
+                              PlaceholderText=""
+                              Width="120"
+                              SelectedIndex="1"
+                              SelectionChanged="LanguageComboBox_SelectionChanged">
+
+                        <x:String>System</x:String>
+                        <x:String>English</x:String>
+                        <x:String>suomi</x:String>
+                    </ComboBox>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    Header="App theme"
+                    Description="Select the application theme.">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE790;"/>
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <StackPanel Orientation="Horizontal" Spacing="0">
+
+                        <ToggleButton
+                            x:Name="AppSystemThemeButton"
+                            Content="System"
+                            Click="AppThemeButton_Click"
+                            CornerRadius="8,0,0,8"/>
+
+                        <ToggleButton
+                            x:Name="AppLightThemeButton"
+                            Content="Light"
+                            Click="AppThemeButton_Click"
+                            CornerRadius="0,0,0,0"
+                            Margin="-1,0,0,0"/>
+
+                        <ToggleButton
+                            x:Name="AppDarkThemeButton"
+                            Content="Dark"
+                            Click="AppThemeButton_Click"
+                            Margin="-1,0,0,0"
+                            CornerRadius="0,8,8,0"/>
+
+
+
+                    </StackPanel>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    Header="Launch on startup">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xF71C;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <controls:SettingsCard.Description>
+                        <TextBlock TextWrapping="Wrap">
+                        <Run Text="Start the overlay minimized to the tray when you log in to Windows. If this option is unavailable, enable the app in " />
+                        <Hyperlink NavigateUri="ms-settings:startupapps">
+                            <Run Text="Startup Apps FIX THIS LATER WITH RequestNavigate=Hyperlink_RequestNavigate" />
+                        </Hyperlink>
+                        <Run Text="." />
+                        </TextBlock>
+                    </controls:SettingsCard.Description>
+
+                    <ToggleSwitch x:Name="NotificationsSwitch"/>
+
+                </controls:SettingsCard>
+
+
+                <controls:SettingsCard
+                    Header="Send anonymous usage data"
+                    Description="Help improve the app by sending anonymous diagnostics (crashes, app version, Windows version, and feature usage). No personal information is collected.">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xEBE8;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ToggleSwitch x:Name="SendAnonymousDataSwitch"/>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    Header="Hide the overlay if ???"
+                    Description="Prevents bottom text">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE944;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ToggleSwitch x:Name="Noiewfjawo2"/>
+
+                </controls:SettingsCard>
+
+                <TextBlock
+                    Text="Updates"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+                <controls:SettingsCard
+                    Header="Automatically check for updates"
+                    Description="">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE944;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ToggleSwitch x:Name="Noiewfjawo3"/>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    Header="Automatically install updates"
+                    Description="">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE944;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ToggleSwitch x:Name="Noiewfjawo4"/>
+
+                </controls:SettingsCard>
+
+
+
+                <TextBlock
+                    Text="Back up and restore"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+                <controls:SettingsCard
+                    Header="Back up and restore your settings">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE777;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+
+                        <Button
+                            Content="Export Settings" />
+
+                        <Button
+                            Content="Import Settings" />
+
+                    </StackPanel>
+
+                </controls:SettingsCard>
+
+            </StackPanel>
+
+        </Grid>
+
+    </ScrollViewer>
+    
+</Page>

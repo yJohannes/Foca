@@ -1,0 +1,350 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Foca.Pages.OverlayPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Foca.Pages"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    mc:Ignorable="d"
+    NavigationCacheMode="Required">
+
+    <ScrollViewer
+        VerticalScrollBarVisibility="Auto"
+        HorizontalContentAlignment="Center">
+
+        <Grid>
+
+            <StackPanel Spacing="2"
+                    Margin="20, 24"
+                    MaxWidth="1000">
+
+                <TextBlock
+                Text="Overlay"
+                Style="{StaticResource FocaTitleTextBlockStyle}" />
+
+            <TextBlock
+                Text="Appearance"
+                Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+                <controls:SettingsCard
+                Header="Overlay opacity"
+                Description="Adjust the overlay opacity.">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE890;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <Slider
+                    x:Name="OverlayOpacitySlider"
+                    Minimum="0"
+                    Maximum="100"
+                    Value="0"
+                    ValueChanged="OverlayOpacitySlider_ValueChanged"/>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsExpander
+                    VerticalAlignment="Top"
+                    Header="Backdrop material"
+                    Description="Select the window backdrop. Hover the material for more info."
+                    IsEnabled="True"
+                    IsExpanded="True">
+
+                    <controls:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xF158;" />
+                    </controls:SettingsExpander.HeaderIcon>
+
+                    <controls:SettingsExpander.Content>
+
+                        <StackPanel Orientation="Horizontal" Spacing="0">
+
+
+                            <ToggleButton
+                                x:Name="BackdropOpaqueButton"
+                                Content="Opaque"
+                                Click="BackdropMaterialButton_Click"
+                                CornerRadius="8,0,0,8">
+
+                                <ToolTipService.ToolTip>
+                                    <ToolTip>
+                                        <TextBlock Text="Can be used for basic dimming and/or tinting the background."
+                                            TextWrapping="Wrap"
+                                            MaxWidth="250"/>
+                                    </ToolTip>
+                                </ToolTipService.ToolTip>
+                            </ToggleButton>
+
+                            <ToggleButton
+                                x:Name="BackdropAcrylicButton"
+                                Content="Acrylic"
+                                Click="BackdropMaterialButton_Click"
+                                CornerRadius="0,0,0,0"
+                                Margin="-1,0,0,0">
+
+                                <ToolTipService.ToolTip>
+                                    <ToolTip>
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Uses the native Acrylic backdrop. Can be used for dimming, tinting and blurring."
+                                                TextWrapping="Wrap"
+                                                MaxWidth="250"/>
+
+                                            <TextBlock Text="Recommended to use with Overlay Opacity at 100%."
+                                                TextWrapping="Wrap"
+                                                MaxWidth="250"/>
+                                        </StackPanel>
+                                    </ToolTip>
+                                </ToolTipService.ToolTip>
+
+                            </ToggleButton>
+                            
+                            <ToggleButton
+                                x:Name="BackdropBlurButton"
+                                Content="Blur"
+                                Click="BackdropMaterialButton_Click"
+                                CornerRadius="0,8,8,0">
+
+                                <ToolTipService.ToolTip>
+                                    <ToolTip>
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="Uses the DWM blur backdrop. Can be used for dimming, tinting and blurring."
+                                            TextWrapping="Wrap"
+                                            MaxWidth="250"/>
+                                            
+                                            <TextBlock Text="Recommended to use with Overlay Opacity at 100%."
+                                                TextWrapping="Wrap"
+                                                MaxWidth="250"/>
+                                        </StackPanel>
+                                    </ToolTip>
+                                </ToolTipService.ToolTip>
+
+                            </ToggleButton>
+
+                        </StackPanel>
+
+                    </controls:SettingsExpander.Content>
+
+                    <controls:SettingsExpander.Items>
+
+                        <controls:SettingsCard
+                            Header="Acrylic opacity"
+                            Description="Adjust the see-through effect on Acrylic material.">
+
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xEDA8;" />
+                            </controls:SettingsCard.HeaderIcon>
+
+                            <Slider
+                            x:Name="AcrylicStrengthSlider"
+                            Minimum="0"
+                            Maximum="100"
+                            Value="75"
+                            ValueChanged="AcrylicStrengthSlider_ValueChanged"/>
+
+                        </controls:SettingsCard>
+
+                    </controls:SettingsExpander.Items>
+            </controls:SettingsExpander>
+
+            <controls:SettingsExpander
+                VerticalAlignment="Top"
+                Header="Overlay theme"
+                Description="Choose the overlay theme."
+                IsEnabled="True"
+                IsExpanded="True">
+
+                <controls:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </controls:SettingsExpander.HeaderIcon>
+
+                <controls:SettingsExpander.Content>
+                    <StackPanel Orientation="Horizontal" Spacing="0">
+
+                        <ToggleButton
+                            x:Name="SystemButton"
+                            Content="System"
+                            Click="ThemeButton_Click"
+                            CornerRadius="8,0,0,8"/>
+
+                        <ToggleButton
+                            x:Name="LightButton"
+                            Content="Light"
+                            Click="ThemeButton_Click"
+                            CornerRadius="0,0,0,0"
+                            Margin="-1,0,0,0"/>
+
+                        <ToggleButton
+                            x:Name="DarkButton"
+                            Content="Dark"
+                            Click="ThemeButton_Click"
+                            Margin="-1,0,0,0"
+                            CornerRadius="0,8,8,0"/>
+
+                    </StackPanel>
+                </controls:SettingsExpander.Content>
+
+                <controls:SettingsExpander.Items>
+
+                        <controls:SettingsCard
+                            Header="Dark mode color"
+                            Description="">
+
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE708;" />
+                            </controls:SettingsCard.HeaderIcon>
+
+                            <StackPanel Orientation="Horizontal" Spacing="0">
+
+                                <Button
+                                    Content="Choose"
+                                    Height="32"
+                                    BorderThickness="1,1,0,1"
+                                    CornerRadius="4,0,0,4">
+
+                                    <Button.Flyout>
+
+                                        <Flyout>
+                                            <Flyout.SystemBackdrop>
+                                                <DesktopAcrylicBackdrop/>
+                                            </Flyout.SystemBackdrop>
+
+                                            <Grid
+                                                Margin="-40,-40,-40,-40"
+                                                RenderTransformOrigin="0.5,0.5">
+
+                                                <Grid.RenderTransform>
+                                                    <ScaleTransform ScaleX="0.8" ScaleY="0.8"/>
+                                                </Grid.RenderTransform>
+
+                                                <ColorPicker
+                                                    x:Name="OverlayColorPickerDark"
+                                                    ColorSpectrumShape="Box"
+                                                    IsMoreButtonVisible="False"
+                                                    IsColorSliderVisible="True"
+                                                    IsColorChannelTextInputVisible="False"
+                                                    IsHexInputVisible="True"
+                                                    IsAlphaEnabled="False"
+                                                    IsAlphaSliderVisible="True"
+                                                    IsAlphaTextInputVisible="True"
+                                                    ColorChanged="OverlayColorPickerDark_ColorChanged">
+                                                </ColorPicker>
+                                                
+                                            </Grid>
+
+                                        </Flyout>
+
+                                    </Button.Flyout>
+
+                                </Button>
+
+                                <Border
+                                    x:Name="DarkColorPreview"
+                                    Width="32"
+                                    Height="32"
+                                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="0,4,4,0">
+                                </Border>
+
+                            </StackPanel>
+
+                        </controls:SettingsCard>
+
+                        <controls:SettingsCard
+                            Header="Light mode color"
+                            Description="">
+
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE706;" />
+                            </controls:SettingsCard.HeaderIcon>
+
+                            <StackPanel Orientation="Horizontal" Spacing="0">
+
+                                <Button
+                                    Content="Choose"
+                                    Height="32"
+                                    BorderThickness="1,1,0,1"
+                                    CornerRadius="4,0,0,4">
+
+                                    <Button.Flyout>
+
+                                        <Flyout>
+                                            <Flyout.SystemBackdrop>
+                                                <DesktopAcrylicBackdrop/>
+                                            </Flyout.SystemBackdrop>
+
+                                            <Grid
+                                                Margin="-40,-40,-40,-40"
+                                                RenderTransformOrigin="0.5,0.5">
+                                                <Grid.RenderTransform>
+                                                    <ScaleTransform ScaleX="0.8" ScaleY="0.8"/>
+                                                </Grid.RenderTransform>
+
+                                                <ColorPicker
+                                                    x:Name="OverlayColorPickerLight"
+                                                    ColorSpectrumShape="Box"
+                                                    IsMoreButtonVisible="False"
+                                                    IsColorSliderVisible="True"
+                                                    IsColorChannelTextInputVisible="False"
+                                                    IsHexInputVisible="True"
+                                                    IsAlphaEnabled="False"
+                                                    IsAlphaSliderVisible="True"
+                                                    IsAlphaTextInputVisible="True"
+                                                    ColorChanged="OverlayColorPickerLight_ColorChanged">
+                                                </ColorPicker>
+
+                                            </Grid>
+
+                                        </Flyout>
+
+                                    </Button.Flyout>
+
+                                </Button>
+
+                                <Border
+                                    x:Name="LightColorPreview"
+                                    Width="32"
+                                    Height="32"
+                                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="0,4,4,0"/>
+
+                            </StackPanel>
+
+                        </controls:SettingsCard>
+
+
+                    </controls:SettingsExpander.Items>
+
+            </controls:SettingsExpander>
+
+            <TextBlock
+                Text="Behaviour"
+                Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+            <controls:SettingsCard
+                Header="Clickthrough overlay"
+                Description="Allow mouse clicks to pass through the overlay.">
+
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE8B0;" />
+                </controls:SettingsCard.HeaderIcon>
+
+                <ToggleSwitch
+                    x:Name="UseClickthroughSwitch"
+                    IsOn="True"
+                    Toggled="UseClickthroughSwitch_Toggled">
+                </ToggleSwitch>
+
+            </controls:SettingsCard>
+
+
+        </StackPanel>
+
+        </Grid>
+
+
+    </ScrollViewer>
+</Page>
+

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Foca.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Foca.Pages"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    mc:Ignorable="d"
+    NavigationCacheMode="Required">
+    
+
+    <ScrollViewer
+        HorizontalContentAlignment="Center"
+        VerticalScrollBarVisibility="Auto">
+
+        <Grid>
+
+            <StackPanel Spacing="2"
+                    Margin="20, 24"
+                    MaxWidth="1000">
+
+                <TextBlock
+                    Text="Home"
+                    Style="{StaticResource FocaTitleTextBlockStyle}" />
+
+                <Button
+                    Background="Transparent"
+                    BorderThickness="0"
+                    CornerRadius="8"
+                    Padding="16"
+                    MaxWidth="420">
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <FontIcon
+                            Glyph="&#xEC61;"
+                            FontSize="24"
+                            Foreground="LimeGreen"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"/>
+
+                        <!-- Text -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock
+                                x:Name="StatusTitle"
+                                Text="Up to date"
+                                FontSize="16"
+                                FontWeight="SemiBold"/>
+
+                            <TextBlock
+                                x:Name="LastCheckedText"
+                                Text="Last checked: 04/08/2026 18:50:46"
+                                FontSize="12"
+                                Opacity="0.65"/>
+                        </StackPanel>
+
+                        <!-- Optional update button -->
+                        <Button
+                            x:Name="UpdateButton"
+                            Grid.Column="2"
+                            Content="Update"
+                            Visibility="Collapsed"
+                            VerticalAlignment="Center"/>
+                    </Grid>
+                </Button>
+
+
+                <TextBlock
+                    Text="Dashboard"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+                <controls:SettingsCard
+                    Header="Overlay"
+                    Description="Blur and dim the background."
+                    Tag="Foca.Pages.OverlayPage"
+                    IsClickEnabled="True"
+                    Click="DashboardItemClicked">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE7C4;"/>
+                    </controls:SettingsCard.HeaderIcon>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    Header="Groups"
+                    Description="Create app groups."
+                    Tag="Foca.Pages.LayersPage"
+                    IsClickEnabled="True"
+                    Click="DashboardItemClicked">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xF156;"/>
+                    </controls:SettingsCard.HeaderIcon>
+
+                </controls:SettingsCard>
+                
+                <controls:SettingsCard
+                    Header="System"
+                    Description="Configure"
+                    Tag="Foca.Pages.SystemPage"
+                    IsClickEnabled="True"
+                    Click="DashboardItemClicked">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <SymbolIcon Symbol="Setting"/>
+                    </controls:SettingsCard.HeaderIcon>
+
+                </controls:SettingsCard>
+
+
+            </StackPanel>
+            
+        </Grid>
+        
+    </ScrollViewer>
+
+</Page>
