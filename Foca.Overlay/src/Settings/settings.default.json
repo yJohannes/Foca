@@ -1,0 +1,48 @@
+{
+  "version": "1.0.0",
+  "overlay": {
+    "backdropMaterial": "acrylic",
+    "acrylicOpacity": 50,
+    "overlayOpacity": 50,
+    "theme": "system",
+    "darkModeColor": "#000000",
+    "lightModeColor": "#000000",
+    "clickThrough": true
+  },
+  "system": {
+    "hotkeys": {
+      "quit": {
+        "ctrl": true,
+        "shift": false,
+        "alt": true,
+        "win": false,
+        "key": "Q"
+      },
+      "toggleOverlay": {
+        "ctrl": true,
+        "shift": false,
+        "alt": true,
+        "win": false,
+        "key": "O"
+      },
+      "toggleClickThrough": {
+        "ctrl": true,
+        "shift": true,
+        "alt": false,
+        "win": false,
+        "key": "C"
+      }
+    },
+    "language": "en-US",
+    "theme": "system",
+    "launchOnStartup": true,
+    "autoCheckForUpdates": true,
+    "autoUpdate": true
+  },
+  "window": {
+    "x": 0,
+    "y": 0,
+    "width": 1040,
+    "height": 1280
+  }
+}
