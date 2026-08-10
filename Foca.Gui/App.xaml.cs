@@ -13,8 +13,6 @@ namespace Foca
     /// </summary>
     public partial class App : Application
     {
-        //private Window? _window;
-
         public MainWindow MainWindow { get; private set; } = null!;
 
 
@@ -28,6 +26,9 @@ namespace Foca
 
             AppDomain.CurrentDomain.ProcessExit += (_, _) => Cleanup();
         }
+
+        public static MainWindow MainWindowStatic =>
+            ((App)Application.Current).MainWindow;
 
         /// <summary>
         /// Invoked when the application is launched.

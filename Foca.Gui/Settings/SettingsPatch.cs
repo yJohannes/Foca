@@ -1,18 +1,5 @@
 ﻿namespace Foca.Settings;
 
-public enum Theme
-{
-    Light,
-    Dark,
-    System
-}
-
-public enum BackdropMaterial
-{
-    Acrylic = 0,
-    DwmBlur = 1,
-    Opaque = 2
-}
 
 public sealed class OverlaySettingsPatch
 {
@@ -21,7 +8,7 @@ public sealed class OverlaySettingsPatch
     public int? AcrylicOpacity { get; set; }
     public int? OverlayOpacity { get; set; }
 
-    public Theme? Theme { get; set; }
+    public Mode? Theme { get; set; }
 
     public string? DarkModeColor { get; set; }
     public string? LightModeColor { get; set; }
@@ -51,7 +38,7 @@ public sealed class SystemSettingsPatch
     public HotkeySettingsPatch? Hotkeys { get; set; }
 
     public string? Language { get; set; }
-    public Theme? Theme { get; set; }
+    public Mode? Theme { get; set; }
 
     public bool? LaunchOnStartup { get; set; }
     public bool? AutoCheckForUpdates { get; set; }

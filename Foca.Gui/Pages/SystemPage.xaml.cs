@@ -1,11 +1,19 @@
 using Foca.Controls;
-using Microsoft.UI.Windowing;
+using Foca.Core;
+using Foca.Services;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Documents;
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using Windows.ApplicationModel;
+using Windows.Storage;
+using Windows.Storage.Pickers;
+using Windows.System;
+using WinRT.Interop;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace Foca.Pages
 {
@@ -14,9 +22,28 @@ namespace Foca.Pages
     /// </summary>
     public sealed partial class SystemPage : Page
     {
+        private StartupTask? _startupTask;
+
+
         public SystemPage()
         {
             InitializeComponent();
+
+            var s = ServiceLocator.Settings;
+            
+            AppSystemThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.System;
+            AppLightThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Light;
+            AppDarkThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Dark;
+
+            Loaded += async (_, _) => await InitializeStartupSwitch();
+        }
+
+        private async Task InitializeStartupSwitch()
+        {
+            _startupTask = await StartupTask.GetAsync("FocaStartup");
+
+            LaunchOnStartupSwitch.IsOn =
+                _startupTask.State == StartupTaskState.Enabled;
         }
 
         private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -58,6 +85,84 @@ namespace Foca.Pages
         private void QuitHotkeyChanged(object sender, Hotkey hotkey)
         {
             var picker = (HotkeyPicker)sender;
+        }
+        private async void StartupAppsHyperlink_Click(Hyperlink sender, HyperlinkClickEventArgs args)
+        {
+            await Launcher.LaunchUriAsync(new Uri("ms-settings:startupapps"));
+        }
+        private async void LaunchOnStartupSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            _startupTask ??= await StartupTask.GetAsync("FocaStartup");
+
+            if (LaunchOnStartupSwitch.IsOn)
+                await _startupTask.RequestEnableAsync();
+            else
+                _startupTask.Disable();
+        }
+
+
+        private async void ExportButtonClicked(object sender, RoutedEventArgs e)
+        {
+            string settingsPath = Paths.GetSettingsFile();
+
+            if (!File.Exists(settingsPath))
+                return;
+
+            var picker = new FileSavePicker();
+
+            InitializeWithWindow.Initialize(
+                picker,
+                WindowNative.GetWindowHandle(App.MainWindowStatic)
+            );
+
+            picker.SuggestedFileName = "settings.json";
+            picker.FileTypeChoices.Add(
+                "JSON Settings",
+                new[] { ".json" }
+            );
+
+            StorageFile? destination = await picker
+                .PickSaveFileAsync()
+                .AsTask();
+
+            if (destination == null)
+                return;
+
+            string json = await File.ReadAllTextAsync(settingsPath);
+
+            await File.WriteAllTextAsync(destination.Path, json);
+        }
+
+        private async void ImportButtonClicked(object sender, RoutedEventArgs e)
+        {
+            var picker = new FileOpenPicker();
+
+            InitializeWithWindow.Initialize(
+                picker,
+                WindowNative.GetWindowHandle(App.MainWindowStatic)
+            );
+
+            picker.FileTypeFilter.Add(".json");
+
+            StorageFile? source = await picker
+                .PickSingleFileAsync()
+                .AsTask();
+
+            if (source == null)
+                return;
+
+            string json = await File.ReadAllTextAsync(source.Path);
+
+            // Replace your application's settings file
+            await File.WriteAllTextAsync(
+                Paths.GetSettingsFile(),
+                json
+            );
+
+            // If your app has settings loaded in memory,
+            // reload them here.
+
+            Frame.Navigate(typeof(SystemPage));
         }
     }
 }

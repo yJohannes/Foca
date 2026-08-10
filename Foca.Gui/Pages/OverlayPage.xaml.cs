@@ -16,7 +16,28 @@ public sealed partial class OverlayPage : Page
     public OverlayPage()
     {
         InitializeComponent();
+
+        var s = ServiceLocator.Settings;
+        OverlayOpacitySlider.Value = s.Overlay.OverlayOpacity;
+
+        var material = s.Overlay.BackdropMaterial;
+
+        BackdropOpaqueButton.IsChecked = material == BackdropMaterial.Opaque;
+        BackdropAcrylicButton.IsChecked = material == BackdropMaterial.Acrylic;
+        BackdropBlurButton.IsChecked = material == BackdropMaterial.DwmBlur;
+
+        var theme = s.Overlay.Theme;
+
+        SystemButton.IsChecked = theme == Mode.System;
+        LightButton.IsChecked = theme == Mode.Light;
+        DarkButton.IsChecked = theme == Mode.Dark;
+
+        OverlayColorPickerLight.Color = ColorHelper.ColorFromHex(s.Overlay.LightModeColor);
+        OverlayColorPickerDark.Color = ColorHelper.ColorFromHex(s.Overlay.DarkModeColor);
+
+        UseClickthroughSwitch.IsOn = s.Overlay.ClickThrough;
     }
+
 
     private async void ThemeButton_Click(object sender, RoutedEventArgs e)
     {
@@ -28,11 +49,11 @@ public sealed partial class OverlayPage : Page
 
 
         if (button == SystemButton)
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Theme.System);
+            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Mode.System);
         else if (button == LightButton)
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Theme.Light);
+            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Mode.Light);
         else
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Theme.Dark);
+            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Mode.Dark);
     }
 
     private async void BackdropMaterialButton_Click(object sender, RoutedEventArgs e)

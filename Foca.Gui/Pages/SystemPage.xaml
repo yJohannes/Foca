@@ -9,7 +9,7 @@
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:foca="using:Foca.Controls"
     mc:Ignorable="d"
-    NavigationCacheMode="Required">
+    NavigationCacheMode="Disabled">
 
 
     <ScrollViewer
@@ -30,12 +30,12 @@
                     Text="Controls"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 
-                <controls:SettingsExpander x:Name="settingsCard33223"
-                               VerticalAlignment="Top"
-                               Header="Hotkeys"
-                               Description="Configure hotkeys for the overlay."
-                               IsEnabled="True"
-                               IsExpanded="True">
+                <controls:SettingsExpander
+                        VerticalAlignment="Top"
+                        Header="Hotkeys"
+                        Description="Configure hotkeys for the overlay."
+                        IsEnabled="True"
+                        IsExpanded="True">
                     
                     <controls:SettingsExpander.HeaderIcon>
                         <FontIcon Glyph="&#xF73D;" />
@@ -51,7 +51,7 @@
                                 <FontIcon Glyph="&#xED1A;" />
                             </controls:SettingsCard.HeaderIcon>
 
-                            <foca:HotkeyPicker
+                            <foca:HotkeyPicker x:Name="VisibilityHotkeyPicker"
                                 Width="200"
                                 HotkeyChanged="VisibilityHotkeyChanged"/>
 
@@ -65,20 +65,15 @@
                                 <SymbolIcon Symbol="Cancel" />
                             </controls:SettingsCard.HeaderIcon>
 
-                            <foca:HotkeyPicker
+                            <foca:HotkeyPicker x:Name="QuitHotkeyPicker"
                                 Width="200"
                                 HotkeyChanged="QuitHotkeyChanged"/>
 
-
                         </controls:SettingsCard>
-
-
 
                     </controls:SettingsExpander.Items>
                     
                 </controls:SettingsExpander>
-
-
 
                 <TextBlock
                     Text="Appearance and behavior"
@@ -92,7 +87,8 @@
                         <SymbolIcon Symbol="Globe" />
                     </controls:SettingsCard.HeaderIcon>
 
-                    <ComboBox Header=""
+                    <ComboBox x:Name="LanguageComboBox"
+                              Header=""
                               PlaceholderText=""
                               Width="120"
                               SelectedIndex="1"
@@ -150,22 +146,25 @@
 
                     <controls:SettingsCard.Description>
                         <TextBlock TextWrapping="Wrap">
-                        <Run Text="Start the overlay minimized to the tray when you log in to Windows. If this option is unavailable, enable the app in " />
-                        <Hyperlink NavigateUri="ms-settings:startupapps">
-                            <Run Text="Startup Apps FIX THIS LATER WITH RequestNavigate=Hyperlink_RequestNavigate" />
-                        </Hyperlink>
-                        <Run Text="." />
+                            <Run Text="Start the overlay minimized to the tray when you log in to Windows. If this isn't working correctly, see" />
+                                <Hyperlink
+                                    Click="StartupAppsHyperlink_Click">
+                                    <Run Text="Startup Apps" />
+                                </Hyperlink>
+                            <Run Text="to enable or disable it." />
                         </TextBlock>
                     </controls:SettingsCard.Description>
 
-                    <ToggleSwitch x:Name="NotificationsSwitch"/>
+                    <ToggleSwitch x:Name="LaunchOnStartupSwitch"
+                                  Toggled="LaunchOnStartupSwitch_Toggled"/>
 
                 </controls:SettingsCard>
 
 
                 <controls:SettingsCard
                     Header="Send anonymous usage data"
-                    Description="Help improve the app by sending anonymous diagnostics (crashes, app version, Windows version, and feature usage). No personal information is collected.">
+                    Description="Help improve the app by sending anonymous diagnostics (crashes, app version, Windows version, and feature usage). No personal information is collected."
+                    Visibility="Collapsed">
 
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xEBE8;" />
@@ -177,7 +176,8 @@
 
                 <controls:SettingsCard
                     Header="Hide the overlay if ???"
-                    Description="Prevents bottom text">
+                    Description="Prevents bottom text"
+                    Visibility="Collapsed">
 
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE944;" />
@@ -196,7 +196,7 @@
                     Description="">
 
                     <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE944;" />
+                        <FontIcon Glyph="&#xE895;" />
                     </controls:SettingsCard.HeaderIcon>
 
                     <ToggleSwitch x:Name="Noiewfjawo3"/>
@@ -208,7 +208,7 @@
                     Description="">
 
                     <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE944;" />
+                        <FontIcon Glyph="&#xE930;" />
                     </controls:SettingsCard.HeaderIcon>
 
                     <ToggleSwitch x:Name="Noiewfjawo4"/>
@@ -232,10 +232,12 @@
                                 Spacing="8">
 
                         <Button
-                            Content="Export Settings" />
+                            Content="Export Settings"
+                            Click="ExportButtonClicked"/>
 
                         <Button
-                            Content="Import Settings" />
+                            Content="Import Settings"
+                            Click="ImportButtonClicked"/>
 
                     </StackPanel>
 

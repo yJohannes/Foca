@@ -68,8 +68,7 @@
                 Margin="16,0,0,0"
                 VerticalAlignment="Center"
                 FontWeight="SemiBold"
-                FontSize="14"
-                IsHitTestVisible="False" />
+                FontSize="14" />
 
             <!-- Reserved for future toolbar buttons -->
             <Grid Grid.Column="2" Width="120"/>
@@ -131,15 +130,13 @@
                     <NavigationViewItem
                         x:Name="AboutItem"
                         Content="About"
+                        Visibility="Collapsed"
                         Tag="Foca.Pages.AboutPage">
                         <NavigationViewItem.Icon>
                             <FontIcon Glyph="&#xE946;" />
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
                 </NavigationView.MenuItems>
-
-                <NavigationView.FooterMenuItems>
-                </NavigationView.FooterMenuItems>
 
             </NavigationView>
 

@@ -1,4 +1,6 @@
-﻿using Foca.Pages;
+﻿using Foca.Core;
+using Foca.Pages;
+using Foca.Services;
 using Foca.Settings;
 using System;
 using System.Diagnostics;
@@ -7,7 +9,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
-using Windows.UI;
+
 
 namespace Foca.IPC;
 
@@ -23,16 +25,6 @@ public sealed class OverlayController : IAsyncDisposable
 {
     private readonly OverlayPipeClient _pipeClient;
 
-    public static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        Converters =
-        {
-            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)
-        }
-    };
-
     public OverlayController(string pipeName)
     {
         _pipeClient = new OverlayPipeClient(pipeName);
@@ -40,9 +32,31 @@ public sealed class OverlayController : IAsyncDisposable
 
     public async Task<bool> SendPatch(SettingsPatch patch)
     {
-        string json = JsonSerializer.Serialize(patch, JsonOptions);
 
-        return await _pipeClient.TrySendAsync(json);
+        if (await ServiceLocator.OverlayController.TryPingAsync())
+        {
+            string json = JsonSerializer.Serialize(patch, JsonOptions.Options);
+            return await _pipeClient.TrySendAsync(json);
+        }
+
+        SettingsSync.Apply(ServiceLocator.Settings, patch);
+
+        try
+        {
+            await SettingsManager.SaveAsync(ServiceLocator.Settings, Foca.Core.Paths.GetSettingsFile());
+        }
+        catch (IOException ex)
+        {
+            Log.Error("Failed to save settings: ", ex);
+            return false;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Log.Error("No permission to save settings: ", ex);
+            return false;
+        }
+
+        return true;
     }
 
     public async Task<bool> SendOverlayPatch(Action<OverlaySettingsPatch> configure)
@@ -55,35 +69,6 @@ public sealed class OverlayController : IAsyncDisposable
             Overlay = overlay
         });
     }
-
-
-
-
-    //public Task<bool> TrySetBackdropMaterialAsync(BackdropMaterial backdropMaterial, CancellationToken ct = default) =>
-    //    //TryUpdateAsync(d => d.BackdropMaterial = backdropMaterial, ct);
-
-
-    //public Task<bool> TrySetDarkModeAsync(bool darkMode, CancellationToken ct = default) =>
-    //    TryUpdateAsync(d => d.DarkMode = darkMode, ct);
-
-    //public Task<bool> TrySetClickThroughAsync(bool clickThrough, CancellationToken ct = default) =>
-    //    TryUpdateAsync(d => d.ClickThrough = clickThrough, ct);
-
-    //public Task<bool> TrySetBlurOpacityAsync(byte percent, CancellationToken ct = default) =>
-    //    TryUpdateAsync(d => d.BlurOpacityPercent = percent, ct);
-
-    //public Task<bool> TrySetWindowAlphaAsync(byte alpha, CancellationToken ct = default) =>
-    //    TryUpdateAsync(d => d.WindowAlpha = alpha, ct);
-
-    /// <summary>
-    /// Pass null for either color to leave it unchanged.
-    /// </summary>
-    //public Task<bool> TrySetTintColorsAsync(Color? dark = null, Color? light = null, CancellationToken ct = default) =>
-    //    TryUpdateAsync(d =>
-    //    {
-    //        if (dark is { } darkColor) d.TintColorDark = darkColor;
-    //        if (light is { } lightColor) d.TintColorLight = lightColor;
-    //    }, ct);
 
     public Task<bool> TryLaunchOverlay(CancellationToken ct = default)
     {

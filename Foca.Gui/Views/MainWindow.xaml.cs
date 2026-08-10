@@ -1,47 +1,39 @@
-using Foca.Controls;
-using Foca.Helpers;
-using Foca.Pages;
-using Foca.Services;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Text.Json;
+
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading;
-using System.Threading.Tasks;
 using Windows.Graphics;
 using WinRT.Interop;
 
+using Foca.Controls;
+using Foca.Helpers;
+using Foca.Pages;
+using Foca.Services;
+using Foca.Settings;
+using Foca.Core;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace Foca
 {
-    /// <summary>
-    /// An empty window that can be used on its own or navigated to within a Frame.
-    /// </summary>
     public sealed partial class MainWindow : Window
     {
-        public AppWindow AppWindow { get; } = null!; 
-
-        private readonly HomePage _homePage = new();
-        private readonly LayersPage _layersPage = new();
-        private readonly OverlayPage _overlayPage = new();
-        private readonly SystemPage _systemPage = new();
-        private readonly AboutPage _aboutPage = new();
-
         private readonly Dictionary<Type, NavigationViewItem> _navItems;
+
+        private CancellationTokenSource? _saveCts;
 
         public MainWindow()
         {
             this.InitializeComponent();
 
-            AppWindow = GetAppWindow();
             _navItems = new()
             {
                 { typeof(HomePage), HomeItem },
@@ -55,25 +47,17 @@ namespace Foca
 
             GlobalHotkeyService.WindowHandle = WindowNative.GetWindowHandle(this);
 
-            ConfigureWindow();
             ConfigureEvents();
+            ConfigureWindow();
 
             // Cheap hack to update the FocaRunToggleButton state every second,
             // since we don't have a way to know when the overlay is
             // started/stopped from outside the app.
             StartPipePingLoop();
 
-            //PageHost.Content = _homePage;
         }
 
-        private AppWindow GetAppWindow()
-        {
-            var hwnd = WindowNative.GetWindowHandle(this);
-            var windowId = Win32Interop.GetWindowIdFromWindow(hwnd);
-            return AppWindow.GetFromWindowId(windowId);
-        }
-
-        private void ConfigureWindow()
+        private async void ConfigureWindow()
         {
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
@@ -81,18 +65,31 @@ namespace Foca
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
             AppWindow.SetIcon("Assets/templogo256.ico");
 
-            const int width = 1040;
-            const int height = 1280;
+            ServiceLocator.Settings = await SettingsManager.LoadAsync(Paths.GetSettingsFile());
+            var s = ServiceLocator.Settings;
+
+            int width = s.Window.Width;
+            int height = s.Window.Height;
 
             AppWindow.Resize(new SizeInt32(
                 width,
                 height
             ));
 
-            AppWindow.Move(new PointInt32(
-                Win32.GetSystemMetrics(Win32.SM_CXSCREEN) / 2 - width / 2,
-                Win32.GetSystemMetrics(Win32.SM_CYSCREEN) / 2 - height / 2
-            ));
+            if (s.Window.X == -1 || s.Window.Y == -1)
+            {
+                AppWindow.Move(new PointInt32(
+                    (Win32.GetSystemMetrics(Win32.SM_CXSCREEN) - width) / 2,
+                    (Win32.GetSystemMetrics(Win32.SM_CYSCREEN) - height) / 2
+                ));
+            }
+            else
+            {
+                AppWindow.Move(new PointInt32(
+                    s.Window.X,
+                    s.Window.Y
+                ));
+            }
         }
 
         private void ConfigureEvents()
@@ -110,6 +107,53 @@ namespace Foca
                     AppWindow.TitleBar.ButtonHoverForegroundColor = Colors.Black;
                 }
             };
+
+            AppWindow.Changed += AppWindow_Changed;
+            AppWindow.Closing += AppWindow_Closing;
+        }
+
+        private async void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
+        {
+            await SettingsManager.SaveAsync(ServiceLocator.Settings, Foca.Core.Paths.GetSettingsFile());
+        }
+
+        private void AppWindow_Changed(AppWindow sender, AppWindowChangedEventArgs args)
+        {
+            if (!(args.DidPositionChange || args.DidSizeChange))
+                return;
+
+            _saveCts?.Cancel();
+            _saveCts = new CancellationTokenSource();
+
+            _ = SaveWindowSettingsAsync(_saveCts.Token);
+        }
+
+        private async Task SaveWindowSettingsAsync(CancellationToken token)
+        {
+            try
+            {
+                await Task.Delay(1000, token);
+
+                var position = AppWindow.Position;
+                var size = AppWindow.ClientSize;
+
+                var patch = new SettingsPatch
+                {
+                    Window = new WindowSettingsPatch
+                    {
+                        X = position.X,
+                        Y = position.Y,
+                        Width = size.Width,
+                        Height = size.Height
+                    }
+                };
+
+                await ServiceLocator.OverlayController.SendPatch(patch);
+            }
+            catch (OperationCanceledException)
+            {
+                // Another move/resize occurred.
+            }
         }
 
         private void MainNavigationView_SelectionChanged(
