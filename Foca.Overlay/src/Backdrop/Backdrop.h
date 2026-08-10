@@ -6,7 +6,6 @@
 #include "Settings/Settings.h"
 
 
-
 namespace Foca::Backdrop
 {
     void Apply(HWND hWnd, const Foca::Settings::Settings& settings);

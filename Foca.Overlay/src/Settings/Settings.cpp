@@ -1,6 +1,6 @@
+#include "pch.h"
+//#include <Windows.h>
 #include "Settings.h"
-
-#include <Windows.h>
 
 #include "Core/Log.h"
 
@@ -32,7 +32,7 @@ namespace Foca::Settings
     {
         if (hex.size() != 7 || hex[0] != '#')
         {
-            FOCA_CORE_ERROR("Invalid color format: '{}'. Expected format is '#RRGGBB'.", hex);
+            FOCA_LOG_ERROR("Invalid color format: '{}'. Expected format is '#RRGGBB'.", hex);
             throw std::invalid_argument("Invalid color format.");
         }
 

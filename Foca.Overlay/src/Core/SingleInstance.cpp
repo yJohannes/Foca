@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "SingleInstance.h"
 
 
@@ -7,21 +8,21 @@ namespace Foca::Core
     {
         std::wstring fullMutexName = (type == SingleInstanceType::Global ? L"Global\\" : L"Local\\") + mutexName;
 
-        m_mutex = CreateMutexW(
+        m_mutex = ::CreateMutexW(
             nullptr,
             TRUE,
             fullMutexName.c_str());
 
         m_alreadyRunning =
-            (GetLastError() == ERROR_ALREADY_EXISTS);
+            (::GetLastError() == ERROR_ALREADY_EXISTS);
     }
 
     SingleInstance::~SingleInstance()
     {
         if (m_mutex)
         {
-            ReleaseMutex(m_mutex);
-            CloseHandle(m_mutex);
+            ::ReleaseMutex(m_mutex);
+            ::CloseHandle(m_mutex);
         }
     }
 

@@ -1,4 +1,6 @@
+#include "pch.h"
 #include "SettingsPatch.h"
+
 
 namespace Foca::Settings
 {

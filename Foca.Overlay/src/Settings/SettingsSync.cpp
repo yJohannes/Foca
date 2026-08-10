@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "SettingsSync.h"
 
 #include "Settings.h"
@@ -33,7 +34,7 @@ namespace Foca::Settings
         }
         catch (const nlohmann::json::parse_error& e)
         {
-            FOCA_CORE_ERROR("Failed to parse message patch: {}", e.what());
+            FOCA_LOG_ERROR("Failed to parse message patch: {}", e.what());
             return {};
         }
     }

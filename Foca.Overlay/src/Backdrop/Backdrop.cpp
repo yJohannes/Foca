@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Backdrop.h"
 
 #include <dwmapi.h>
@@ -8,6 +9,7 @@
 
 
 #pragma comment(lib, "dwmapi.lib")
+
 
 // DWM attributes not always present in older SDK headers.
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE

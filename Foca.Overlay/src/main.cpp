@@ -1,9 +1,11 @@
+#include "pch.h"
 #include "Core/Log.h"
 #include "Core/Paths.h"
 #include "Core/SingleInstance.h"
 #include "IPC/NamedPipeServer.h"
 #include "Overlay/OverlayWindow.h"
 
+//#include "WindowMonitor.h"
 
 int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
 {
@@ -15,7 +17,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
 
     if (instance.AlreadyRunning())
     {
-		FOCA_CORE_INFO("Another instance of Foca.Overlay is already running. Exiting.");
+		FOCA_LOG_INFO("Another instance of Foca.Overlay is already running. Exiting.");
         return 0;
     }
 
@@ -23,7 +25,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
 
     if (!window.Create(hInstance))
     {
-        FOCA_CORE_CRITICAL("Failed to create overlay window.");
+        FOCA_LOG_CRITICAL("Failed to create overlay window.");
         return EXIT_FAILURE;
     }
 
@@ -43,11 +45,11 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
     }
     catch (const std::exception& e)
     {
-        FOCA_CORE_CRITICAL("Unhandled exception: {}", e.what());
+        FOCA_LOG_CRITICAL("Unhandled exception: {}", e.what());
     }
     catch (...)
     {
-        FOCA_CORE_CRITICAL("Unknown unhandled exception.");
+        FOCA_LOG_CRITICAL("Unknown unhandled exception.");
     }
 
     return EXIT_FAILURE;

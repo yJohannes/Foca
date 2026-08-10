@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "NamedPipeServer.h"
 
 #include <vector>
@@ -47,11 +48,11 @@ namespace Foca::IPC
 
     void NamedPipeServer::ThreadProc()
     {
-        FOCA_CORE_INFO("Named pipe server thread started ({})", std::string(m_pipeName.begin(), m_pipeName.end()));
+        FOCA_LOG_INFO("Named pipe server thread started ({})", std::string(m_pipeName.begin(), m_pipeName.end()));
 
         while (m_running)
         {
-            FOCA_CORE_DEBUG("Creating named pipe instance...");
+            FOCA_LOG_DEBUG("Creating named pipe instance...");
 
             m_pipeHandle = ::CreateNamedPipeW(
                 m_pipeName.c_str(),
@@ -66,13 +67,13 @@ namespace Foca::IPC
 
             if (m_pipeHandle == INVALID_HANDLE_VALUE)
             {
-                FOCA_CORE_CRITICAL(
+                FOCA_LOG_CRITICAL(
                     "CreateNamedPipe failed: {}",
                     Foca::Core::Log::HrToString(::HRESULT_FROM_WIN32(::GetLastError())));
                 break;
             }
 
-            FOCA_CORE_DEBUG("Waiting for client connection...");
+            FOCA_LOG_DEBUG("Waiting for client connection...");
 
             BOOL connected = ::ConnectNamedPipe(m_pipeHandle, nullptr)
                 ? TRUE
@@ -80,13 +81,13 @@ namespace Foca::IPC
 
             if (!m_running)
             {
-                FOCA_CORE_DEBUG("Named pipe server stopping.");
+                FOCA_LOG_DEBUG("Named pipe server stopping.");
                 break;
             }
 
             if (connected)
             {
-                FOCA_CORE_INFO("Client connected.");
+                FOCA_LOG_INFO("Client connected.");
 
                 std::vector<char> buffer(4096);
 
@@ -103,7 +104,7 @@ namespace Foca::IPC
                     if (!ok)
                     {
                         auto hr = ::GetLastError();
-                        FOCA_CORE_INFO(
+                        FOCA_LOG_INFO(
                             "Client disconnected or ReadFile failed HRESULT {:#010x}: {}",
                             static_cast<uint32_t>(hr),
                             Foca::Core::Log::HrToString(::HRESULT_FROM_WIN32(hr)));
@@ -113,20 +114,20 @@ namespace Foca::IPC
 
                     if (bytesRead == 0)
                     {
-                        FOCA_CORE_INFO("Client closed the pipe.");
+                        FOCA_LOG_INFO("Client closed the pipe.");
                         break;
                     }
 
                     std::string message(buffer.data(), bytesRead);
 
-                    FOCA_CORE_TRACE(
+                    FOCA_LOG_TRACE(
                         "Received {} bytes: '{}'",
                         bytesRead,
                         message);
 
                     std::string reply = m_handler ? m_handler(message) : std::string();
 
-                    FOCA_CORE_TRACE(
+                    FOCA_LOG_TRACE(
                         "Sending {} bytes: '{}'",
                         reply.size(),
                         reply);
@@ -140,22 +141,22 @@ namespace Foca::IPC
                         nullptr))
                     {
                         auto hr = ::GetLastError();
-                        FOCA_CORE_WARN(
+                        FOCA_LOG_WARN(
                             "WriteFile failed HRESULT {:#010x}: {}",
                             static_cast<uint32_t>(hr),
                             Foca::Core::Log::HrToString(::HRESULT_FROM_WIN32(hr)));
                         break;
                     }
 
-                    FOCA_CORE_TRACE("Sent {} bytes.", bytesWritten);
+                    FOCA_LOG_TRACE("Sent {} bytes.", bytesWritten);
                 }
 
-                FOCA_CORE_INFO("Client session ended.");
+                FOCA_LOG_INFO("Client session ended.");
             }
             else
             {
                 auto hr = ::GetLastError();
-                FOCA_CORE_WARN(
+                FOCA_LOG_WARN(
                     "ConnectNamedPipe failed HRESULT {:#010x}: {}",
                     static_cast<uint32_t>(hr),
                     Foca::Core::Log::HrToString(::HRESULT_FROM_WIN32(hr)));
@@ -166,6 +167,6 @@ namespace Foca::IPC
             m_pipeHandle = INVALID_HANDLE_VALUE;
         }
 
-        FOCA_CORE_INFO("Named pipe server thread stopped.");
+        FOCA_LOG_INFO("Named pipe server thread stopped.");
     }
 }

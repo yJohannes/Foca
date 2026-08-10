@@ -44,11 +44,11 @@ namespace Foca::Settings
 		Foca::Backdrop::Material backdropMaterial = Foca::Backdrop::Material::Opaque;
 
 		int acrylicOpacity = 50;
-		int overlayOpacity = 50;
+		int overlayOpacity = 30;
 
 		Foca::Theme::Mode theme = Foca::Theme::Mode::System;
 
-		std::string darkModeColor = "#000000";
+		std::string darkModeColor = "#333333";
 		std::string lightModeColor = "#000000";
 
 		bool clickThrough = true;
@@ -83,17 +83,6 @@ namespace Foca::Settings
 		bool autoUpdate = true;
 	};
 
-
-	/*
-	if (settings.window.x == -1 || settings.window.y == -1)
-	{
-		CenterWindow();
-	}
-	else
-	{
-		RestoreWindowPosition();
-	}
-	*/
 	struct WindowSettings
 	{
 		int x = -1;

@@ -1,4 +1,10 @@
+#include "pch.h" 
+// #include <shellapi.h>
+// #include <string>
 #include "Paths.h"
+
+#include <shlobj.h>
+
 
 namespace Foca::Core::Paths
 {
@@ -65,5 +71,19 @@ namespace Foca::Core::Paths
 	std::filesystem::path GetSettingsFile()
 	{
 		return GetSettingsDirectory() / "settings.json";
+	}
+
+	void OpenInExplorer(const std::filesystem::path& path)
+	{
+		std::wstring args = L"/select,\"" + path.wstring() + L"\"";
+
+		::ShellExecuteW(
+			nullptr,
+			L"open",
+			L"explorer.exe",
+			args.c_str(),
+			nullptr,
+			SW_SHOWNORMAL
+		);
 	}
 }

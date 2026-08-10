@@ -7,8 +7,8 @@ namespace Foca::Theme
 {
 	enum class Mode : std::uint8_t
 	{
-		Light,
-		Dark,
-		System
+		Light = 0,
+		Dark = 1,
+		System = 2
 	};
 }

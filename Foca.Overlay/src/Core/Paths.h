@@ -1,8 +1,7 @@
 #pragma once
 
-#include <Windows.h>
 #include <filesystem>
-#include <shlobj.h>
+
 
 namespace Foca::Core::Paths
 {
@@ -12,4 +11,6 @@ namespace Foca::Core::Paths
 	std::filesystem::path GetLogFile();
 	std::filesystem::path GetSettingsDirectory();
 	std::filesystem::path GetSettingsFile();
+
+	void OpenInExplorer(const std::filesystem::path& path);
 }

@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "OverlayWindow.h"
 
 #include <memory>
@@ -17,30 +18,30 @@ namespace Foca::Overlay
     {
         try
         {
-            FOCA_CORE_INFO("Loading settings...");
+            FOCA_LOG_INFO("Loading settings...");
             m_settings = Foca::Settings::SettingsManager::Load(m_settingsPath);
-            FOCA_CORE_INFO("Loaded settings.");
+            FOCA_LOG_INFO("Loaded settings.");
         }
         catch (const std::exception& e)
         {
-            FOCA_CORE_CRITICAL("{}", e.what());
+            FOCA_LOG_CRITICAL("{}", e.what());
         }
     }
 
     OverlayWindow::~OverlayWindow()
     {
-        FOCA_CORE_INFO("OverlayWindow destroyed.");
-
-        try
-        {
-            FOCA_CORE_INFO("Saving settings...");
-            Foca::Settings::SettingsManager::Save(m_settingsPath, m_settings);
-            FOCA_CORE_INFO("Saved settings.");
-        }
-        catch (const std::exception& e)
-        {
-            FOCA_CORE_ERROR("{}", e.what());
-        }
+        FOCA_LOG_INFO("OverlayWindow destroyed.");
+        
+        //try
+        //{
+        //    FOCA_LOG_INFO("Saving settings...");
+        //    Foca::Settings::SettingsManager::Save(m_settingsPath, m_settings);
+        //    FOCA_LOG_INFO("Saved settings.");
+        //}
+        //catch (const std::exception& e)
+        //{
+        //    FOCA_LOG_ERROR("{}", e.what());
+        //}
 
         UnregisterHotkeys();
     }
@@ -60,7 +61,7 @@ namespace Foca::Overlay
         
         if (!::RegisterClassExW(&wc))
         {
-            FOCA_CORE_CRITICAL(
+            FOCA_LOG_CRITICAL(
                 "Failed to register window class. Error code: {}",
                 ::GetLastError());
             return false;
@@ -87,13 +88,17 @@ namespace Foca::Overlay
 
         if (!m_hWnd)
         {
-            FOCA_CORE_CRITICAL(
+            FOCA_LOG_CRITICAL(
                 "Failed to create overlay window. Error code: {}",
                 ::GetLastError());
             return false;
         }
 
-        ApplySettings();
+        if (!CreateTrayIcon())
+            FOCA_LOG_ERROR("Failed to create system tray icon.");
+
+
+        ApplySettings(); 
         Show(); // Must be applied after applying settings.
 
         return true;
@@ -118,7 +123,7 @@ namespace Foca::Overlay
         {
             if (!::PostMessage(m_hWnd, WM_CLOSE, 0, 0))
             {
-                FOCA_CORE_ERROR("Failed to post WM_CLOSE.");
+                FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
                 return "OK"; // TODO?
             }
 
@@ -165,11 +170,19 @@ namespace Foca::Overlay
             }
         }
 
+        //try
+        //{
+        //    FOCA_LOG_INFO("Saving settings...");
+        //    Foca::Settings::SettingsManager::Save(m_settingsPath, m_settings);
+        //    FOCA_LOG_INFO("Saved settings.");
+        //}
+        //catch (const std::exception& e)
+        //{
+        //    FOCA_LOG_ERROR("{}", e.what());
+        //}
+
         return "OK";
     }
-
-
-
 
     LRESULT CALLBACK OverlayWindow::StaticWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
     {
@@ -201,7 +214,7 @@ namespace Foca::Overlay
             return 0;
 
         case WM_DESTROY:
-            FOCA_CORE_INFO("WM_DESTROY");
+            FOCA_LOG_INFO("WM_DESTROY");
             UnregisterHotkeys();
             ::PostQuitMessage(0);
             return 0;
@@ -232,7 +245,7 @@ namespace Foca::Overlay
 
         case WM_PAINT:
         {
-            FOCA_CORE_INFO("WM_PAINT received. Backdrop material: {}", static_cast<int>(m_settings.overlay.backdropMaterial));
+            FOCA_LOG_INFO("WM_PAINT received. Backdrop material: {}", static_cast<int>(m_settings.overlay.backdropMaterial));
 
             if (m_settings.overlay.backdropMaterial == Foca::Backdrop::Material::Acrylic)
             {
@@ -263,6 +276,45 @@ namespace Foca::Overlay
         case WM_ERASEBKGND:
             return 1; // // Let the accent policy paint the background instead of GDI.
 
+        case WM_TRAYICON:
+
+            if (lParam == WM_RBUTTONUP)
+            {
+                ShowTrayMenu();
+            }
+
+            if (lParam == WM_LBUTTONUP)
+            {
+                // optional:
+                // toggle overlay visibility
+            }
+
+            break;
+
+
+        case WM_COMMAND:
+
+            switch (LOWORD(wParam))
+            {
+            case 100:
+                // Settings
+                break;
+
+            case 101:
+                Foca::Core::Paths::OpenInExplorer(
+                    Foca::Core::Paths::GetLogDirectory());
+                
+                break;
+
+            case 102:
+                if (!::PostMessage(m_hWnd, WM_CLOSE, 0, 0))
+                    FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
+                
+                break;
+            }
+
+            break;
+
         }
 
         return ::DefWindowProcW(hWnd, msg, wParam, lParam);
@@ -279,6 +331,100 @@ namespace Foca::Overlay
         rect.right = ::GetSystemMetrics(SM_CXSCREEN);
         rect.bottom = ::GetSystemMetrics(SM_CYSCREEN);
         return rect;
+    }
+
+    bool OverlayWindow::CreateTrayIcon()
+    {
+        m_nid = {};
+
+        m_nid.cbSize = sizeof(NOTIFYICONDATA);
+        m_nid.hWnd = m_hWnd;
+        m_nid.uID = 1;
+        m_nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+        
+        m_nid.uCallbackMessage = WM_TRAYICON;
+
+        m_nid.hIcon = ::LoadIconW(
+            nullptr,
+            IDI_APPLICATION
+        );
+
+        ::wcscpy_s(
+            m_nid.szTip,
+            L"Foca"
+        );
+
+        return ::Shell_NotifyIconW(
+            NIM_ADD,
+            &m_nid
+        );
+    }
+
+    void OverlayWindow::RemoveTrayIcon()
+    {
+        ::Shell_NotifyIconW(
+            NIM_DELETE,
+            &m_nid
+        );
+    }
+
+    void OverlayWindow::ShowTrayMenu()
+    {
+        POINT pt;
+        ::GetCursorPos(&pt);
+
+
+        HMENU menu = ::CreatePopupMenu();
+
+        ::AppendMenuW(
+            menu,
+            MF_STRING,
+            100,
+            L"Settings"
+        );
+
+        ::AppendMenuW(
+            menu,
+            MF_SEPARATOR,
+            0,
+            nullptr
+        );
+
+        ::AppendMenuW(
+            menu,
+            MF_STRING,
+            101,
+            L"View logs"
+        );
+
+        ::AppendMenuW(
+            menu,
+            MF_SEPARATOR,
+            0,
+            nullptr
+        );
+        
+        ::AppendMenuW(
+            menu,
+            MF_STRING,
+            102,
+            L"Quit Foca"
+        );
+
+        
+        ::SetForegroundWindow(m_hWnd); // Required so the menu closes correctly
+
+        ::TrackPopupMenu(
+            menu,
+            TPM_RIGHTBUTTON,
+            pt.x,
+            pt.y,
+            0,
+            m_hWnd,
+            nullptr
+        );
+
+        ::DestroyMenu(menu);
     }
 
     void OverlayWindow::Show() const
@@ -330,14 +476,14 @@ namespace Foca::Overlay
             closeHotkeyVK);
 
         if (!ok)
-            FOCA_CORE_WARN("Failed to register quit hotkey.");
+            FOCA_LOG_WARN("Failed to register quit hotkey.");
 
         ok = ::RegisterHotKey(m_hWnd, kToggleOverlayHotkeyId,
             toggleOverlayHotkeyMods | MOD_NOREPEAT,
             toggleOverlayHotkeyVK);
 
         if (!ok)
-            FOCA_CORE_WARN("Failed to register toggle overlay hotkey.");
+            FOCA_LOG_WARN("Failed to register toggle overlay hotkey.");
     }
 
     void OverlayWindow::UnregisterHotkeys() const
@@ -346,12 +492,12 @@ namespace Foca::Overlay
         ok = ::UnregisterHotKey(m_hWnd, kCloseHotkeyId);
 
         if (!ok)
-            FOCA_CORE_WARN("Failed to unregister quit hotkey.");
+            FOCA_LOG_WARN("Failed to unregister quit hotkey.");
 
         ok = ::UnregisterHotKey(m_hWnd, kToggleOverlayHotkeyId);
 
         if (!ok)
-            FOCA_CORE_WARN("Failed to unregister toggle overlay hotkey.");
+            FOCA_LOG_WARN("Failed to unregister toggle overlay hotkey.");
     }
 
     void OverlayWindow::SetClickThrough(bool enabled) const
@@ -376,7 +522,7 @@ namespace Foca::Overlay
 
         if (!::SetLayeredWindowAttributes(m_hWnd, 0, alpha, LWA_ALPHA))
         {
-            FOCA_CORE_ERROR("Failed to SetLayeredWindowAttributes.");
+            FOCA_LOG_ERROR("Failed to SetLayeredWindowAttributes.");
         }
     }
 }
