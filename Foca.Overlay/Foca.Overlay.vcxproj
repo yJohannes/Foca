@@ -134,7 +134,7 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions); WIN32_LEAN_AND_MEAN</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalIncludeDirectories>$(SolutionDir)src; $(SolutionDir)vendor</AdditionalIncludeDirectories>
@@ -172,6 +172,10 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Theme\SystemTheme.cpp" />
     <ClCompile Include="src\Win32\CompositionAPI.cpp" />
+    <ClCompile Include="src\Windowing\Layer.cpp" />
+    <ClCompile Include="src\Windowing\Platform\Windows\WindowMonitor.cpp" />
+    <ClCompile Include="src\Windowing\Platform\Windows\WindowsWindowPlatform.cpp" />
+    <ClCompile Include="src\Windowing\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\pch.h" />
@@ -189,11 +193,13 @@
     <ClInclude Include="src\Core\Paths.h" />
     <ClInclude Include="src\Core\SingleInstance.h" />
     <ClInclude Include="src\Win32\CompositionAPI.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="src\Settings\settings.default.json">
-      <FileType>Document</FileType>
-    </None>
+    <ClInclude Include="src\Windowing\Core\Types.h" />
+    <ClInclude Include="src\Windowing\Layer.h" />
+    <ClInclude Include="src\Windowing\Platform\WindowPlatform.h" />
+    <ClInclude Include="src\Windowing\Platform\Windows\WindowMonitor.h" />
+    <ClInclude Include="src\Windowing\Platform\Windows\WindowsWindowPlatform.h" />
+    <ClInclude Include="src\Windowing\Window.h" />
+    <ClInclude Include="src\Windowing\WindowManager.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
