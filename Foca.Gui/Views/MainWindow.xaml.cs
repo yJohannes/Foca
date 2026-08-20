@@ -137,6 +137,13 @@ namespace Foca
                 var position = AppWindow.Position;
                 var size = AppWindow.ClientSize;
 
+                // Weird ass bug
+                if (position.X < -1000 || position.Y < -1000)
+                    return;
+
+                if (size.Width < 100 || size.Height < 100)
+                    return;
+
                 var patch = new SettingsPatch
                 {
                     Window = new WindowSettingsPatch
@@ -148,7 +155,10 @@ namespace Foca
                     }
                 };
 
-                await ServiceLocator.OverlayController.SendPatch(patch);
+                if (!await ServiceLocator.OverlayController.SaveAndSendPatch(patch))
+                {
+                    Log.Error("Failed to save settings patch");
+                }
             }
             catch (OperationCanceledException)
             {
@@ -239,7 +249,8 @@ namespace Foca
 
 
                 bool running = await ServiceLocator.OverlayController.TryPingAsync(cancellationToken);
-                Debug.WriteLine("Ping result, running: " + running);
+
+                Log.Trace("Pinging overlay: pong = " + running);
 
                 SetFocaRunToggleButtonState(running);
 

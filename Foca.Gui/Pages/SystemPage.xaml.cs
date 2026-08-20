@@ -1,6 +1,7 @@
 using Foca.Controls;
 using Foca.Core;
 using Foca.Services;
+using Foca.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -30,12 +31,22 @@ namespace Foca.Pages
             InitializeComponent();
 
             var s = ServiceLocator.Settings;
-            
+
+
+            QuitHotkeyPicker.SetHotkey(s.System.Hotkeys.Quit.ToControlHotkey());
+            VisibilityHotkeyPicker.SetHotkey(s.System.Hotkeys.ToggleOverlay.ToControlHotkey());
+
+            //LanguageComboBox.SelectedIndex 
+
             AppSystemThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.System;
             AppLightThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Light;
             AppDarkThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Dark;
 
             Loaded += async (_, _) => await InitializeStartupSwitch();
+
+            AutoCheckUpdates.IsEnabled = s.System.AutoCheckForUpdates;
+            AutoInstallUpdates.IsEnabled = s.System.AutoUpdate;
+
         }
 
         private async Task InitializeStartupSwitch()
@@ -76,15 +87,36 @@ namespace Foca.Pages
             }
         }
 
-        private void VisibilityHotkeyChanged(object sender, Hotkey hotkey)
+        private async void VisibilityHotkeyChanged(object sender, Foca.Controls.Hotkey hotkey)
         {
-            var picker = (HotkeyPicker)sender;
+            var hk = Foca.Settings.Hotkey.FromControlHotkey(
+                    hotkey);
 
+            await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
+                patch =>
+                {
+                    patch.Hotkeys = new HotkeySettingsPatch
+                    {
+                        ToggleOverlay = hk.ToPatch()
+                    };
+                }
+            );
         }
 
-        private void QuitHotkeyChanged(object sender, Hotkey hotkey)
+        private async void QuitHotkeyChanged(object sender, Foca.Controls.Hotkey hotkey)
         {
-            var picker = (HotkeyPicker)sender;
+            var hk = Foca.Settings.Hotkey.FromControlHotkey(
+                    hotkey);
+
+            await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
+                patch =>
+                {
+                    patch.Hotkeys = new HotkeySettingsPatch
+                    {
+                        Quit = hk.ToPatch()
+                    };
+                }
+            );
         }
         private async void StartupAppsHyperlink_Click(Hyperlink sender, HyperlinkClickEventArgs args)
         {
@@ -163,6 +195,11 @@ namespace Foca.Pages
             // reload them here.
 
             Frame.Navigate(typeof(SystemPage));
+        }
+
+        private async void AutoCheckUpdates_Toggled(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

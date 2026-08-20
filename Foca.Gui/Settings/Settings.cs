@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Windows.System;
 using Windows.UI;
 
 
@@ -89,7 +90,43 @@ public sealed class Hotkey
 
     public bool Win { get; set; }
 
-    public string Key { get; set; } = null!;
+    public int Key { get; set; }
+
+    public HotkeyPatch ToPatch()
+    {
+        return new HotkeyPatch
+        {
+            Ctrl = Ctrl,
+            Shift = Shift,
+            Alt = Alt,
+            Win = Win,
+            Key = Key
+        };
+    }
+
+    public Foca.Controls.Hotkey ToControlHotkey()
+    {
+        var virtualKey = (VirtualKey)Key;
+
+        return new Foca.Controls.Hotkey(
+            virtualKey,
+            Ctrl,
+            Shift,
+            Alt,
+            Win);
+    }
+
+    public static Hotkey FromControlHotkey(Foca.Controls.Hotkey hotkey)
+    {
+        return new Hotkey
+        {
+            Key = (int)hotkey.Key,
+            Ctrl = hotkey.Ctrl,
+            Shift = hotkey.Shift,
+            Alt = hotkey.Alt,
+            Win = hotkey.Win
+        };
+    }
 }
 
 public sealed class HotkeySettings
@@ -98,20 +135,20 @@ public sealed class HotkeySettings
     {
         Ctrl = true,
         Alt = true,
-        Key = "Q"
+        Key = 81
     };
     public Hotkey ToggleOverlay { get; set; } = new()
     {
         Ctrl = true,
         Alt = true,
-        Key = "W"
+        Key = 84
     };
 
     public Hotkey ToggleClickThrough { get; set; } = new()
     {
         Ctrl = true,
         Alt = true,
-        Key = "C"
+        Key = 75
     };
 }
 

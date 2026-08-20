@@ -199,7 +199,8 @@
                         <FontIcon Glyph="&#xE895;" />
                     </controls:SettingsCard.HeaderIcon>
 
-                    <ToggleSwitch x:Name="Noiewfjawo3"/>
+                    <ToggleSwitch x:Name="AutoCheckUpdates"
+                                  Toggled="AutoCheckUpdates_Toggled"/>
 
                 </controls:SettingsCard>
 
@@ -211,7 +212,8 @@
                         <FontIcon Glyph="&#xE930;" />
                     </controls:SettingsCard.HeaderIcon>
 
-                    <ToggleSwitch x:Name="Noiewfjawo4"/>
+                    <ToggleSwitch x:Name="AutoInstallUpdates"
+                                  Toggled="AutoInstallUpdates_Toggled"/>
 
                 </controls:SettingsCard>
 

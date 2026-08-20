@@ -22,8 +22,7 @@ public sealed class HotkeyPatch
     public bool? Shift { get; set; }
     public bool? Alt { get; set; }
     public bool? Win { get; set; }
-
-    public string? Key { get; set; }
+    public int? Key { get; set; }
 }
 
 public sealed class HotkeySettingsPatch

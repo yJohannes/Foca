@@ -49,11 +49,12 @@ public sealed partial class OverlayPage : Page
 
 
         if (button == SystemButton)
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Mode.System);
+            await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.Theme = Mode.System);
         else if (button == LightButton)
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Mode.Light);
+            await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.Theme = Mode.Light);
         else
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.Theme = Mode.Dark);
+            await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.Theme = Mode.Dark);
+    
     }
 
     private async void BackdropMaterialButton_Click(object sender, RoutedEventArgs e)
@@ -65,16 +66,16 @@ public sealed partial class OverlayPage : Page
         BackdropOpaqueButton.IsChecked = button == BackdropOpaqueButton;
 
         if (button == BackdropBlurButton)
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.BackdropMaterial = BackdropMaterial.DwmBlur);
+            await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.BackdropMaterial = BackdropMaterial.DwmBlur);
         else if (button == BackdropAcrylicButton)
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.BackdropMaterial = BackdropMaterial.Acrylic);
+            await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.BackdropMaterial = BackdropMaterial.Acrylic);
         else
-            await ServiceLocator.OverlayController.SendOverlayPatch(o => o.BackdropMaterial = BackdropMaterial.Opaque);
+            await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.BackdropMaterial = BackdropMaterial.Opaque);
     }
 
     private async void UseClickthroughSwitch_Toggled(object? sender, RoutedEventArgs e)
     {
-        await ServiceLocator.OverlayController.SendOverlayPatch(o => o.ClickThrough = UseClickthroughSwitch.IsOn);
+        await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.ClickThrough = UseClickthroughSwitch.IsOn);
     }
 
     private async void OverlayColorPickerDark_ColorChanged(object sender, ColorChangedEventArgs e)
@@ -85,7 +86,7 @@ public sealed partial class OverlayPage : Page
         DarkColorPreview.BorderBrush = darkBrush;
         DarkColorPreview.Background = darkBrush;
 
-        await ServiceLocator.OverlayController.SendOverlayPatch(
+        await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(
             o => o.DarkModeColor = ToRgbHex(color));
     }
 
@@ -97,18 +98,18 @@ public sealed partial class OverlayPage : Page
         LightColorPreview.BorderBrush = lightBrush;
         LightColorPreview.Background = lightBrush;
 
-        await ServiceLocator.OverlayController.SendOverlayPatch(
+        await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(
             o => o.LightModeColor = ToRgbHex(color));
     }
 
     private async void OverlayOpacitySlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
     {
-        await ServiceLocator.OverlayController.SendOverlayPatch(o => o.OverlayOpacity = (byte)e.NewValue);
+        await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.OverlayOpacity = (byte)e.NewValue);
     }
 
     private async void AcrylicStrengthSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
     {
-        await ServiceLocator.OverlayController.SendOverlayPatch(o => o.AcrylicOpacity = (byte)e.NewValue);
+        await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.AcrylicOpacity = (byte)e.NewValue);
     }
 
     private static string ToRgbHex(Color color)

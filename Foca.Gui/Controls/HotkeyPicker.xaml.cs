@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Input;
 using System;
 using Windows.System;
 using Windows.UI.Core;
-using YourApp.Controls;
 
 
 // To learn more about WinUI, the WinUI project structure,
@@ -52,6 +51,21 @@ public sealed partial class HotkeyPicker : UserControl
             UpdateText();
         }
     }
+
+    public void SetHotkey(Hotkey hk)
+    {
+        ArgumentNullException.ThrowIfNull(hk);
+
+        _listening = false;
+        ClearValidation();
+
+        Hotkey = hk;
+
+        UpdateText();
+
+        HotkeyChanged?.Invoke(this, Hotkey);
+    }
+
     private void CaptureButton_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (!_listening)

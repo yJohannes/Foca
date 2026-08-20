@@ -30,33 +30,26 @@ public sealed class OverlayController : IAsyncDisposable
         _pipeClient = new OverlayPipeClient(pipeName);
     }
 
-    public async Task<bool> SendPatch(SettingsPatch patch)
+    public async Task SavePatch(SettingsPatch patch)
     {
-
-        if (await ServiceLocator.OverlayController.TryPingAsync())
-        {
-            string json = JsonSerializer.Serialize(patch, JsonOptions.Options);
-            return await _pipeClient.TrySendAsync(json);
-        }
-
         SettingsSync.Apply(ServiceLocator.Settings, patch);
 
-        try
-        {
-            await SettingsManager.SaveAsync(ServiceLocator.Settings, Foca.Core.Paths.GetSettingsFile());
-        }
-        catch (IOException ex)
-        {
-            Log.Error("Failed to save settings: ", ex);
-            return false;
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            Log.Error("No permission to save settings: ", ex);
-            return false;
-        }
+        await SettingsManager.SaveAsync(
+            ServiceLocator.Settings,
+            Foca.Core.Paths.GetSettingsFile());
+    }
 
-        return true;
+    public async Task<bool> SendPatch(SettingsPatch patch)
+    {
+        if (!await ServiceLocator.OverlayController.TryPingAsync())
+            return false;
+
+        string json = JsonSerializer.Serialize(
+            patch,
+            JsonOptions.Options);
+
+        return await _pipeClient.TrySendAsync(json);
+
     }
 
     public async Task<bool> SendOverlayPatch(Action<OverlaySettingsPatch> configure)
@@ -69,6 +62,49 @@ public sealed class OverlayController : IAsyncDisposable
             Overlay = overlay
         });
     }
+
+    public async Task<bool> SaveAndSendPatch(SettingsPatch patch)
+    {
+        try
+        {
+            await SavePatch(patch);
+        }
+        catch (IOException ex)
+        {
+            Log.Error("Failed to save settings: ", ex);
+            return false;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Log.Error("No permission to save settings: ", ex);
+            return false;
+        }
+
+        return await SendPatch(patch);
+    }
+
+    public async Task<bool> SaveAndSendOverlayPatch(Action<OverlaySettingsPatch> patch)
+    {
+        var overlay = new OverlaySettingsPatch();
+        patch(overlay);
+
+        return await SaveAndSendPatch(new SettingsPatch
+        {
+            Overlay = overlay
+        });
+    }
+
+    public async Task<bool> SaveAndSendSystemPatch(Action<SystemSettingsPatch> patch)
+    {
+        var s = new SystemSettingsPatch();
+        patch(s);
+
+        return await SaveAndSendPatch(new SettingsPatch
+        {
+            System = s
+        });
+    }
+
 
     public Task<bool> TryLaunchOverlay(CancellationToken ct = default)
     {

@@ -30,7 +30,7 @@ public static class Paths
 
     public static string GetLogFile()
     {
-        return Path.Combine(GetLogDirectory(), "Foca.log");
+        return Path.Combine(GetLogDirectory(), "Foca.GUI.log");
     }
 
     public static string GetSettingsDirectory()

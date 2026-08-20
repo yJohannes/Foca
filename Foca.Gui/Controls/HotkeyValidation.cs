@@ -1,7 +1,11 @@
-﻿using Foca.Controls;
+﻿using System;
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+
+
 using Windows.System;
 
-namespace YourApp.Controls;
+namespace Foca.Controls;
 
 /// <summary>
 /// Result of validating a hotkey.
@@ -29,16 +33,40 @@ public enum HotkeyValidationResult
     /// <summary>
     /// Another application already owns this hotkey.
     /// </summary>
-    AlreadyRegistered
+    AlreadyRegistered,
+
+    /// <summary>
+    /// Windows rejected the hotkey for another reason.
+    /// </summary>
+    RegistrationFailed,
 }
 
 public static class HotkeyValidation
 {
+    private const uint MOD_ALT = 0x0001;
+    private const uint MOD_CONTROL = 0x0002;
+    private const uint MOD_SHIFT = 0x0004;
+    private const uint MOD_WIN = 0x0008;
+    private const uint MOD_NOREPEAT = 0x4000;
+
+    private const int ERROR_HOTKEY_ALREADY_REGISTERED = 1409;
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool RegisterHotKey(
+        IntPtr hWnd,
+        int id,
+        uint fsModifiers,
+        uint vk);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnregisterHotKey(
+        IntPtr hWnd,
+        int id);
+
     public static HotkeyValidationResult Validate(
         Hotkey hotkey,
         bool allowSingleKey = false)
     {
-        // Ignore modifier-only presses.
         if (IsModifierKey(hotkey.Key))
             return HotkeyValidationResult.ModifierOnly;
 
@@ -48,19 +76,66 @@ public static class HotkeyValidation
             hotkey.Shift ||
             hotkey.Win;
 
-        // Require at least one modifier unless configured otherwise.
         if (!allowSingleKey && !hasModifier)
             return HotkeyValidationResult.MissingModifier;
 
-        // Secure Attention Sequence.
         if (IsReserved(hotkey))
             return HotkeyValidationResult.Reserved;
 
-        // Ask Windows if someone already owns it.
-        if (!GlobalHotkeyService.IsAvailable(hotkey))
-            return HotkeyValidationResult.AlreadyRegistered;
+        if (IsAvailable(hotkey, out int error))
+            return HotkeyValidationResult.Valid;
 
-        return HotkeyValidationResult.Valid;
+        return error == ERROR_HOTKEY_ALREADY_REGISTERED
+            ? HotkeyValidationResult.AlreadyRegistered
+            : HotkeyValidationResult.RegistrationFailed;
+    }
+
+    private static bool IsAvailable(Hotkey hotkey, out int error)
+    {
+        uint modifiers = GetModifiers(hotkey);
+        uint vk = (uint)hotkey.Key;
+
+        // The ID only needs to be unique for this temporary registration.
+        int id = Environment.TickCount;
+
+        if (id == 0)
+            id = 1;
+
+        if (RegisterHotKey(
+                IntPtr.Zero,
+                id,
+                modifiers | MOD_NOREPEAT,
+                vk))
+        {
+            // Registration succeeded, so the hotkey is available.
+            // Immediately release our temporary registration.
+            UnregisterHotKey(IntPtr.Zero, id);
+
+            error = 0;
+            return true;
+        }
+
+        error = Marshal.GetLastWin32Error();
+        return false;
+    }
+
+    private static uint GetModifiers(Hotkey hotkey)
+    {
+        uint modifiers = 0;
+
+        if (hotkey.Ctrl)
+            modifiers |= MOD_CONTROL;
+
+        if (hotkey.Alt)
+            modifiers |= MOD_ALT;
+
+        if (hotkey.Shift)
+            modifiers |= MOD_SHIFT;
+
+        if (hotkey.Win)
+            modifiers |= MOD_WIN;
+
+        return modifiers;
     }
 
     public static string GetErrorMessage(HotkeyValidationResult result)
@@ -78,6 +153,9 @@ public static class HotkeyValidation
 
             HotkeyValidationResult.AlreadyRegistered =>
                 "That shortcut is already used by another application.",
+
+            HotkeyValidationResult.RegistrationFailed =>
+                "Windows could not register this shortcut.",
 
             _ => string.Empty
         };
@@ -102,10 +180,6 @@ public static class HotkeyValidation
             VirtualKey.RightWindows;
     }
 
-    /// <summary>
-    /// Checks for shortcuts Windows never allows applications to own.
-    /// Keep this list intentionally very small.
-    /// </summary>
     public static bool IsReserved(Hotkey hotkey)
     {
         // Ctrl+Alt+Del (Secure Attention Sequence)
