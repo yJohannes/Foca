@@ -13,7 +13,7 @@ namespace Foca::Core
     class Log
     {
     public:
-        static void Initialize(const std::filesystem::path& logFolderPath);
+        static void Initialize(const std::filesystem::path& logFilePath);
         static void Shutdown();
 		static std::string HrToString(HRESULT hr);
 

@@ -1,12 +1,11 @@
 #include "pch.h"
+//#include <dwmapi.h>
 #include "Backdrop.h"
 
-#include <dwmapi.h>
 
 #include "Win32/CompositionApi.h"
 #include "Theme/SystemTheme.h"
 #include "Theme/Mode.h"
-
 
 #pragma comment(lib, "dwmapi.lib")
 

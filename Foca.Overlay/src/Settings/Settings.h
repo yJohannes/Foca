@@ -60,14 +60,14 @@ namespace Foca::Settings
 		bool shift{};
 		bool alt{};
 		bool win{};
-		std::string key;
+		int key;
 	};
 
 	struct HotkeySettings
 	{
-		Hotkey quit = { true, false, true, false, "Q" };
-		Hotkey toggleOverlay = { true, false, true, false, "W" };
-		Hotkey toggleClickThrough = { true, false, true, false, "C" };
+		Hotkey quit = { true, false, true, false, 81 };
+		Hotkey toggleOverlay = { true, false, true, false, 84 };
+		Hotkey toggleClickThrough = { true, false, true, false, 75 };
 	};
 
 	struct SystemSettings

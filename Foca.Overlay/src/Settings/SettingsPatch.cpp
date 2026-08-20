@@ -43,7 +43,7 @@ namespace Foca::Settings
             p.win = j["win"].get<bool>();
 
         if (j.contains("key"))
-            p.key = j["key"].get<std::string>();
+            p.key = j["key"].get<int>();
     }
 
     void from_json(const json& j, HotkeySettingsPatch& p)

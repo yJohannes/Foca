@@ -3,7 +3,7 @@
 
 namespace Foca::Core
 {
-    void Log::Initialize(const std::filesystem::path& logFolderPath)
+    void Log::Initialize(const std::filesystem::path& logFilePath)
     {
         std::vector<spdlog::sink_ptr> sinks;
 
@@ -11,9 +11,9 @@ namespace Foca::Core
         //sinks.push_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(logFolderPath.string(), true));
         sinks.push_back(
             std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
-                logFolderPath.string(),
+                logFilePath.string(),
                 10 * 1024 * 1024, // 10 MB
-                5,                // keep 5 rotated files
+                1,                // keep 5 rotated files
                 false             // DON'T rotate on startup
             )
         );
@@ -63,7 +63,7 @@ namespace Foca::Core
             result = msg;
             ::LocalFree(msg);
 
-            FOCA_LOG_DEBUG("Translated HRESULT {:#010x} to message: {}", static_cast<uint32_t>(hr), result);
+            //FOCA_LOG_DEBUG("Translated HRESULT {:#010x} to message: {}", static_cast<uint32_t>(hr), result);
 
         }
         else

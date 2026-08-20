@@ -15,7 +15,10 @@ namespace Foca::Overlay
 {
     OverlayWindow::OverlayWindow()
         : m_settingsPath(Foca::Core::Paths::GetSettingsFile())
+        , m_settings()
+        , m_wm()
     {
+
         try
         {
             FOCA_LOG_INFO("Loading settings...");
@@ -32,22 +35,12 @@ namespace Foca::Overlay
     {
         FOCA_LOG_INFO("OverlayWindow destroyed.");
         
-        //try
-        //{
-        //    FOCA_LOG_INFO("Saving settings...");
-        //    Foca::Settings::SettingsManager::Save(m_settingsPath, m_settings);
-        //    FOCA_LOG_INFO("Saved settings.");
-        //}
-        //catch (const std::exception& e)
-        //{
-        //    FOCA_LOG_ERROR("{}", e.what());
-        //}
-
         UnregisterHotkeys();
     }
 
     bool OverlayWindow::Create(HINSTANCE hInstance)
     {
+
         m_hInstance = hInstance;
 
         WNDCLASSEXW wc{};
@@ -70,7 +63,8 @@ namespace Foca::Overlay
         // WS_EX_TOOLWINDOW: hidden from the taskbar and Alt+Tab
         // WS_EX_TOPMOST: stays above other windows
         // WS_EX_LAYERED: required for SetLayeredWindowAttributes
-        DWORD exStyle = WS_EX_LAYERED;
+        DWORD exStyle = WS_EX_LAYERED
+            | WS_EX_NOACTIVATE; // 
         if (m_settings.overlay.clickThrough)
             exStyle |= WS_EX_TRANSPARENT;
 
@@ -94,9 +88,11 @@ namespace Foca::Overlay
             return false;
         }
 
+        m_wm.Initialize(m_hWnd);
+
+
         if (!CreateTrayIcon())
             FOCA_LOG_ERROR("Failed to create system tray icon.");
-
 
         ApplySettings(); 
         Show(); // Must be applied after applying settings.
@@ -147,7 +143,10 @@ namespace Foca::Overlay
 
             if (overlay.darkModeColor ||
                 overlay.lightModeColor)
+            {
+                Backdrop::Apply(m_hWnd, m_settings); // test this hasnt applied
                 TriggerRedraw();
+            }
 
             if (overlay.clickThrough)
                 SetClickThrough(m_settings.overlay.clickThrough);
@@ -169,17 +168,6 @@ namespace Foca::Overlay
                 }
             }
         }
-
-        //try
-        //{
-        //    FOCA_LOG_INFO("Saving settings...");
-        //    Foca::Settings::SettingsManager::Save(m_settingsPath, m_settings);
-        //    FOCA_LOG_INFO("Saved settings.");
-        //}
-        //catch (const std::exception& e)
-        //{
-        //    FOCA_LOG_ERROR("{}", e.what());
-        //}
 
         return "OK";
     }
@@ -215,7 +203,6 @@ namespace Foca::Overlay
 
         case WM_DESTROY:
             FOCA_LOG_INFO("WM_DESTROY");
-            UnregisterHotkeys();
             ::PostQuitMessage(0);
             return 0;
 
@@ -224,12 +211,15 @@ namespace Foca::Overlay
             return 0;
 
         case WM_HOTKEY:
+            FOCA_LOG_INFO("WM_HOTKEY");
             if (wParam == kCloseHotkeyId)
                 ::DestroyWindow(hWnd);
+            else if (wParam == kToggleOverlayHotkeyId)
+                ::ShowWindow(m_hWnd, !::IsWindowVisible(m_hWnd));
 
             return 0;
 
-        case WM_SETTINGCHANGE: // // React live if the user flips Windows between light/dark mode.
+        case WM_SETTINGCHANGE: // React live if the user flips Windows between light/dark mode.
         {
             auto setting = reinterpret_cast<LPCWSTR>(lParam);
 
@@ -475,26 +465,44 @@ namespace Foca::Overlay
             closeHotkeyMods | MOD_NOREPEAT,
             closeHotkeyVK);
 
+        auto q = m_settings.system.hotkeys.quit;
+        std::string s = "";
+        s += q.win ? "Win + " : "";
+        s += q.ctrl ? "Ctrl + " : "";
+        s += q.shift ? "Shift + " : "";
+        s += q.alt ? "Alt + " : "";
+        s += q.key;
+
         if (!ok)
-            FOCA_LOG_WARN("Failed to register quit hotkey.");
+            FOCA_LOG_WARN(
+                "Failed to register quit hotkey {}. Error: {}",
+                s,
+                Foca::Core::Log::HrToString(::GetLastError()));
+        else
+            FOCA_LOG_INFO("Registered quit hotkey.");
 
         ok = ::RegisterHotKey(m_hWnd, kToggleOverlayHotkeyId,
             toggleOverlayHotkeyMods | MOD_NOREPEAT,
             toggleOverlayHotkeyVK);
 
         if (!ok)
-            FOCA_LOG_WARN("Failed to register toggle overlay hotkey.");
+            FOCA_LOG_WARN(
+                "Failed to register toggle overlay hotkey. {}",
+                Foca::Core::Log::HrToString(::GetLastError()));
+        else
+            FOCA_LOG_INFO("Registered toggle overlay hotkey.");
+
     }
 
     void OverlayWindow::UnregisterHotkeys() const
     {
         BOOL ok;
-        ok = ::UnregisterHotKey(m_hWnd, kCloseHotkeyId);
+        ok = ::UnregisterHotKey(nullptr, kCloseHotkeyId);
 
         if (!ok)
             FOCA_LOG_WARN("Failed to unregister quit hotkey.");
 
-        ok = ::UnregisterHotKey(m_hWnd, kToggleOverlayHotkeyId);
+        ok = ::UnregisterHotKey(nullptr, kToggleOverlayHotkeyId);
 
         if (!ok)
             FOCA_LOG_WARN("Failed to unregister toggle overlay hotkey.");

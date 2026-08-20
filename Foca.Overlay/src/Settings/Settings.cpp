@@ -17,13 +17,15 @@ namespace Foca::Settings
         if (hotkey.alt)   modifiers |= MOD_ALT;
         if (hotkey.win)   modifiers |= MOD_WIN;
 
-        UINT vk = 0;
+        UINT vk = hotkey.key;
 
-        if (hotkey.key.size() == 1)
-        {
-            vk = static_cast<UINT>(std::toupper(
-                static_cast<unsigned char>(hotkey.key[0])));
-        }
+        //UINT vk = 0;
+
+        //if (hotkey.key.size() == 1)
+        //{
+        //    vk = static_cast<UINT>(std::toupper(
+        //        static_cast<unsigned char>(hotkey.key[0])));
+        //}
 
         return { modifiers, vk };
     }
@@ -70,7 +72,7 @@ namespace Foca::Settings
         h.shift = j.value("shift", false);
         h.alt = j.value("alt", false);
         h.win = j.value("win", false);
-        h.key = j.value("key", "");
+        h.key = j.value("key", 0); // no key, 
     }
 
     //-------------------------------------------------

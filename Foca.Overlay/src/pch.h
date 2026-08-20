@@ -10,9 +10,13 @@
 // add headers that you want to pre-compile here
 #include <Windows.h>
 #include <shellapi.h>
+#include <dwmapi.h>
+
 #include <spdlog/spdlog.h>
 #include "nlohmann/json.hpp"
 
 #include <string>
+#include <vector>
+#include <unordered_map>
 
 #endif //PCH_H

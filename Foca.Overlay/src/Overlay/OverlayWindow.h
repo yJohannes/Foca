@@ -4,6 +4,8 @@
 #include <shellapi.h>
 
 #include "Settings/Settings.h"
+#include "Windowing/WindowMonitor.h"
+#include "Windowing/WindowManager.h"
 
 #pragma comment(lib, "Shell32.lib")
 
@@ -23,8 +25,9 @@ namespace Foca::Overlay
         static constexpr int kCloseHotkeyId = 1;
         static constexpr int kToggleOverlayHotkeyId = 2;
 
-        Foca::Settings::Settings m_settings;
         std::filesystem::path m_settingsPath;
+        Foca::Settings::Settings m_settings;
+        Foca::Windowing::WindowManager m_wm;
 
     public:
         explicit OverlayWindow();

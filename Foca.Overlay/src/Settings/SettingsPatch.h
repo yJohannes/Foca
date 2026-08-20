@@ -31,7 +31,7 @@ namespace Foca::Settings
         std::optional<bool> shift;
         std::optional<bool> alt;
         std::optional<bool> win;
-        std::optional<std::string> key;
+        std::optional<int> key;
     };
 
     struct HotkeySettingsPatch

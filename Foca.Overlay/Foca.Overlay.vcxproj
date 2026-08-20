@@ -173,8 +173,8 @@
     <ClCompile Include="src\Theme\SystemTheme.cpp" />
     <ClCompile Include="src\Win32\CompositionAPI.cpp" />
     <ClCompile Include="src\Windowing\Layer.cpp" />
-    <ClCompile Include="src\Windowing\Platform\Windows\WindowMonitor.cpp" />
-    <ClCompile Include="src\Windowing\Platform\Windows\WindowsWindowPlatform.cpp" />
+    <ClCompile Include="src\Windowing\ProcessBlacklist.cpp" />
+    <ClCompile Include="src\Windowing\WindowMonitor.cpp" />
     <ClCompile Include="src\Windowing\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -195,9 +195,8 @@
     <ClInclude Include="src\Win32\CompositionAPI.h" />
     <ClInclude Include="src\Windowing\Core\Types.h" />
     <ClInclude Include="src\Windowing\Layer.h" />
-    <ClInclude Include="src\Windowing\Platform\WindowPlatform.h" />
-    <ClInclude Include="src\Windowing\Platform\Windows\WindowMonitor.h" />
-    <ClInclude Include="src\Windowing\Platform\Windows\WindowsWindowPlatform.h" />
+    <ClInclude Include="src\Windowing\ProcessBlacklist.h" />
+    <ClInclude Include="src\Windowing\WindowMonitor.h" />
     <ClInclude Include="src\Windowing\Window.h" />
     <ClInclude Include="src\Windowing\WindowManager.h" />
   </ItemGroup>

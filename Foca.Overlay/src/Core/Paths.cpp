@@ -59,7 +59,7 @@ namespace Foca::Core::Paths
 
 	std::filesystem::path GetLogFile()
 	{
-		return GetLogDirectory() / "Foca.log";
+		return GetLogDirectory() / "Foca.Overlay.log";
 	}
 
 
