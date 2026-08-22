@@ -42,15 +42,10 @@ public static class SettingsManager
         {
             json = await File.ReadAllTextAsync(path);
         }
-        catch (FileNotFoundException)
-        {
-            Log.Info($"Settings file coulnd't be found from '{path}'. Using default settings.");
-            return new Settings();
-        }
         catch (Exception ex)
         {
-            Log.Error($"Failed to load settings from '{path}'.", ex);
-            throw;
+            Log.Error($"Settings file coulnd't be found from '{path}'. Using default settings.", ex);
+            return new Settings();
         }
 
         try
