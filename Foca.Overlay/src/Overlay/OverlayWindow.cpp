@@ -501,12 +501,12 @@ namespace Foca::Overlay
     void OverlayWindow::UnregisterHotkeys() const
     {
         BOOL ok;
-        ok = ::UnregisterHotKey(nullptr, kCloseHotkeyId);
+        ok = ::UnregisterHotKey(m_hWnd, kCloseHotkeyId);
 
         if (!ok)
             FOCA_LOG_WARN("Failed to unregister quit hotkey.");
 
-        ok = ::UnregisterHotKey(nullptr, kToggleOverlayHotkeyId);
+        ok = ::UnregisterHotKey(m_hWnd, kToggleOverlayHotkeyId);
 
         if (!ok)
             FOCA_LOG_WARN("Failed to unregister toggle overlay hotkey.");
