@@ -7,6 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:l="using:WinUI3Localizer"
     mc:Ignorable="d"
     NavigationCacheMode="Required">
     
@@ -22,7 +23,7 @@
                     MaxWidth="1000">
 
                 <TextBlock
-                    Text="Home"
+                    l:Uids.Uid="/HomePage/PageHeaderText"
                     Style="{StaticResource FocaTitleTextBlockStyle}" />
 
                 <Button
@@ -50,13 +51,15 @@
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock
                                 x:Name="StatusTitle"
-                                Text="Up to date"
+                                l:Uids.Uid="/HomePage/StatusTitle"
+
                                 FontSize="16"
                                 FontWeight="SemiBold"/>
 
                             <TextBlock
                                 x:Name="LastCheckedText"
-                                Text="Last checked: 04/08/2026 18:50:46"
+                                l:Uids.Uid="/HomePage/LastCheckedText"
+                                
                                 FontSize="12"
                                 Opacity="0.65"/>
                         </StackPanel>
@@ -73,12 +76,12 @@
 
 
                 <TextBlock
-                    Text="Dashboard"
+                    l:Uids.Uid="/HomePage/DashboardHeaderText"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 
                 <controls:SettingsCard
-                    Header="Overlay"
-                    Description="Blur and dim the background."
+                    l:Uids.Uid="/HomePage/OverlayCard"
+                    
                     Tag="Foca.Pages.OverlayPage"
                     IsClickEnabled="True"
                     Click="DashboardItemClicked">
@@ -90,8 +93,8 @@
                 </controls:SettingsCard>
 
                 <controls:SettingsCard
-                    Header="Groups"
-                    Description="Create app groups."
+                    l:Uids.Uid="/HomePage/GroupsCard"
+                    
                     Tag="Foca.Pages.LayersPage"
                     IsClickEnabled="True"
                     Click="DashboardItemClicked">
@@ -103,8 +106,8 @@
                 </controls:SettingsCard>
                 
                 <controls:SettingsCard
-                    Header="System"
-                    Description="Configure"
+                    l:Uids.Uid="/HomePage/SystemCard"
+                    
                     Tag="Foca.Pages.SystemPage"
                     IsClickEnabled="True"
                     Click="DashboardItemClicked">

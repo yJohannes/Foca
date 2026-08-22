@@ -7,14 +7,17 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Documents;
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
+using Windows.Globalization;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using Windows.System;
 using WinRT.Interop;
-
+using WinUI3Localizer;
 
 namespace Foca.Pages
 {
@@ -36,7 +39,14 @@ namespace Foca.Pages
             QuitHotkeyPicker.SetHotkey(s.System.Hotkeys.Quit.ToControlHotkey());
             VisibilityHotkeyPicker.SetHotkey(s.System.Hotkeys.ToggleOverlay.ToControlHotkey());
 
-            //LanguageComboBox.SelectedIndex 
+            foreach (ComboBoxItem item in LanguageComboBox.Items)
+            {
+                if (item.Tag?.ToString() == s.System.Language)
+                {
+                    LanguageComboBox.SelectedItem = item;
+                    break;
+                }
+            }
 
             AppSystemThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.System;
             AppLightThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Light;
@@ -57,8 +67,34 @@ namespace Foca.Pages
                 _startupTask.State == StartupTaskState.Enabled;
         }
 
-        private void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            if (LanguageComboBox.SelectedItem is ComboBoxItem item)
+            {
+                string code = item.Tag?.ToString() ?? "";
+
+                if (string.IsNullOrEmpty(code))
+                    code = ApplicationLanguages.Languages[0];
+
+                HashSet<string> supportedLanguages = new()
+                {
+                    "en-US",
+                    "fi-FI",
+                };
+
+                if (supportedLanguages.Contains(code))
+                {
+                    ILocalizer localizer = Localizer.Get();
+                    localizer.SetLanguage(code);
+                }
+
+                await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
+                    patch =>
+                    {
+                        patch.Language = code;
+                    }
+                );
+            }
 
         }
 
@@ -201,5 +237,13 @@ namespace Foca.Pages
         {
 
         }
+
+        private async void AutoInstallUpdates_Toggled(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+
+        
     }
 }

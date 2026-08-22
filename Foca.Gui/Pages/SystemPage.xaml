@@ -91,12 +91,19 @@
                               Header=""
                               PlaceholderText=""
                               Width="120"
-                              SelectedIndex="1"
                               SelectionChanged="LanguageComboBox_SelectionChanged">
 
-                        <x:String>System</x:String>
-                        <x:String>English</x:String>
-                        <x:String>suomi</x:String>
+                        <ComboBoxItem Tag="">
+                            System
+                        </ComboBoxItem>
+
+                        <ComboBoxItem Tag="en-US">
+                            English (United States)
+                        </ComboBoxItem>
+
+                        <ComboBoxItem Tag="fi-FI">
+                            suomi
+                        </ComboBoxItem>
                     </ComboBox>
 
                 </controls:SettingsCard>

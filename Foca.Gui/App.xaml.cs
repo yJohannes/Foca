@@ -1,10 +1,14 @@
 ﻿using System;
+using System.IO;
 
 using Microsoft.UI.Xaml;
+using System.Threading.Tasks;
+using Windows.Storage;
+using WinUI3Localizer;
 
+using Foca.Core;
+using Foca.Services;
 
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
 
 namespace Foca
 {
@@ -13,6 +17,7 @@ namespace Foca
     /// </summary>
     public partial class App : Application
     {
+        public static ILocalizer Localizer { get; private set; } = null!;
         public MainWindow MainWindow { get; private set; } = null!;
 
 
@@ -34,12 +39,76 @@ namespace Foca
         /// Invoked when the application is launched.
         /// </summary>
         /// <param name="args">Details about the launch request and process.</param>
-        protected override void OnLaunched(LaunchActivatedEventArgs args)
+        protected override async void OnLaunched(LaunchActivatedEventArgs args)
         {
+            ServiceLocator.Settings = await SettingsManager.LoadAsync(Paths.GetSettingsFile());
+
+            await InitializeLocalizer();
+
             MainWindow = new MainWindow();
             MainWindow.Activate();
         }
 
+        private async Task InitializeLocalizer()
+        {
+
+            // Initialize a "Strings" folder in the "LocalFolder" for the packaged app.
+            StorageFolder localFolder = ApplicationData.Current.LocalFolder;
+            StorageFolder stringsFolder = await localFolder.CreateFolderAsync(
+              "Strings",
+               CreationCollisionOption.OpenIfExists);
+
+            // Create string resources file from app resources if doesn't exists.
+            string resourceFileName = "Resources.resw";
+            await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
+            await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
+
+            resourceFileName = "HomePage.resw";
+            await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
+            await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
+
+            
+
+            ILocalizer localizer = await new LocalizerBuilder()
+                .AddStringResourcesFolderForLanguageDictionaries(stringsFolder.Path)
+                .SetOptions(options =>
+                {
+                    options.DefaultLanguage = ServiceLocator.Settings.System.Language;
+                })
+                .Build();
+        }
+
+        private static async Task MakeSureStringResourceFileExists(StorageFolder stringsFolder, string language, string resourceFileName)
+        {
+            StorageFolder languageFolder = await stringsFolder.CreateFolderAsync(
+                desiredName: language,
+                CreationCollisionOption.OpenIfExists);
+
+            string appResourceFilePath = Path.Combine(stringsFolder.Name, language, resourceFileName);
+            StorageFile appResourceFile = await LoadStringResourcesFileFromAppResource(appResourceFilePath);
+
+            IStorageItem? localResourceFile = await languageFolder.TryGetItemAsync(resourceFileName);
+
+            if (localResourceFile is null ||
+                (await GetModifiedDate(appResourceFile)) > (await GetModifiedDate(localResourceFile)))
+            {
+                _ = await appResourceFile.CopyAsync(
+                    destinationFolder: languageFolder,
+                    desiredNewName: appResourceFile.Name,
+                    option: NameCollisionOption.ReplaceExisting);
+            }
+        }
+
+        private static async Task<StorageFile> LoadStringResourcesFileFromAppResource(string filePath)
+        {
+            Uri resourcesFileUri = new($"ms-appx:///{filePath}");
+            return await StorageFile.GetFileFromApplicationUriAsync(resourcesFileUri);
+        }
+
+        private static async Task<DateTimeOffset> GetModifiedDate(IStorageItem file)
+        {
+            return (await file.GetBasicPropertiesAsync()).DateModified;
+        }
 
         private void Cleanup()
         {

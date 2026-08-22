@@ -110,8 +110,8 @@ public sealed class OverlayController : IAsyncDisposable
     {
         var process = Process.Start(new ProcessStartInfo
         {
-            FileName = @"C:\Users\johan\Dev\Foca.Overlay\x64\Debug\Foca.Overlay.exe",
-            WorkingDirectory = @"C:\Users\johan\Dev\Foca.Overlay\x64\Debug",
+            FileName = @"C:\Dev\Foca.Overlay\x64\Debug\Foca.Overlay.exe",
+            WorkingDirectory = @"C:\Dev\Foca.Overlay\x64\Debug",
             Arguments = "",
             UseShellExecute = false
         });

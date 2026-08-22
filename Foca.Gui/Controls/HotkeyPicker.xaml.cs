@@ -39,7 +39,7 @@ public sealed partial class HotkeyPicker : UserControl
 
         _listening = true;
 
-        DisplayText.Text = "Listening...";
+        DisplayText.Text = "Listening... (Esc)";
         CaptureButton.Focus(FocusState.Programmatic);
     }
 
@@ -72,6 +72,16 @@ public sealed partial class HotkeyPicker : UserControl
             return;
 
         e.Handled = true;
+
+        // ESC cancels picking without changing the current hotkey.
+        if (e.Key == VirtualKey.Escape)
+        {
+            _listening = false;
+            ClearValidation();
+            UpdateText();
+            return;
+        }
+
 
         var state = InputKeyboardSource.GetKeyStateForCurrentThread;
 
