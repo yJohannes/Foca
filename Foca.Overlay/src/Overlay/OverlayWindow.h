@@ -1,13 +1,12 @@
 #pragma once
 
+#include <string>
+
 #include <windows.h>
-#include <shellapi.h>
 
 #include "Settings/Settings.h"
-#include "Windowing/WindowMonitor.h"
 #include "Windowing/WindowManager.h"
 
-#pragma comment(lib, "Shell32.lib")
 
 
 namespace Foca::Overlay
@@ -19,6 +18,7 @@ namespace Foca::Overlay
         HINSTANCE     m_hInstance = nullptr;
 
         static constexpr UINT WM_TRAYICON = WM_APP + 1;
+        static constexpr UINT WM_HOTKEY_CHANGED = WM_APP + 10;
         NOTIFYICONDATA m_nid{};
 
         static constexpr const wchar_t* kClassName = L"Foca.Overlay.Class";

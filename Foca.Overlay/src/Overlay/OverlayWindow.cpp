@@ -1,14 +1,14 @@
 #include "pch.h"
 #include "OverlayWindow.h"
 
-#include <memory>
-
 #include "Core/Log.h"
 #include "Core/Paths.h"
 #include "Backdrop/Backdrop.h"
 #include "Theme/SystemTheme.h"
 #include "Settings/SettingsManager.h"
 #include "Settings/SettingsSync.h"
+
+#pragma comment(lib, "Shell32.lib")
 
 
 namespace Foca::Overlay
@@ -32,11 +32,7 @@ namespace Foca::Overlay
     }
 
     OverlayWindow::~OverlayWindow()
-    {
-        FOCA_LOG_INFO("OverlayWindow destroyed.");
-        
-        UnregisterHotkeys();
-    }
+    {}
 
     bool OverlayWindow::Create(HINSTANCE hInstance)
     {
@@ -117,7 +113,7 @@ namespace Foca::Overlay
             return "PONG";
         else if (message == "CLOSE")
         {
-            if (!::PostMessage(m_hWnd, WM_CLOSE, 0, 0))
+            if (!::PostMessageW(m_hWnd, WM_CLOSE, 0, 0))
             {
                 FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
                 return "OK"; // TODO?
@@ -164,7 +160,7 @@ namespace Foca::Overlay
                     hotkeys.toggleClickThrough ||
                     hotkeys.toggleOverlay)
                 {
-                    RegisterHotkeys();
+                    ::PostMessageW(m_hWnd, WM_HOTKEY_CHANGED, 0, 0);
                 }
             }
         }
@@ -203,6 +199,8 @@ namespace Foca::Overlay
 
         case WM_DESTROY:
             FOCA_LOG_INFO("WM_DESTROY");
+            UnregisterHotkeys();
+
             ::PostQuitMessage(0);
             return 0;
 
@@ -217,6 +215,10 @@ namespace Foca::Overlay
             else if (wParam == kToggleOverlayHotkeyId)
                 ::ShowWindow(m_hWnd, !::IsWindowVisible(m_hWnd));
 
+            return 0;
+
+        case WM_HOTKEY_CHANGED:
+            RegisterHotkeys();
             return 0;
 
         case WM_SETTINGCHANGE: // React live if the user flips Windows between light/dark mode.
@@ -447,11 +449,12 @@ namespace Foca::Overlay
 
         ApplyLayeredAttributes(); // overlayOpacity
 
-        RegisterHotkeys(); // forgot name, +1
+        ::PostMessageW(m_hWnd, WM_HOTKEY_CHANGED, 0, 0);
 
         TriggerRedraw();
     }
 
+    // MUST BE CALLED INSIDE MESSAGE LOOP !!
     void OverlayWindow::RegisterHotkeys() const
     {
         UnregisterHotkeys();
@@ -494,6 +497,7 @@ namespace Foca::Overlay
 
     }
 
+    // MUST BE CALLED INSIDE MESSAGE LOOP !!
     void OverlayWindow::UnregisterHotkeys() const
     {
         BOOL ok;
