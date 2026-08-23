@@ -20,6 +20,7 @@ using Foca.Pages;
 using Foca.Services;
 using Foca.Settings;
 using Foca.Core;
+using WinUI3Localizer;
 
 
 namespace Foca
@@ -226,15 +227,19 @@ namespace Foca
 
         private void SetFocaRunToggleButtonState(bool isRunning)
         {
+            var l = Localizer.Get();
+
             if (isRunning)
             {
-                FocaRunToggleButtonText.Text = "Running";
+                FocaRunToggleButtonText.Text =
+                    l.GetLocalizedString("/MainWindow/FocaRunToggleButtonTextStop");
                 FocaRunToggleButtonIcon.Glyph = "\uE71A"; // Stop
                 FocaRunToggleButtonIcon.Foreground = new SolidColorBrush(Colors.IndianRed);
             }
             else
             {
-                FocaRunToggleButtonText.Text = "Start";
+                FocaRunToggleButtonText.Text =
+                    l.GetLocalizedString("/MainWindow/FocaRunToggleButtonTextStart");
                 FocaRunToggleButtonIcon.Glyph = "\uE768"; // Play
                 FocaRunToggleButtonIcon.Foreground = new SolidColorBrush(Colors.LimeGreen);
             }

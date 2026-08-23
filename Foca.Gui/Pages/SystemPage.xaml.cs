@@ -56,7 +56,6 @@ namespace Foca.Pages
 
             AutoCheckUpdates.IsEnabled = s.System.AutoCheckForUpdates;
             AutoInstallUpdates.IsEnabled = s.System.AutoUpdate;
-
         }
 
         private async Task InitializeStartupSwitch()

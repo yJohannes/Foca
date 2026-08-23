@@ -63,11 +63,25 @@ namespace Foca
             await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
             await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
 
+            resourceFileName = "MainWindow.resw";
+            await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
+            await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
+
             resourceFileName = "HomePage.resw";
             await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
             await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
 
-            
+            resourceFileName = "LayersPage.resw";
+            await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
+            await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
+
+            resourceFileName = "OverlayPage.resw";
+            await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
+            await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
+
+            resourceFileName = "SystemPage.resw";
+            await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
+            await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
 
             ILocalizer localizer = await new LocalizerBuilder()
                 .AddStringResourcesFolderForLanguageDictionaries(stringsFolder.Path)

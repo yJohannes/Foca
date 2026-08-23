@@ -8,6 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d"
+    xmlns:l="using:WinUI3Localizer"
     NavigationCacheMode="Required">
 
     <ScrollViewer
@@ -21,34 +22,32 @@
                     MaxWidth="1000">
 
                 <TextBlock
-                Text="Overlay"
-                Style="{StaticResource FocaTitleTextBlockStyle}" />
+                    l:Uids.Uid="/OverlayPage/PageHeader"
+                    Style="{StaticResource FocaTitleTextBlockStyle}" />
 
             <TextBlock
-                Text="Appearance"
+                l:Uids.Uid="/OverlayPage/AppearanceHeader"
                 Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 
                 <controls:SettingsCard
-                Header="Overlay opacity"
-                Description="Adjust the overlay opacity.">
+                    l:Uids.Uid="/OverlayPage/OverlayOpacityCard">
 
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE890;" />
                     </controls:SettingsCard.HeaderIcon>
 
                     <Slider
-                    x:Name="OverlayOpacitySlider"
-                    Minimum="0"
-                    Maximum="100"
-                    Value="0"
-                    ValueChanged="OverlayOpacitySlider_ValueChanged"/>
+                        x:Name="OverlayOpacitySlider"
+                        Minimum="0"
+                        Maximum="100"
+                        Value="0"
+                        ValueChanged="OverlayOpacitySlider_ValueChanged"/>
 
                 </controls:SettingsCard>
 
                 <controls:SettingsExpander
+                    l:Uids.Uid="/OverlayPage/BackdropMaterialExpander"
                     VerticalAlignment="Top"
-                    Header="Backdrop material"
-                    Description="Select the window backdrop. Hover the material for more info."
                     IsEnabled="True"
                     IsExpanded="True">
 
@@ -62,14 +61,15 @@
 
 
                             <ToggleButton
+                                l:Uids.Uid="/OverlayPage/BackdropOpaqueButton"
                                 x:Name="BackdropOpaqueButton"
-                                Content="Opaque"
                                 Click="BackdropMaterialButton_Click"
                                 CornerRadius="8,0,0,8">
 
                                 <ToolTipService.ToolTip>
                                     <ToolTip>
-                                        <TextBlock Text="Can be used for basic dimming and/or tinting the background."
+                                        <TextBlock 
+                                            l:Uids.Uid="/OverlayPage/OpaqueToolTip"
                                             TextWrapping="Wrap"
                                             MaxWidth="250"/>
                                     </ToolTip>
@@ -77,8 +77,8 @@
                             </ToggleButton>
 
                             <ToggleButton
+                                l:Uids.Uid="/OverlayPage/BackdropAcrylicButton"
                                 x:Name="BackdropAcrylicButton"
-                                Content="Acrylic"
                                 Click="BackdropMaterialButton_Click"
                                 CornerRadius="0,0,0,0"
                                 Margin="-1,0,0,0">
@@ -86,11 +86,14 @@
                                 <ToolTipService.ToolTip>
                                     <ToolTip>
                                         <StackPanel Spacing="8">
-                                            <TextBlock Text="Uses the native Acrylic backdrop. Can be used for dimming, tinting and blurring."
+                                            
+                                            <TextBlock
+                                                l:Uids.Uid="/OverlayPage/AcrylicToolTip1"
                                                 TextWrapping="Wrap"
                                                 MaxWidth="250"/>
 
-                                            <TextBlock Text="Recommended to use with Overlay Opacity at 100%."
+                                            <TextBlock
+                                                l:Uids.Uid="/OverlayPage/AcrylicToolTip2"
                                                 TextWrapping="Wrap"
                                                 MaxWidth="250"/>
                                         </StackPanel>
@@ -100,19 +103,21 @@
                             </ToggleButton>
                             
                             <ToggleButton
+                                l:Uids.Uid="/OverlayPage/BackdropBlurButton"
                                 x:Name="BackdropBlurButton"
-                                Content="Blur"
                                 Click="BackdropMaterialButton_Click"
                                 CornerRadius="0,8,8,0">
 
                                 <ToolTipService.ToolTip>
                                     <ToolTip>
                                         <StackPanel Spacing="8">
-                                            <TextBlock Text="Uses the DWM blur backdrop. Can be used for dimming, tinting and blurring."
-                                            TextWrapping="Wrap"
-                                            MaxWidth="250"/>
+                                            <TextBlock
+                                                l:Uids.Uid="/OverlayPage/BlurToolTip1"
+                                                TextWrapping="Wrap"
+                                                MaxWidth="250"/>
                                             
-                                            <TextBlock Text="Recommended to use with Overlay Opacity at 100%."
+                                            <TextBlock
+                                                l:Uids.Uid="/OverlayPage/BlurToolTip2"
                                                 TextWrapping="Wrap"
                                                 MaxWidth="250"/>
                                         </StackPanel>
@@ -128,8 +133,7 @@
                     <controls:SettingsExpander.Items>
 
                         <controls:SettingsCard
-                            Header="Acrylic opacity"
-                            Description="Adjust the see-through effect on Acrylic material.">
+                            l:Uids.Uid="/OverlayPage/AcrylicOpacityCard">
 
                             <controls:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xEDA8;" />
@@ -148,9 +152,8 @@
             </controls:SettingsExpander>
 
             <controls:SettingsExpander
+                l:Uids.Uid="/OverlayPage/ThemeExpander"
                 VerticalAlignment="Top"
-                Header="Overlay theme"
-                Description="Choose the overlay theme."
                 IsEnabled="True"
                 IsExpanded="True">
 
@@ -162,21 +165,21 @@
                     <StackPanel Orientation="Horizontal" Spacing="0">
 
                         <ToggleButton
+                            l:Uids.Uid="/OverlayPage/SystemButton"
                             x:Name="SystemButton"
-                            Content="System"
                             Click="ThemeButton_Click"
                             CornerRadius="8,0,0,8"/>
 
                         <ToggleButton
+                            l:Uids.Uid="/OverlayPage/LightButton"
                             x:Name="LightButton"
-                            Content="Light"
                             Click="ThemeButton_Click"
                             CornerRadius="0,0,0,0"
                             Margin="-1,0,0,0"/>
 
                         <ToggleButton
+                            l:Uids.Uid="/OverlayPage/DarkButton"
                             x:Name="DarkButton"
-                            Content="Dark"
                             Click="ThemeButton_Click"
                             Margin="-1,0,0,0"
                             CornerRadius="0,8,8,0"/>
@@ -187,7 +190,7 @@
                 <controls:SettingsExpander.Items>
 
                         <controls:SettingsCard
-                            Header="Light mode color"
+                            l:Uids.Uid="/OverlayPage/LightColorCard"
                             Description="">
 
                             <controls:SettingsCard.HeaderIcon>
@@ -250,7 +253,7 @@
                         </controls:SettingsCard>
 
                         <controls:SettingsCard
-                            Header="Dark mode color"
+                            l:Uids.Uid="/OverlayPage/DarkColorCard"
                             Description="">
 
                             <controls:SettingsCard.HeaderIcon>
@@ -319,20 +322,20 @@
             </controls:SettingsExpander>
 
             <TextBlock
-                Text="Behaviour"
+                l:Uids.Uid="/OverlayPage/BehaviourHeader"
                 Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 
-            <controls:SettingsCard
-                Header="Clickthrough overlay"
-                Description="Allow mouse clicks to pass through the overlay.">
+                <controls:SettingsCard
+                    l:Uids.Uid="/OverlayPage/ClickThroughCard">
 
-                <controls:SettingsCard.HeaderIcon>
+                    <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE8B0;" />
                 </controls:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch
                     x:Name="UseClickthroughSwitch"
-                    IsOn="True"
+                    OnContent=""
+                    OffContent=""
                     Toggled="UseClickthroughSwitch_Toggled">
                 </ToggleSwitch>
 

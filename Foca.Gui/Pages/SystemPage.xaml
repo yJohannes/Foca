@@ -8,6 +8,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:foca="using:Foca.Controls"
+    xmlns:l="using:WinUI3Localizer"
     mc:Ignorable="d"
     NavigationCacheMode="Disabled">
 
@@ -23,17 +24,17 @@
                     MaxWidth="1000">
 
                 <TextBlock
-                    Text="System"
+                    l:Uids.Uid="/SystemPage/PageHeader"
+
                     Style="{StaticResource FocaTitleTextBlockStyle}" />
 
                 <TextBlock
-                    Text="Controls"
+                    l:Uids.Uid="/SystemPage/HotkeysHeader"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 
                 <controls:SettingsExpander
+                        l:Uids.Uid="/SystemPage/HotkeysExpander"
                         VerticalAlignment="Top"
-                        Header="Hotkeys"
-                        Description="Configure hotkeys for the overlay."
                         IsEnabled="True"
                         IsExpanded="True">
                     
@@ -44,8 +45,7 @@
                     <controls:SettingsExpander.Items>
 
                         <controls:SettingsCard
-                            Header="Toggle overlay visibility"
-                            Description="Show and hide the overlay.">
+                            l:Uids.Uid="/SystemPage/ToggleOverlayCard">
 
                             <controls:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xED1A;" />
@@ -58,8 +58,7 @@
                         </controls:SettingsCard>
 
                         <controls:SettingsCard
-                            Header="Quit overlay"
-                            Description="Stops the overlay process.">
+                            l:Uids.Uid="/SystemPage/QuitOverlayCard">
 
                             <controls:SettingsCard.HeaderIcon>
                                 <SymbolIcon Symbol="Cancel" />
@@ -76,12 +75,11 @@
                 </controls:SettingsExpander>
 
                 <TextBlock
-                    Text="Appearance and behavior"
+                    l:Uids.Uid="/SystemPage/AppearanceAndBehaviorHeader"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
                 
                 <controls:SettingsCard
-                    Header="App language"
-                    Description="If your language is not listed, it will default to English.">
+                    l:Uids.Uid="/SystemPage/LanguageCard">
 
                     <controls:SettingsCard.HeaderIcon>
                         <SymbolIcon Symbol="Globe" />
@@ -90,15 +88,16 @@
                     <ComboBox x:Name="LanguageComboBox"
                               Header=""
                               PlaceholderText=""
-                              Width="120"
+                              Width="150"
                               SelectionChanged="LanguageComboBox_SelectionChanged">
 
-                        <ComboBoxItem Tag="">
-                            System
+                        <ComboBoxItem
+                            Tag=""
+                            l:Uids.Uid="/SystemPage/LanguageSystem">
                         </ComboBoxItem>
 
                         <ComboBoxItem Tag="en-US">
-                            English (United States)
+                            English (US)
                         </ComboBoxItem>
 
                         <ComboBoxItem Tag="fi-FI">
@@ -109,8 +108,7 @@
                 </controls:SettingsCard>
 
                 <controls:SettingsCard
-                    Header="App theme"
-                    Description="Select the application theme.">
+                    l:Uids.Uid="/SystemPage/AppThemeCard">
 
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE790;"/>
@@ -119,21 +117,21 @@
                     <StackPanel Orientation="Horizontal" Spacing="0">
 
                         <ToggleButton
+                            l:Uids.Uid="/SystemPage/SystemButton"
                             x:Name="AppSystemThemeButton"
-                            Content="System"
                             Click="AppThemeButton_Click"
                             CornerRadius="8,0,0,8"/>
 
                         <ToggleButton
+                            l:Uids.Uid="/SystemPage/LightButton"
                             x:Name="AppLightThemeButton"
-                            Content="Light"
                             Click="AppThemeButton_Click"
                             CornerRadius="0,0,0,0"
                             Margin="-1,0,0,0"/>
 
                         <ToggleButton
+                            l:Uids.Uid="/SystemPage/DarkButton"
                             x:Name="AppDarkThemeButton"
-                            Content="Dark"
                             Click="AppThemeButton_Click"
                             Margin="-1,0,0,0"
                             CornerRadius="0,8,8,0"/>
@@ -145,7 +143,7 @@
                 </controls:SettingsCard>
 
                 <controls:SettingsCard
-                    Header="Launch on startup">
+                    l:Uids.Uid="/SystemPage/LaunchOnStartUpCard">
 
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xF71C;" />
@@ -153,16 +151,30 @@
 
                     <controls:SettingsCard.Description>
                         <TextBlock TextWrapping="Wrap">
-                            <Run Text="Start the overlay minimized to the tray when you log in to Windows. If this isn't working correctly, see" />
+                            
+                            <Run 
+                                l:Uids.Uid="/SystemPage/LaunchOnStartUpDescription"
+                                Text="Start the overlay minimized to the tray when you log in to Windows. If this isn't working correctly, see" />
+                            
                                 <Hyperlink
                                     Click="StartupAppsHyperlink_Click">
-                                    <Run Text="Startup Apps" />
+                                
+                                    <Run
+                                        l:Uids.Uid="/SystemPage/StartupAppsLink"
+                                        Text="Startup Apps" />
+                                
                                 </Hyperlink>
-                            <Run Text="to enable or disable it." />
+                            
+                            <Run
+                                l:Uids.Uid="/SystemPage/LaunchOnStartUpDescriptionEnd"
+                                Text="to enable or disable it." />
+                        
                         </TextBlock>
                     </controls:SettingsCard.Description>
 
                     <ToggleSwitch x:Name="LaunchOnStartupSwitch"
+                                  OnContent=""
+                                  OffContent=""
                                   Toggled="LaunchOnStartupSwitch_Toggled"/>
 
                 </controls:SettingsCard>
@@ -177,7 +189,9 @@
                         <FontIcon Glyph="&#xEBE8;" />
                     </controls:SettingsCard.HeaderIcon>
 
-                    <ToggleSwitch x:Name="SendAnonymousDataSwitch"/>
+                    <ToggleSwitch x:Name="SendAnonymousDataSwitch"
+                                  OnContent=""
+                                  OffContent=""/>
 
                 </controls:SettingsCard>
 
@@ -195,24 +209,25 @@
                 </controls:SettingsCard>
 
                 <TextBlock
-                    Text="Updates"
+                    l:Uids.Uid="/SystemPage/UpdatesHeader"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 
                 <controls:SettingsCard
-                    Header="Automatically check for updates"
-                    Description="">
+                    l:Uids.Uid="/SystemPage/AutoCheckUpdatesCard">
 
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE895;" />
                     </controls:SettingsCard.HeaderIcon>
 
                     <ToggleSwitch x:Name="AutoCheckUpdates"
+                                  OnContent=""
+                                  OffContent=""
                                   Toggled="AutoCheckUpdates_Toggled"/>
 
                 </controls:SettingsCard>
 
                 <controls:SettingsCard
-                    Header="Automatically install updates"
+                    l:Uids.Uid="/SystemPage/AutoInstallUpdatesCard"
                     Description="">
 
                     <controls:SettingsCard.HeaderIcon>
@@ -220,18 +235,18 @@
                     </controls:SettingsCard.HeaderIcon>
 
                     <ToggleSwitch x:Name="AutoInstallUpdates"
+                                  OnContent=""
+                                  OffContent=""
                                   Toggled="AutoInstallUpdates_Toggled"/>
 
                 </controls:SettingsCard>
 
-
-
                 <TextBlock
-                    Text="Back up and restore"
+                    l:Uids.Uid="/SystemPage/BackupRestoreHeader"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 
                 <controls:SettingsCard
-                    Header="Back up and restore your settings">
+                    l:Uids.Uid="/SystemPage/BackupRestoreCard">
 
                     <controls:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE777;" />
@@ -241,11 +256,11 @@
                                 Spacing="8">
 
                         <Button
-                            Content="Export Settings"
+                            l:Uids.Uid="/SystemPage/ExportSettingsButton"
                             Click="ExportButtonClicked"/>
 
                         <Button
-                            Content="Import Settings"
+                            l:Uids.Uid="/SystemPage/ImportSettingsButton"
                             Click="ImportButtonClicked"/>
 
                     </StackPanel>

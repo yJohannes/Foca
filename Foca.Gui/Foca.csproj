@@ -113,4 +113,28 @@
   <ItemGroup>
     <PRIResource Remove="Strings\fi-FI\HomePage.resw" />
   </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\fi-FI\MainWindow.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\en-US\MainWindow.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\en-US\LayersPage.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\fi-FI\LayersPage.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\en-US\OverlayPage.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\fi-FI\OverlayPage.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\en-US\SystemPage.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\fi-FI\SystemPage.resw" />
+  </ItemGroup>
 </Project>

@@ -121,7 +121,7 @@
     <value>Dashboard</value>
   </data>
   <data name="GroupsCard.Description" xml:space="preserve">
-    <value>Luo sovellusryhmiä</value>
+    <value>Luo sovellusryhmiä.</value>
   </data>
   <data name="GroupsCard.Header" xml:space="preserve">
     <value>Ryhmät</value>
@@ -130,7 +130,7 @@
     <value>Viimeksi tarkistettu: 04/08/2026 18:50:46</value>
   </data>
   <data name="OverlayCard.Description" xml:space="preserve">
-    <value>Sumenna ja himmennä taustaa</value>
+    <value>Sumenna ja himmennä taustaa.</value>
   </data>
   <data name="OverlayCard.Header" xml:space="preserve">
     <value>Tausta</value>
