@@ -1,5 +1,5 @@
 #include "pch.h"
-//#include <Windows.h>
+
 #include "Settings.h"
 
 #include "Core/Log.h"
@@ -7,6 +7,16 @@
 
 namespace Foca::Settings
 {
+    std::string GetHotkeyString(const Hotkey& hotkey)
+    {
+        std::string s = "";
+        s += hotkey.win ? "Win + " : "";
+        s += hotkey.ctrl ? "Ctrl + " : "";
+        s += hotkey.shift ? "Shift + " : "";
+        s += hotkey.alt ? "Alt + " : "";
+        s += hotkey.key;
+        return s;
+    }
 
     std::pair<UINT, UINT> ParseHotkeyWin(const Hotkey& hotkey)
     {

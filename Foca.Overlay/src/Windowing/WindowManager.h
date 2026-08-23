@@ -22,6 +22,8 @@ namespace Foca::Windowing
         void Initialize(HWND hWndOverlay);
 
         void SetIgnoredWindows(const std::vector<HWND>& hWnds);
+        void JoinPreviousWindow();
+        void PopCurrentWindow();
 
     private:
         void MakeForeground(HWND hWnd);
@@ -32,6 +34,7 @@ namespace Foca::Windowing
         void WindowForegroundCb(const WindowMonitor::WindowInfo& wi);
 
         void UpdateWindowsZOrder();
+        void UpdateLayerZOrder(HWND focused);
 
         LayerId NewLayer(HWND hWnd);
         void DeleteLayer(LayerId id);

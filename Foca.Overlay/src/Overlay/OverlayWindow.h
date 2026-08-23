@@ -25,6 +25,9 @@ namespace Foca::Overlay
         static constexpr int kCloseHotkeyId = 1;
         static constexpr int kToggleOverlayHotkeyId = 2;
 
+        static constexpr int kJoinPrevHotkeyId = 10;
+        static constexpr int kPopWindowHotkeyId = 11;
+
         std::filesystem::path m_settingsPath;
         Foca::Settings::Settings m_settings;
         Foca::Windowing::WindowManager m_wm;
@@ -53,8 +56,9 @@ namespace Foca::Overlay
         void Hide() const;
         void TriggerRedraw() const;
         void ApplySettings() const;
-        void RegisterHotkeys() const;
-        void UnregisterHotkeys() const;
+        bool RegisterHotkey(int id, const Foca::Settings::Hotkey& hotkey, std::string_view name) const; // MUST BE CALLED INSIDE MESSAGE LOOP !!
+        void RegisterHotkeys() const; // MUST BE CALLED INSIDE MESSAGE LOOP !!
+        void UnregisterHotkeys() const; // MUST BE CALLED INSIDE MESSAGE LOOP !!
         void SetClickThrough(bool enabled) const;
         void ApplyLayeredAttributes() const;
     };

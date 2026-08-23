@@ -6,6 +6,7 @@
 #include <thread>
 #include <unordered_map>
 #include <vector>
+#include <deque>
 
 #include <Windows.h>
 
@@ -56,7 +57,10 @@ namespace Foca::Windowing
         bool IsTrackedWindow(HWND hWnd) const;
 
         std::vector<WindowInfo> GetWindows() const;
+        std::unordered_map<HWND, WindowInfo> GetWindowsMap() const;
+
         HWND GetFocusedWindow() const;
+        std::deque<HWND> GetFocusHistory() const;
 
         static bool IsUserWindow(HWND hWnd);
         static WindowInfo GetWindowInfo(HWND hWnd);
@@ -87,9 +91,13 @@ namespace Foca::Windowing
 
         std::unordered_map<HWND, WindowInfo> m_windows;
 
-        mutable std::mutex m_mutex;
+        std::deque<HWND> m_focusHistory;
 
+        static constexpr std::size_t FocusHistoryLimit = 20;
+
+        mutable std::mutex m_mutex;
         std::thread m_thread;
+        
 
         HANDLE m_stopEvent = nullptr;
 

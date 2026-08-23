@@ -101,6 +101,7 @@ namespace Foca::Settings
 	};
 
 	std::pair<UINT, UINT> ParseHotkeyWin(const Hotkey& hotkey);
+	std::string GetHotkeyString(const Hotkey& hotkey);
 	COLORREF ParseHexColor(std::string_view hex);
 
 	void to_json(json& j, const Hotkey& h);

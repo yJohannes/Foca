@@ -214,6 +214,10 @@ namespace Foca::Overlay
                 ::DestroyWindow(hWnd);
             else if (wParam == kToggleOverlayHotkeyId)
                 ::ShowWindow(m_hWnd, !::IsWindowVisible(m_hWnd));
+            else if (wParam == kJoinPrevHotkeyId)
+                m_wm.JoinPreviousWindow();
+            else if (wParam == kPopWindowHotkeyId)
+                m_wm.PopCurrentWindow();
 
             return 0;
 
@@ -454,62 +458,87 @@ namespace Foca::Overlay
         TriggerRedraw();
     }
 
-    // MUST BE CALLED INSIDE MESSAGE LOOP !!
+    bool OverlayWindow::RegisterHotkey(int id, const Foca::Settings::Hotkey& hotkey, std::string_view name) const
+    {
+        const auto [mods, vk] = ParseHotkeyWin(hotkey);
+
+        if (::RegisterHotKey(
+            m_hWnd,
+            id,
+            mods | MOD_NOREPEAT,
+            vk))
+        {
+            FOCA_LOG_INFO(
+                "Registered {} hotkey: {}",
+                name,
+                Foca::Settings::GetHotkeyString(hotkey));
+
+            return true;
+        }
+
+        const auto error = ::GetLastError();
+
+        FOCA_LOG_WARN(
+            "Failed to register {} hotkey '{}'. Error: {}",
+            name,
+            Foca::Settings::GetHotkeyString(hotkey),
+            Foca::Core::Log::HrToString(error));
+
+        return false;
+    }
+
+
     void OverlayWindow::RegisterHotkeys() const
     {
         UnregisterHotkeys();
 
-        auto [closeHotkeyMods, closeHotkeyVK] = ParseHotkeyWin(m_settings.system.hotkeys.quit);
-        auto [toggleOverlayHotkeyMods, toggleOverlayHotkeyVK] = ParseHotkeyWin(m_settings.system.hotkeys.toggleOverlay);
+        RegisterHotkey(
+            kCloseHotkeyId,
+            m_settings.system.hotkeys.quit,
+            "quit");
 
-        BOOL ok;
+        RegisterHotkey(
+            kToggleOverlayHotkeyId,
+            m_settings.system.hotkeys.toggleOverlay,
+            "toggle overlay");
 
-        ok = ::RegisterHotKey(m_hWnd, kCloseHotkeyId, // MOD_NOREPEAT (Windows 7+) stops WM_HOTKEY from firing repeatedly
-            closeHotkeyMods | MOD_NOREPEAT,
-            closeHotkeyVK);
+        RegisterHotkey(
+            kJoinPrevHotkeyId,
+            Foca::Settings::Hotkey
+            {
+                .ctrl = true,
+                .shift = true,
+                .alt = true,
+                .key = 57,
+            },
+            "join previous layer");
+     
+        RegisterHotkey(
+            kPopWindowHotkeyId,
+            Foca::Settings::Hotkey
+            {
+                .ctrl = true,
+                .shift = true,
+                .alt = true,
+                .key = 48,
+            },
+            "pop window");
 
-        auto q = m_settings.system.hotkeys.quit;
-        std::string s = "";
-        s += q.win ? "Win + " : "";
-        s += q.ctrl ? "Ctrl + " : "";
-        s += q.shift ? "Shift + " : "";
-        s += q.alt ? "Alt + " : "";
-        s += q.key;
 
-        if (!ok)
-            FOCA_LOG_WARN(
-                "Failed to register quit hotkey {}. Error: {}",
-                s,
-                Foca::Core::Log::HrToString(::GetLastError()));
-        else
-            FOCA_LOG_INFO("Registered quit hotkey.");
-
-        ok = ::RegisterHotKey(m_hWnd, kToggleOverlayHotkeyId,
-            toggleOverlayHotkeyMods | MOD_NOREPEAT,
-            toggleOverlayHotkeyVK);
-
-        if (!ok)
-            FOCA_LOG_WARN(
-                "Failed to register toggle overlay hotkey. {}",
-                Foca::Core::Log::HrToString(::GetLastError()));
-        else
-            FOCA_LOG_INFO("Registered toggle overlay hotkey.");
+        
 
     }
 
-    // MUST BE CALLED INSIDE MESSAGE LOOP !!
     void OverlayWindow::UnregisterHotkeys() const
     {
-        BOOL ok;
-        ok = ::UnregisterHotKey(m_hWnd, kCloseHotkeyId);
-
-        if (!ok)
+        if (!::UnregisterHotKey(m_hWnd, kCloseHotkeyId))
             FOCA_LOG_WARN("Failed to unregister quit hotkey.");
 
-        ok = ::UnregisterHotKey(m_hWnd, kToggleOverlayHotkeyId);
-
-        if (!ok)
+        if (!::UnregisterHotKey(m_hWnd, kToggleOverlayHotkeyId))
             FOCA_LOG_WARN("Failed to unregister toggle overlay hotkey.");
+
+        if (!::UnregisterHotKey(m_hWnd, kJoinPrevHotkeyId))
+            FOCA_LOG_WARN("Failed to unregister JoinPrev hotkey.");
     }
 
     void OverlayWindow::SetClickThrough(bool enabled) const

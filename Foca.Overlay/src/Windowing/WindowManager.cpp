@@ -101,9 +101,55 @@ namespace Foca::Windowing
         }
     }
 
+    void WindowManager::UpdateLayerZOrder(HWND focused)
+    {
+        UpdateWindowsZOrder();
+
+        const auto layerIt = m_windowLayers.find(focused);
+
+        if (layerIt == m_windowLayers.end())
+            return;
+
+        const LayerId layerId = layerIt->second;
+        const auto layerWindowsIt = m_layers.find(layerId);
+
+        if (layerWindowsIt == m_layers.end())
+            return;
+
+        const auto& windows = layerWindowsIt->second;
+
+        std::vector<HWND> zOrdered;
+
+        for (const auto& info : m_zOrder)
+        {
+            if (windows.contains(info.hWnd))
+                zOrdered.push_back(info.hWnd);
+        }
+
+        if (zOrdered.empty())
+            return;
+
+        /*
+            * Ensure the focused window is the top of its layer.
+            */
+        std::erase(zOrdered, focused);
+        zOrdered.insert(zOrdered.begin(), focused);
+
+        /*
+            * Overlay goes immediately below the entire layer.
+            */
+        zOrdered.push_back(m_hWndOverlay);
+
+        /*
+            * Top -> bottom.
+            */
+        for (size_t i = 1; i < zOrdered.size(); ++i)
+            SetZOrder(zOrdered[i], zOrdered[i - 1]);
+    }
+
     LayerId WindowManager::NewLayer(HWND hWnd)
     {
-        uint64_t id = m_layerIdCounter++;
+        LayerId id = m_layerIdCounter++;
         SetLayer(hWnd, id);
         return id;
     }
@@ -116,6 +162,88 @@ namespace Foca::Windowing
         //SetLayer(hWnd, id);
     }
 
+    void WindowManager::JoinPreviousWindow()
+    {
+        auto h = m_wmon.GetFocusHistory();
+        auto w = m_wmon.GetWindowsMap();
+
+        if (h.size() < 2)
+            return;
+
+        const HWND current = h[0];
+        const HWND previous = h[1];
+
+        const auto& currentWindow = w.at(current);
+        auto& previousWindow = w.at(previous);
+
+        const auto currentLayerIt = m_windowLayers.find(current);
+        const auto previousLayerIt = m_windowLayers.find(previous);
+
+        if (currentLayerIt == m_windowLayers.end() ||
+            previousLayerIt == m_windowLayers.end())
+        {
+            return;
+        }
+
+        const LayerId currentLayer = currentLayerIt->second;
+        const LayerId previousLayer = previousLayerIt->second;
+
+        if (currentLayer == previousLayer)
+            return;
+
+        /*
+         * Different layers:
+         *
+         * Merge the entire previous layer into the current layer.
+         */
+        MergeLayers(currentLayer, previousLayer);
+
+        /*
+         * Keep current focused and place the merged layer above
+         * the overlay.
+         */
+        UpdateLayerZOrder(current);
+
+        //SetLayer(previous, m_windowLayers.at(current));
+
+        // Iterate to avoid silent fails where a window was missing
+        // Maybe add logging here
+        //const auto currentLayerIt = m_windowLayers.find(current);
+
+        //if (currentLayerIt == m_windowLayers.end())
+        //    return;
+
+        //SetLayer(previous, currentLayerIt->second);
+
+        ///*
+        // * Keep `current` focused. Only modify Z-order.
+        // *
+        // * current
+        // * previous
+        // * overlay
+        // */
+        //SetZOrder(previous, current);
+        //SetZOrder(m_hWndOverlay, previous);
+    }
+
+    void WindowManager::PopCurrentWindow()
+    {
+        const auto h = m_wmon.GetFocusHistory();
+
+        if (h.empty())
+            return;
+
+        const HWND current = h[0];
+
+        const auto currentLayerIt = m_windowLayers.find(current);
+
+        if (currentLayerIt == m_windowLayers.end())
+            return;
+
+        NewLayer(current);
+
+        UpdateLayerZOrder(current);
+    }
 
     void WindowManager::SetLayer(HWND hWnd, LayerId newLayer)
     {
@@ -137,14 +265,30 @@ namespace Foca::Windowing
         m_windowLayers[hWnd] = newLayer;
     }
 
+    //void WindowManager::MergeLayers(LayerId layerA, LayerId layerB)
+    //{
+    //    assert(layerA != layerB && "Cannot merge a layer with itself.");
+
+    //    auto& a = m_layers[layerA];
+    //    auto& b = m_layers[layerB];
+
+    //    a.insert(b.begin(), b.end());
+    //    m_layers.erase(layerB);
+    //}
+
     void WindowManager::MergeLayers(LayerId layerA, LayerId layerB)
     {
-        assert(layerA != layerB && "Cannot merge a layer with itself.");
+        assert(layerA != layerB);
 
         auto& a = m_layers[layerA];
         auto& b = m_layers[layerB];
 
-        a.insert(b.begin(), b.end());
+        for (const HWND hWnd : b)
+        {
+            a.insert(hWnd);
+            m_windowLayers[hWnd] = layerA;
+        }
+
         m_layers.erase(layerB);
     }
 

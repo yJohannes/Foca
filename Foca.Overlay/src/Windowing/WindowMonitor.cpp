@@ -231,6 +231,14 @@ namespace Foca::Windowing
         return m_focusedWindow;
     }
 
+    std::deque<HWND> WindowMonitor::GetFocusHistory() const
+    {
+        std::lock_guard lock(m_mutex);
+
+        return m_focusHistory;
+    }
+
+
 
     void CALLBACK WindowMonitor::WinEventProc(
         HWINEVENTHOOK hook,
@@ -331,7 +339,6 @@ namespace Foca::Windowing
             return;
 
         WindowInfo window;
-
         {
             std::lock_guard lock(m_mutex);
 
@@ -362,6 +369,13 @@ namespace Foca::Windowing
                 return;
 
             m_focusedWindow = hWnd;
+
+            std::erase(m_focusHistory, hWnd);
+
+            m_focusHistory.push_front(hWnd);
+
+            if (m_focusHistory.size() > FocusHistoryLimit)
+                m_focusHistory.pop_back();
         }
 
         /*
@@ -433,6 +447,10 @@ namespace Foca::Windowing
 
             m_windows.erase(it);
 
+
+            // Remove stale references from focus history.
+            std::erase(m_focusHistory, hWnd);
+
             /*
              * If the focused window was destroyed, clear the cached
              * foreground HWND.
@@ -464,6 +482,12 @@ namespace Foca::Windowing
             result.push_back(window);
 
         return result;
+    }
+
+    std::unordered_map<HWND, WindowMonitor::WindowInfo> WindowMonitor::GetWindowsMap() const
+    {
+        std::lock_guard lock(m_mutex);
+        return m_windows;
     }
 
 
