@@ -490,6 +490,15 @@ namespace Foca::Windowing
         return m_windows;
     }
 
+    bool WindowMonitor::IsApplicationFrameWindow(HWND hwnd)
+    {
+        wchar_t className[256]{};
+
+        GetClassNameW(hwnd, className, std::size(className));
+
+        return wcscmp(className, L"ApplicationFrameWindow") == 0;
+    }
+
 
     bool WindowMonitor::IsUserWindow(HWND hWnd)
     {
@@ -547,8 +556,13 @@ namespace Foca::Windowing
             &cloaked,
             sizeof(cloaked))))
         {
-            if (cloaked)
+            if (!IsApplicationFrameWindow(hWnd))
+            {
+                Reject("");
+
+                FOCA_LOG_DEBUG("Rejected: cloaked={} + not ApplicationFrameWindow", cloaked);
                 return false;
+            }
         }
 
         return true;
