@@ -287,7 +287,7 @@ namespace Foca::Overlay
 
             break;
 
-
+        // System tray
         case WM_COMMAND:
 
             switch (LOWORD(wParam))
