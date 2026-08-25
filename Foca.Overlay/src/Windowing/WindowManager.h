@@ -26,7 +26,6 @@ namespace Foca::Windowing
         void PopCurrentWindow();
 
     private:
-        void MakeForeground(HWND hWnd);
         void SetZOrder(HWND hWnd, HWND insertAfter);
 
         void WindowAddedCb(const WindowMonitor::WindowInfo& wi);
@@ -45,8 +44,8 @@ namespace Foca::Windowing
         void SetLayer(HWND hWnd, LayerId newLayer);
         void MergeLayers(LayerId layerA, LayerId layerB);
 
-        void DebugPrintInfoVector(const std::vector<WindowMonitor::WindowInfo>& wiv);
-        void DebugPrintInfo(const WindowMonitor::WindowInfo& wi);
+        void DebugPrintInfoVector(const std::vector<WindowMonitor::WindowInfo>& wiv) const;
+        void DebugPrintInfo(const WindowMonitor::WindowInfo& wi) const;
     private:
         HWND m_hWndOverlay = nullptr;
         WindowMonitor m_wmon;

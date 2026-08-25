@@ -40,34 +40,6 @@ namespace Foca::Windowing
         }
     }
 
-    void WindowManager::MakeForeground(HWND hWnd)
-    {
-        // Force it above literally everything currently on screen...
-        ::SetWindowPos(hWnd, HWND_TOPMOST, 0, 0, 0, 0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-
-        // ...then drop the topmost flag, leaving it at the very top
-        // of the normal z-order (above whatever was foreground before).
-        BOOL result = ::SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, 0, 0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-
-        //UpdateWindowsZOrder();
-        //FOCA_LOG_DEBUG("Z-ORDER AFTER RAISING WINDOW:");
-        //DebugPrintInfo(WindowMonitor::GetWindowInfo(hWnd));
-        //FOCA_LOG_DEBUG("IS THE FOLLOWING:");
-        //DebugPrintInfoVector(m_zOrder);
-        //FOCA_LOG_DEBUG("");
-        //FOCA_LOG_DEBUG("");
-
-        if (!result)
-        {
-            FOCA_LOG_ERROR(
-                "SetWindowPos failed for HWND={:#x}, error={}",
-                reinterpret_cast<std::uintptr_t>(hWnd),
-                ::GetLastError());
-        }
-    }
-
     void WindowManager::SetZOrder(HWND hWnd, HWND insertAfter)
     {
         BOOL result = ::SetWindowPos(
@@ -100,6 +72,7 @@ namespace Foca::Windowing
             m_zOrder.emplace_back(WindowMonitor::GetWindowInfo(hWnd));
         }
     }
+
 
     void WindowManager::UpdateLayerZOrder(HWND focused)
     {
@@ -265,17 +238,6 @@ namespace Foca::Windowing
         m_windowLayers[hWnd] = newLayer;
     }
 
-    //void WindowManager::MergeLayers(LayerId layerA, LayerId layerB)
-    //{
-    //    assert(layerA != layerB && "Cannot merge a layer with itself.");
-
-    //    auto& a = m_layers[layerA];
-    //    auto& b = m_layers[layerB];
-
-    //    a.insert(b.begin(), b.end());
-    //    m_layers.erase(layerB);
-    //}
-
     void WindowManager::MergeLayers(LayerId layerA, LayerId layerB)
     {
         assert(layerA != layerB);
@@ -296,7 +258,45 @@ namespace Foca::Windowing
     {
         UpdateWindowsZOrder();
 
+        //DebugPrintInfoVector(m_wmon.GetWindows());
+
+        FOCA_LOG_DEBUG("WindowAddedCb Before new layer:");
+
+        for (const auto& [layerId, hWnds] : m_layers)
+        {
+            FOCA_LOG_DEBUG("Windows in layerId={}:", layerId);
+
+            for (auto it = hWnds.begin(); it != hWnds.end(); ++it)
+            {
+                auto wi = m_wmon.GetWindowInfo(*it);
+
+                FOCA_LOG_DEBUG(
+                    "hWnd='{:#x}', title='{}'",
+                    reinterpret_cast<std::uintptr_t>(wi.hWnd),
+                    std::string(wi.title.begin(), wi.title.end()));
+            }
+        }
+
         NewLayer(wi.hWnd);
+
+        FOCA_LOG_DEBUG("WindowAddedCb after new layer:");
+
+        for (const auto& [layerId, hWnds] : m_layers)
+        {
+            FOCA_LOG_DEBUG("Windows in layerId={}:", layerId);
+
+            for (auto it = hWnds.begin(); it != hWnds.end(); ++it)
+            {
+                auto wi = m_wmon.GetWindowInfo(*it);
+
+                FOCA_LOG_DEBUG(
+                    "hWnd='{:#x}', title='{}'",
+                    reinterpret_cast<std::uintptr_t>(wi.hWnd),
+                    std::string(wi.title.begin(), wi.title.end()));
+            }
+        }
+
+        UpdateLayerZOrder(wi.hWnd);
     }
 
     void WindowManager::WindowRemovedCb(HWND hWnd)
@@ -316,96 +316,85 @@ namespace Foca::Windowing
     void WindowManager::WindowForegroundCb(const WindowMonitor::WindowInfo& wi)
     {
         if (wi.hWnd == m_hWndOverlay)
+
             return;
 
-        UpdateWindowsZOrder();
+        FOCA_LOG_DEBUG("New Foreground Window:");
+        DebugPrintInfo(wi);
+
+        auto it = m_windowLayers.find(wi.hWnd);
+
+        LayerId layer;
+        if (it == m_windowLayers.end())
+        {
+            layer = -1; // overflow to max since fuckass stl limits don't wanna work
+            FOCA_LOG_ERROR("WINDOW WITHOUT LAYER LEAKED INSIDE WindowForegroundCb.");
+        }
+        else
+            layer = it->second;
+
+        FOCA_LOG_DEBUG(
+            "Layer={} IsUserWindow={} tracked={}, root={:#x}, owner={:#x}",
+            layer,
+            reinterpret_cast<std::uintptr_t>(wi.hWnd),
+            m_wmon.IsUserWindow(wi.hWnd),
+            m_wmon.IsTrackedWindow(wi.hWnd),
+            reinterpret_cast<std::uintptr_t>(::GetAncestor(wi.hWnd, GA_ROOT)),
+            reinterpret_cast<std::uintptr_t>(::GetWindow(wi.hWnd, GW_OWNER)));
+
+        FOCA_LOG_DEBUG("");
 
         HWND focused = wi.hWnd;
 
-        if (!m_wmon.IsTrackedWindow(focused)) // should be redundant
-            return;
+        UpdateLayerZOrder(wi.hWnd);
 
-        LayerId layerId = m_windowLayers[focused];
-        const auto& windows = m_layers[layerId];
+        //if (!m_wmon.IsTrackedWindow(focused)) // should be redundant
+        //    return;
 
-        std::vector<HWND> zOrdered; // top -> bottom, current order
+        //// Find LayerId and layer's windows
+        //const auto layerIt = m_windowLayers.find(focused);
 
-        for (const WindowMonitor::WindowInfo& info : m_zOrder)
-        {
-            if (windows.contains(info.hWnd))
-                zOrdered.push_back(info.hWnd);
-        }
+        //if (layerIt == m_windowLayers.end())
+        //    return;
 
-        if (zOrdered.empty())
-            return; // nothing from this layer is currently visible/tracked
+        //const LayerId layerId = layerIt->second;
 
-        zOrdered.push_back(m_hWndOverlay);
+        //const auto windowsIt = m_layers.find(layerId);
 
-        // zOrdered[0] is the topmost layer window -- almost certainly `focused`
-        // itself, already correctly positioned by Windows' own foreground
-        // activation. Leave it untouched and use it as the anchor. Every
-        // subsequent window (remaining layer members, then the overlay) gets
-        // chained immediately below the previous one via a REAL hWnd, never
-        // HWND_TOP/HWND_TOPMOST -- this pulls the whole layer contiguous
-        // without any activation-stealing or topmost-band involvement.
-        for (size_t i = 1; i < zOrdered.size(); ++i)
-            SetZOrder(zOrdered[i], zOrdered[i - 1]);
+        //if (windowsIt == m_layers.end())
+        //    return;
+
+        //const auto& windows = windowsIt->second;
+
+        //UpdateWindowsZOrder();
+
+        //std::vector<HWND> zOrdered; // top -> bottom, current order
+
+        //for (const auto& info : m_zOrder)
+        //{
+        //    if (windows.contains(info.hWnd))
+        //        zOrdered.push_back(info.hWnd);
+        //}
+
+        //if (zOrdered.empty())
+        //    return; // nothing from this layer is currently visible/tracked
+
+        //zOrdered.push_back(m_hWndOverlay);
+
+        //assert(focused == zOrdered[0]);
+
+        //// zOrdered[0] is the topmost layer window -- almost certainly `focused`
+        //// itself, already correctly positioned by Windows' own foreground
+        //// activation. Leave it untouched and use it as the anchor. Every
+        //// subsequent window (remaining layer members, then the overlay) gets
+        //// chained immediately below the previous one via a REAL hWnd, never
+        //// HWND_TOP/HWND_TOPMOST -- this pulls the whole layer contiguous
+        //// without any activation-stealing or topmost-band involvement.
+        //for (size_t i = 1; i < zOrdered.size(); ++i)
+        //    SetZOrder(zOrdered[i], zOrdered[i - 1]);
     }
 
-    //void WindowManager::WindowForegroundCb(const WindowMonitor::WindowInfo& wi)
-    //{
-    //    FOCA_LOG_DEBUG("New Focused Window: ");
-    //    DebugPrintInfo(wi);
-    //    FOCA_LOG_DEBUG("");
-    //    
-    //    // Happens sometimes
-    //    if (wi.hWnd == m_hWndOverlay)
-    //        return;
-
-    //    UpdateWindowsZOrder();
-
-    //    HWND focused = wi.hWnd;
-
-    //    if (!m_wmon.IsTrackedWindow(focused)) // should be redundant
-    //        return;
-
-    //    if (focused == m_hWndOverlay)
-    //        return;
-
-
-    //    LayerId layerId = m_windowLayers[focused];
-    //    const auto& windows = m_layers[layerId];
-
-    //    std::vector<HWND> zOrdered; // top -> bottom
-
-    //    for (const WindowMonitor::WindowInfo& wi: m_zOrder)
-    //    {
-    //        if (windows.contains(wi.hWnd))
-    //            zOrdered.push_back(wi.hWnd);
-    //    }
-
-    //    zOrdered.push_back(m_hWndOverlay);
-
-    //    FOCA_LOG_DEBUG("Layer windows zOrdered (top -> bottom): ");
-    //    for (HWND window : zOrdered)
-    //    {
-    //        DebugPrintInfo(WindowMonitor::GetWindowInfo(window));
-    //    }
-    //    FOCA_LOG_DEBUG("");
-
-    //    // Place windows bottom -> top.
-    //    // Each new window is inserted immediately after the previously
-    //    // placed window, resulting in the desired top -> bottom order.
-    //    std::optional<HWND> insertAfter;
-
-    //    for (auto it = zOrdered.begin(); it != zOrdered.end(); ++it)
-    //    {
-    //        SetZOrder(*it, insertAfter);
-    //        insertAfter = *it;
-    //    }
-    //}
-
-    void WindowManager::DebugPrintInfoVector(const std::vector<WindowMonitor::WindowInfo>& wiv)
+    void WindowManager::DebugPrintInfoVector(const std::vector<WindowMonitor::WindowInfo>& wiv) const
     {
         for (const auto& wi : wiv)
         {
@@ -413,7 +402,7 @@ namespace Foca::Windowing
         }
     }
 
-    void WindowManager::DebugPrintInfo(const WindowMonitor::WindowInfo& wi)
+    void WindowManager::DebugPrintInfo(const WindowMonitor::WindowInfo& wi) const
     {
         const auto it = m_windowLayers.find(wi.hWnd);
 

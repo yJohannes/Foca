@@ -18,7 +18,7 @@ namespace Foca::Windowing
     public:
         struct WindowInfo
         {
-            HWND hWnd;
+            HWND hWnd = nullptr;
             DWORD processId;
 
             std::wstring title;
@@ -62,8 +62,10 @@ namespace Foca::Windowing
         HWND GetFocusedWindow() const;
         std::deque<HWND> GetFocusHistory() const;
 
+        static bool IsApplicationFrameWindow(HWND hwnd);
         static bool IsUserWindow(HWND hWnd);
         static WindowInfo GetWindowInfo(HWND hWnd);
+        static void PrintWindowInfo(const WindowInfo& wi);
 
     private:
         static void CALLBACK WinEventProc(
@@ -81,7 +83,7 @@ namespace Foca::Windowing
 
         void HandleForegroundWindow(HWND hWnd);
 
-        void AddWindow(HWND hWnd);
+        bool AddWindow(HWND hWnd);
         void RemoveWindow(HWND hWnd);
 
     private:
