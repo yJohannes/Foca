@@ -232,20 +232,20 @@ namespace Foca::Windowing
         m_windowLayers[hWnd] = newLayer;
     }
 
-    void WindowManager::MergeLayers(LayerId layerA, LayerId layerB)
+    void WindowManager::MergeLayers(LayerId fromId, LayerId intoId)
     {
-        assert(layerA != layerB);
+        assert(fromId != intoId);
 
-        auto& a = m_layers[layerA];
-        auto& b = m_layers[layerB];
+        auto& destination = m_layers.at(intoId);
+        auto& source = m_layers.at(fromId);
 
-        for (const HWND hWnd : b)
+        for (const HWND hWnd : source)
         {
-            a.insert(hWnd);
-            m_windowLayers[hWnd] = layerA;
+            destination.insert(hWnd);
+            m_windowLayers[hWnd] = intoId;
         }
 
-        m_layers.erase(layerB);
+        m_layers.erase(fromId);
     }
 
     void WindowManager::WindowAddedCb(const WindowMonitor::WindowInfo& wi)
