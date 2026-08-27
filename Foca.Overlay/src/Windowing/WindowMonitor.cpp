@@ -551,6 +551,13 @@ namespace Foca::Windowing
             return Reject("Rejected: WS_EX_TOOLWINDOW");
 
         /*
+         * THIS COULD CAUSE PROBLEMS WITH CERTAIN APPS.
+         * IT WAS ADDED DUE TO BROWSER TOOLTIPS STEALING FOCUS.
+         */
+        if (exStyle & WS_EX_NOACTIVATE)
+            return Reject("Rejected: WS_EX_NOACTIVATE");
+
+        /*
          * Don't include owned popup/helper windows.
          */
         HWND owner = ::GetWindow(hWnd, GW_OWNER);
