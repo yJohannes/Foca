@@ -138,8 +138,7 @@ namespace Foca::Windowing
 
     void WindowManager::DeleteLayer(LayerId id)
     {
-        //if (m_layers.find(id) != std::end)
-            //throw std::exception("Tr");
+        const auto it = m_layers.find(id);
 
         FOCA_ASSERT(it != m_layers.end(),
             "Trying to delete a layer that doesn't exist.");
