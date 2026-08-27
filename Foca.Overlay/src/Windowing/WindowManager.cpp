@@ -191,27 +191,6 @@ namespace Foca::Windowing
          * the overlay.
          */
         UpdateLayerZOrder(current);
-
-        //SetLayer(previous, m_windowLayers.at(current));
-
-        // Iterate to avoid silent fails where a window was missing
-        // Maybe add logging here
-        //const auto currentLayerIt = m_windowLayers.find(current);
-
-        //if (currentLayerIt == m_windowLayers.end())
-        //    return;
-
-        //SetLayer(previous, currentLayerIt->second);
-
-        ///*
-        // * Keep `current` focused. Only modify Z-order.
-        // *
-        // * current
-        // * previous
-        // * overlay
-        // */
-        //SetZOrder(previous, current);
-        //SetZOrder(m_hWndOverlay, previous);
     }
 
     void WindowManager::PopCurrentWindow()
@@ -362,51 +341,6 @@ namespace Foca::Windowing
         HWND focused = wi.hWnd;
 
         UpdateLayerZOrder(wi.hWnd);
-
-        //if (!m_wmon.IsTrackedWindow(focused)) // should be redundant
-        //    return;
-
-        //// Find LayerId and layer's windows
-        //const auto layerIt = m_windowLayers.find(focused);
-
-        //if (layerIt == m_windowLayers.end())
-        //    return;
-
-        //const LayerId layerId = layerIt->second;
-
-        //const auto windowsIt = m_layers.find(layerId);
-
-        //if (windowsIt == m_layers.end())
-        //    return;
-
-        //const auto& windows = windowsIt->second;
-
-        //UpdateWindowsZOrder();
-
-        //std::vector<HWND> zOrdered; // top -> bottom, current order
-
-        //for (const auto& info : m_zOrder)
-        //{
-        //    if (windows.contains(info.hWnd))
-        //        zOrdered.push_back(info.hWnd);
-        //}
-
-        //if (zOrdered.empty())
-        //    return; // nothing from this layer is currently visible/tracked
-
-        //zOrdered.push_back(m_hWndOverlay);
-
-        //assert(focused == zOrdered[0]);
-
-        //// zOrdered[0] is the topmost layer window -- almost certainly `focused`
-        //// itself, already correctly positioned by Windows' own foreground
-        //// activation. Leave it untouched and use it as the anchor. Every
-        //// subsequent window (remaining layer members, then the overlay) gets
-        //// chained immediately below the previous one via a REAL hWnd, never
-        //// HWND_TOP/HWND_TOPMOST -- this pulls the whole layer contiguous
-        //// without any activation-stealing or topmost-band involvement.
-        //for (size_t i = 1; i < zOrdered.size(); ++i)
-        //    SetZOrder(zOrdered[i], zOrdered[i - 1]);
     }
 
     void WindowManager::DebugPrintInfoVector(const std::vector<WindowMonitor::WindowInfo>& wiv) const
