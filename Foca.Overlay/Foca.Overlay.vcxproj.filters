@@ -69,6 +69,9 @@
     <ClCompile Include="src\Windowing\ProcessBlacklist.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\Core\Assert.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Theme\SystemTheme.h">
@@ -132,6 +135,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\ProcessBlacklist.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Core\Assert.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

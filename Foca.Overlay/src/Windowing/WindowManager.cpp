@@ -3,6 +3,7 @@
 
 #include "WindowMonitor.h"
 #include "Core/Log.h"
+#include "Core/Assert.h"
 
 
 namespace Foca::Windowing
@@ -42,6 +43,10 @@ namespace Foca::Windowing
 
     void WindowManager::SetZOrder(HWND hWnd, HWND insertAfter)
     {
+        FOCA_ASSERT(hWnd != nullptr, "hWnd is nullptr.");
+        FOCA_ASSERT(insertAfter != nullptr, "insertAfter is nullptr.");
+
+
         BOOL result = ::SetWindowPos(
             hWnd,
             insertAfter,
@@ -76,6 +81,8 @@ namespace Foca::Windowing
 
     void WindowManager::UpdateLayerZOrder(HWND focused)
     {
+        FOCA_ASSERT(focused != nullptr, "focused is nullptr");
+
         UpdateWindowsZOrder();
 
         const auto layerIt = m_windowLayers.find(focused);
@@ -122,6 +129,8 @@ namespace Foca::Windowing
 
     LayerId WindowManager::NewLayer(HWND hWnd)
     {
+        FOCA_ASSERT(hWnd != nullptr, "hWnd is nullptr.");
+
         LayerId id = m_layerIdCounter++;
         SetLayer(hWnd, id);
         return id;
@@ -132,7 +141,13 @@ namespace Foca::Windowing
         //if (m_layers.find(id) != std::end)
             //throw std::exception("Tr");
 
-        //SetLayer(hWnd, id);
+        FOCA_ASSERT(it != m_layers.end(),
+            "Trying to delete a layer that doesn't exist.");
+
+        FOCA_ASSERT(it->second.empty(),
+            "Trying to delete a non-empty layer.");
+
+        m_layers.erase(id);
     }
 
     void WindowManager::JoinPreviousWindow()

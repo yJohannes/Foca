@@ -155,6 +155,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\Core\Assert.cpp" />
     <ClCompile Include="src\Core\SingleInstance.cpp" />
     <ClCompile Include="src\Core\Paths.cpp" />
     <ClCompile Include="src\pch.cpp">
@@ -178,6 +179,7 @@
     <ClCompile Include="src\Windowing\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\Core\Assert.h" />
     <ClInclude Include="src\pch.h" />
     <ClInclude Include="src\Settings\SettingsSync.h" />
     <ClInclude Include="src\Settings\SettingsPatch.h" />
