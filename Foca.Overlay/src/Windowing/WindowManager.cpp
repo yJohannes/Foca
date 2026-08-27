@@ -299,12 +299,16 @@ namespace Foca::Windowing
 
         const auto it = m_windowLayers.find(hWnd);
 
-        if (it != m_windowLayers.end())
-        {
-            const LayerId layer = it->second;
-            m_windowLayers.erase(hWnd);
-            m_layers[layer].erase(hWnd);
-        }
+        if (it == m_windowLayers.end())
+            return;
+
+        const LayerId layerId = it->second;
+            
+        m_windowLayers.erase(hWnd);
+        m_layers[layerId].erase(hWnd);
+            
+        if (m_layers[layerId].empty())
+            DeleteLayer(layerId);
     }
 
     void WindowManager::WindowForegroundCb(const WindowMonitor::WindowInfo& wi)
