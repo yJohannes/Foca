@@ -211,6 +211,62 @@ namespace Foca::Windowing
         UpdateLayerZOrder(current);
     }
 
+    std::unordered_map<LayerId, std::unordered_set<HWND>>
+        WindowManager::GetLayers() const
+    {
+        return m_layers;
+    }
+
+    const WindowMonitor& WindowManager::GetWindowMonitor() const
+    {
+        return m_wmon;
+    }
+
+    std::vector<LayerId> WindowManager::GetLayerIdsInZOrder() const
+    {
+        std::vector<LayerId> result;
+        std::unordered_set<LayerId> seen;
+
+        result.reserve(m_zOrder.size());
+
+        for (const WindowMonitor::WindowInfo& wi : m_zOrder)
+        {
+            const LayerId layerId = m_windowLayers.at(wi.hWnd);
+
+            if (seen.insert(layerId).second)
+                result.push_back(layerId);
+        }
+
+        return result;
+    }
+
+    std::vector<HWND> WindowManager::GetLayerWindowsInZOrder(LayerId id) const
+    {
+        std::vector<HWND> result;
+
+        const auto layerIt = m_layers.find(id);
+
+        FOCA_ASSERT(
+            layerIt != m_layers.end(),
+            "Trying to get windows from a layer that doesn't exist."
+        );
+
+        result.reserve(layerIt->second.size());
+
+        for (const WindowMonitor::WindowInfo& wi : m_zOrder)
+        {
+            const auto it = m_windowLayers.find(wi.hWnd);
+
+            if (it != m_windowLayers.end() &&
+                it->second == id)
+            {
+                result.push_back(wi.hWnd);
+            }
+        }
+
+        return result;
+    }
+
     void WindowManager::SetLayer(HWND hWnd, LayerId newLayer)
     {
         auto winIt = m_windowLayers.find(hWnd);
