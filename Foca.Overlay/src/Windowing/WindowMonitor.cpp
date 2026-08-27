@@ -362,17 +362,17 @@ namespace Foca::Windowing
 
         // If window slipped past AddWindow e.g. due to visibility changes,
         // try to add it here.
-        if (window.hWnd == nullptr)
+        if (!window.hWnd)
         {
             if (!AddWindow(hWnd))
                 return;
 
             std::lock_guard lock(m_mutex);
             window = m_windows.at(hWnd);
+        }
 
-            // Old resolve
-            //window = GetWindowInfo(hWnd);
-            //m_windows.emplace(hWnd, window);
+        {
+            std::lock_guard lock(m_mutex);
 
             /*
             * Avoid sending duplicate focus notifications when the same
