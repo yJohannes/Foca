@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "OverlayWindow.h"
 
+#include <format>
+
 #include "Core/Log.h"
 #include "Core/Paths.h"
 #include "Backdrop/Backdrop.h"
@@ -265,6 +267,77 @@ namespace Foca::Overlay
             HBRUSH brush = ::CreateSolidBrush(tint);
             ::FillRect(hdc, &ps.rcPaint, brush);
             ::DeleteObject(brush);
+
+
+#ifdef _DEBUG
+            std::wstring s = L"";
+
+            for (const Foca::Windowing::LayerId id : m_wm.GetLayerIdsInZOrder())
+            {
+                s += std::format(L"Layer ID = {}\n", id);
+
+                for (const HWND hWnd : m_wm.GetLayerWindowsInZOrder(id))
+                {
+                    const auto wi =
+                        Foca::Windowing::WindowMonitor::GetWindowInfo(hWnd);
+
+                    s += std::format(
+                        L"  0x{:08X}  T: {:<40.40}  CN: {:<40.40}\n",
+                        reinterpret_cast<std::uintptr_t>(wi.hWnd),
+                        wi.title,
+                        wi.className
+                    );
+                }
+
+                s += L"\n";
+            }
+
+            std::wstring historyStr = L"";
+
+            for (const auto hWnd : m_wm.GetWindowMonitor().GetFocusHistory())
+            {
+                const auto wi =
+                    Foca::Windowing::WindowMonitor::GetWindowInfo(hWnd);
+
+                historyStr += std::format(
+                    L"0x{:08X}  T: {:<40.40}  CN: {:<40.40}\n",
+                    reinterpret_cast<std::uintptr_t>(wi.hWnd),
+                    wi.title,
+                    wi.className
+                );
+            }
+
+            m_textRenderer.Draw(
+                hdc,
+                10,
+                10,
+                L"Layers\n"
+            );
+
+            m_textRenderer.Draw(
+                hdc,
+                10,
+                10+40,
+                std::format(L"{}", s)
+            );
+
+            m_textRenderer.Draw(
+                hdc,
+                10+850,
+                10,
+                L"Focus History\n"
+            );
+
+            m_textRenderer.Draw(
+                hdc,
+                10+850,
+                10+40,
+                std::format(L"{}", historyStr)
+            );
+
+
+
+#endif
             ::EndPaint(hWnd, &ps);
             return 0;
         }
@@ -523,10 +596,6 @@ namespace Foca::Overlay
                 .key = 48,
             },
             "pop window");
-
-
-        
-
     }
 
     void OverlayWindow::UnregisterHotkeys() const

@@ -4,9 +4,9 @@
 
 #include <windows.h>
 
+#include "TextRenderer.h"
 #include "Settings/Settings.h"
 #include "Windowing/WindowManager.h"
-
 
 
 namespace Foca::Overlay
@@ -27,6 +27,8 @@ namespace Foca::Overlay
 
         static constexpr int kJoinPrevHotkeyId = 10;
         static constexpr int kPopWindowHotkeyId = 11;
+
+        Foca::Overlay::TextRenderer m_textRenderer;
 
         std::filesystem::path m_settingsPath;
         Foca::Settings::Settings m_settings;
