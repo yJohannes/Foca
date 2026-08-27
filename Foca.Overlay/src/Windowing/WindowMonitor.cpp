@@ -584,10 +584,8 @@ namespace Foca::Windowing
         {
             if (!IsApplicationFrameWindow(hWnd))
             {
-                Reject("");
-
                 FOCA_LOG_DEBUG("Rejected: cloaked={} + not ApplicationFrameWindow", cloaked);
-                return false;
+                return Reject("owned window");
             }
         }
 
