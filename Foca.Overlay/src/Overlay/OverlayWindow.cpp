@@ -523,10 +523,6 @@ namespace Foca::Overlay
                 .key = 48,
             },
             "pop window");
-
-
-        
-
     }
 
     void OverlayWindow::UnregisterHotkeys() const
@@ -539,6 +535,9 @@ namespace Foca::Overlay
 
         if (!::UnregisterHotKey(m_hWnd, kJoinPrevHotkeyId))
             FOCA_LOG_WARN("Failed to unregister JoinPrev hotkey.");
+
+        if (!::UnregisterHotKey(m_hWnd, kPopWindowHotkeyId))
+            FOCA_LOG_WARN("Failed to unregister PopWindow hotkey.");
     }
 
     void OverlayWindow::SetClickThrough(bool enabled) const
