@@ -7,9 +7,6 @@
 // acrylic/blur accent policy. Microsoft does not publish headers for this,
 // so the structures/enums are redeclared here, matching what shows up in
 // other projects that rely on the same trick (Windows Terminal, sws, etc).
-//
-// This is the ONLY file in the project that should know these low-level
-// details — everything else talks to CompositionApi's public interface.
 // ---------------------------------------------------------------------------
 
 
