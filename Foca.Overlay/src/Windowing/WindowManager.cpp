@@ -3,6 +3,7 @@
 
 #include "WindowMonitor.h"
 #include "Core/Log.h"
+#include "Core/Assert.h"
 
 
 namespace Foca::Windowing
@@ -42,6 +43,10 @@ namespace Foca::Windowing
 
     void WindowManager::SetZOrder(HWND hWnd, HWND insertAfter)
     {
+        FOCA_ASSERT(hWnd != nullptr, "hWnd is nullptr.");
+        FOCA_ASSERT(insertAfter != nullptr, "insertAfter is nullptr.");
+
+
         BOOL result = ::SetWindowPos(
             hWnd,
             insertAfter,
@@ -76,6 +81,8 @@ namespace Foca::Windowing
 
     void WindowManager::UpdateLayerZOrder(HWND focused)
     {
+        FOCA_ASSERT(focused != nullptr, "focused is nullptr");
+
         UpdateWindowsZOrder();
 
         const auto layerIt = m_windowLayers.find(focused);
@@ -122,6 +129,8 @@ namespace Foca::Windowing
 
     LayerId WindowManager::NewLayer(HWND hWnd)
     {
+        FOCA_ASSERT(hWnd != nullptr, "hWnd is nullptr.");
+
         LayerId id = m_layerIdCounter++;
         SetLayer(hWnd, id);
         return id;
@@ -129,10 +138,15 @@ namespace Foca::Windowing
 
     void WindowManager::DeleteLayer(LayerId id)
     {
-        //if (m_layers.find(id) != std::end)
-            //throw std::exception("Tr");
+        const auto it = m_layers.find(id);
 
-        //SetLayer(hWnd, id);
+        FOCA_ASSERT(it != m_layers.end(),
+            "Trying to delete a layer that doesn't exist.");
+
+        FOCA_ASSERT(it->second.empty(),
+            "Trying to delete a non-empty layer.");
+
+        m_layers.erase(id);
     }
 
     void WindowManager::JoinPreviousWindow()
@@ -176,27 +190,6 @@ namespace Foca::Windowing
          * the overlay.
          */
         UpdateLayerZOrder(current);
-
-        //SetLayer(previous, m_windowLayers.at(current));
-
-        // Iterate to avoid silent fails where a window was missing
-        // Maybe add logging here
-        //const auto currentLayerIt = m_windowLayers.find(current);
-
-        //if (currentLayerIt == m_windowLayers.end())
-        //    return;
-
-        //SetLayer(previous, currentLayerIt->second);
-
-        ///*
-        // * Keep `current` focused. Only modify Z-order.
-        // *
-        // * current
-        // * previous
-        // * overlay
-        // */
-        //SetZOrder(previous, current);
-        //SetZOrder(m_hWndOverlay, previous);
     }
 
     void WindowManager::PopCurrentWindow()
@@ -216,6 +209,62 @@ namespace Foca::Windowing
         NewLayer(current);
 
         UpdateLayerZOrder(current);
+    }
+
+    std::unordered_map<LayerId, std::unordered_set<HWND>>
+        WindowManager::GetLayers() const
+    {
+        return m_layers;
+    }
+
+    const WindowMonitor& WindowManager::GetWindowMonitor() const
+    {
+        return m_wmon;
+    }
+
+    std::vector<LayerId> WindowManager::GetLayerIdsInZOrder() const
+    {
+        std::vector<LayerId> result;
+        std::unordered_set<LayerId> seen;
+
+        result.reserve(m_zOrder.size());
+
+        for (const WindowMonitor::WindowInfo& wi : m_zOrder)
+        {
+            const LayerId layerId = m_windowLayers.at(wi.hWnd);
+
+            if (seen.insert(layerId).second)
+                result.push_back(layerId);
+        }
+
+        return result;
+    }
+
+    std::vector<HWND> WindowManager::GetLayerWindowsInZOrder(LayerId id) const
+    {
+        std::vector<HWND> result;
+
+        const auto layerIt = m_layers.find(id);
+
+        FOCA_ASSERT(
+            layerIt != m_layers.end(),
+            "Trying to get windows from a layer that doesn't exist."
+        );
+
+        result.reserve(layerIt->second.size());
+
+        for (const WindowMonitor::WindowInfo& wi : m_zOrder)
+        {
+            const auto it = m_windowLayers.find(wi.hWnd);
+
+            if (it != m_windowLayers.end() &&
+                it->second == id)
+            {
+                result.push_back(wi.hWnd);
+            }
+        }
+
+        return result;
     }
 
     void WindowManager::SetLayer(HWND hWnd, LayerId newLayer)
@@ -238,20 +287,20 @@ namespace Foca::Windowing
         m_windowLayers[hWnd] = newLayer;
     }
 
-    void WindowManager::MergeLayers(LayerId layerA, LayerId layerB)
+    void WindowManager::MergeLayers(LayerId fromId, LayerId intoId)
     {
-        assert(layerA != layerB);
+        assert(fromId != intoId);
 
-        auto& a = m_layers[layerA];
-        auto& b = m_layers[layerB];
+        auto& destination = m_layers.at(intoId);
+        auto& source = m_layers.at(fromId);
 
-        for (const HWND hWnd : b)
+        for (const HWND hWnd : source)
         {
-            a.insert(hWnd);
-            m_windowLayers[hWnd] = layerA;
+            destination.insert(hWnd);
+            m_windowLayers[hWnd] = intoId;
         }
 
-        m_layers.erase(layerB);
+        m_layers.erase(fromId);
     }
 
     void WindowManager::WindowAddedCb(const WindowMonitor::WindowInfo& wi)
@@ -305,12 +354,16 @@ namespace Foca::Windowing
 
         const auto it = m_windowLayers.find(hWnd);
 
-        if (it != m_windowLayers.end())
-        {
-            const LayerId layer = it->second;
-            m_windowLayers.erase(hWnd);
-            m_layers[layer].erase(hWnd);
-        }
+        if (it == m_windowLayers.end())
+            return;
+
+        const LayerId layerId = it->second;
+            
+        m_windowLayers.erase(hWnd);
+        m_layers[layerId].erase(hWnd);
+            
+        if (m_layers[layerId].empty())
+            DeleteLayer(layerId);
     }
 
     void WindowManager::WindowForegroundCb(const WindowMonitor::WindowInfo& wi)
@@ -347,51 +400,6 @@ namespace Foca::Windowing
         HWND focused = wi.hWnd;
 
         UpdateLayerZOrder(wi.hWnd);
-
-        //if (!m_wmon.IsTrackedWindow(focused)) // should be redundant
-        //    return;
-
-        //// Find LayerId and layer's windows
-        //const auto layerIt = m_windowLayers.find(focused);
-
-        //if (layerIt == m_windowLayers.end())
-        //    return;
-
-        //const LayerId layerId = layerIt->second;
-
-        //const auto windowsIt = m_layers.find(layerId);
-
-        //if (windowsIt == m_layers.end())
-        //    return;
-
-        //const auto& windows = windowsIt->second;
-
-        //UpdateWindowsZOrder();
-
-        //std::vector<HWND> zOrdered; // top -> bottom, current order
-
-        //for (const auto& info : m_zOrder)
-        //{
-        //    if (windows.contains(info.hWnd))
-        //        zOrdered.push_back(info.hWnd);
-        //}
-
-        //if (zOrdered.empty())
-        //    return; // nothing from this layer is currently visible/tracked
-
-        //zOrdered.push_back(m_hWndOverlay);
-
-        //assert(focused == zOrdered[0]);
-
-        //// zOrdered[0] is the topmost layer window -- almost certainly `focused`
-        //// itself, already correctly positioned by Windows' own foreground
-        //// activation. Leave it untouched and use it as the anchor. Every
-        //// subsequent window (remaining layer members, then the overlay) gets
-        //// chained immediately below the previous one via a REAL hWnd, never
-        //// HWND_TOP/HWND_TOPMOST -- this pulls the whole layer contiguous
-        //// without any activation-stealing or topmost-band involvement.
-        //for (size_t i = 1; i < zOrdered.size(); ++i)
-        //    SetZOrder(zOrdered[i], zOrdered[i - 1]);
     }
 
     void WindowManager::DebugPrintInfoVector(const std::vector<WindowMonitor::WindowInfo>& wiv) const

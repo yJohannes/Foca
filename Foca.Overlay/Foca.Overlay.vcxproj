@@ -155,6 +155,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="src\Core\Assert.cpp" />
     <ClCompile Include="src\Core\SingleInstance.cpp" />
     <ClCompile Include="src\Core\Paths.cpp" />
     <ClCompile Include="src\pch.cpp">
@@ -176,8 +177,10 @@
     <ClCompile Include="src\Windowing\ProcessBlacklist.cpp" />
     <ClCompile Include="src\Windowing\WindowMonitor.cpp" />
     <ClCompile Include="src\Windowing\WindowManager.cpp" />
+    <ClCompile Include="src\Overlay\TextRenderer.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\Core\Assert.h" />
     <ClInclude Include="src\pch.h" />
     <ClInclude Include="src\Settings\SettingsSync.h" />
     <ClInclude Include="src\Settings\SettingsPatch.h" />
@@ -199,6 +202,7 @@
     <ClInclude Include="src\Windowing\WindowMonitor.h" />
     <ClInclude Include="src\Windowing\Window.h" />
     <ClInclude Include="src\Windowing\WindowManager.h" />
+    <ClInclude Include="src\Overlay\TextRenderer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

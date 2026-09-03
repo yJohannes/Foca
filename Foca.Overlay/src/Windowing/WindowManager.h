@@ -25,6 +25,11 @@ namespace Foca::Windowing
         void JoinPreviousWindow();
         void PopCurrentWindow();
 
+        const WindowMonitor& GetWindowMonitor() const;
+        std::vector<LayerId> GetLayerIdsInZOrder() const;
+        std::vector<HWND> GetLayerWindowsInZOrder(LayerId id) const;
+        std::unordered_map<LayerId, std::unordered_set<HWND>> GetLayers() const;
+
     private:
         void SetZOrder(HWND hWnd, HWND insertAfter);
 

@@ -362,17 +362,17 @@ namespace Foca::Windowing
 
         // If window slipped past AddWindow e.g. due to visibility changes,
         // try to add it here.
-        if (window.hWnd == nullptr)
+        if (!window.hWnd)
         {
             if (!AddWindow(hWnd))
                 return;
 
             std::lock_guard lock(m_mutex);
             window = m_windows.at(hWnd);
+        }
 
-            // Old resolve
-            //window = GetWindowInfo(hWnd);
-            //m_windows.emplace(hWnd, window);
+        {
+            std::lock_guard lock(m_mutex);
 
             /*
             * Avoid sending duplicate focus notifications when the same
@@ -551,6 +551,13 @@ namespace Foca::Windowing
             return Reject("Rejected: WS_EX_TOOLWINDOW");
 
         /*
+         * THIS COULD CAUSE PROBLEMS WITH CERTAIN APPS.
+         * IT WAS ADDED DUE TO BROWSER TOOLTIPS STEALING FOCUS.
+         */
+        if (exStyle & WS_EX_NOACTIVATE)
+            return Reject("Rejected: WS_EX_NOACTIVATE");
+
+        /*
          * Don't include owned popup/helper windows.
          */
         HWND owner = ::GetWindow(hWnd, GW_OWNER);
@@ -584,10 +591,8 @@ namespace Foca::Windowing
         {
             if (!IsApplicationFrameWindow(hWnd))
             {
-                Reject("");
-
                 FOCA_LOG_DEBUG("Rejected: cloaked={} + not ApplicationFrameWindow", cloaked);
-                return false;
+                return Reject("owned window");
             }
         }
 
