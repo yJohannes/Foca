@@ -201,4 +201,16 @@
   <data name="AppThemeCard.Description" xml:space="preserve">
     <value>Select the application theme.</value>
   </data>
+  <data name="ResetSettingsButton.Content" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="ResetSettingsCard.Header" xml:space="preserve">
+    <value>Reset settings</value>
+  </data>
+  <data name="OpenDataFolderCard.Header" xml:space="preserve">
+    <value>Open data folder</value>
+  </data>
+  <data name="OpenDataFolderButton.Content" xml:space="preserve">
+    <value>Open</value>
+  </data>
 </root>

@@ -280,6 +280,20 @@
 
                 </controls:SettingsCard>
 
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/OpenDataFolderCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE7A7;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <Button
+                        l:Uids.Uid="/SystemPage/OpenDataFolderButton"
+                        Click="OpenDataFolderButtonClicked"/>
+
+                </controls:SettingsCard>
+
+
             </StackPanel>
 
         </Grid>

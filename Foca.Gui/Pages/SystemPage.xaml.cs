@@ -250,6 +250,23 @@ namespace Foca.Pages
             ServiceLocator.Settings = new Settings.Settings();
         }
 
+        private void OpenDataFolderButtonClicked(object sender, RoutedEventArgs e)
+        {
+            string folder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "Foca"
+            );
+
+            Directory.CreateDirectory(folder);
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = folder,
+                UseShellExecute = true
+            });
+        }
+
+
         private async void AutoCheckUpdates_Toggled(object sender, RoutedEventArgs e)
         {
 

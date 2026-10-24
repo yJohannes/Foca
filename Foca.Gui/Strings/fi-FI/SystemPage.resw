@@ -201,4 +201,16 @@
   <data name="AppThemeCard.Description" xml:space="preserve">
     <value>Valitse sovelluksen teema.</value>
   </data>
+  <data name="ResetSettingsButton.Content" xml:space="preserve">
+    <value>Palauta</value>
+  </data>
+  <data name="ResetSettingsCard.Header" xml:space="preserve">
+    <value>Palauta oletusasetukset</value>
+  </data>
+  <data name="OpenDataFolderCard.Header" xml:space="preserve">
+    <value>Avaa tallennuskansio</value>
+  </data>
+  <data name="OpenDataFolderButton.Content" xml:space="preserve">
+    <value>Avaa</value>
+  </data>
 </root>
