@@ -105,6 +105,25 @@ public sealed class OverlayController : IAsyncDisposable
         });
     }
 
+    public Task<bool> ReapplyOverlaySettingsAsync()
+    {
+        var s = ServiceLocator.Settings.Overlay;
+
+        return SendPatch(new SettingsPatch
+        {
+            Overlay = new OverlaySettingsPatch
+            {
+                BackdropMaterial = s.BackdropMaterial,
+                AcrylicOpacity = (byte)s.AcrylicOpacity,
+                OverlayOpacity = (byte)s.OverlayOpacity,
+                Theme = s.Theme,
+                DarkModeColor = s.DarkModeColor,
+                LightModeColor = s.LightModeColor,
+                ClickThrough = s.ClickThrough
+            }
+        });
+    }
+
 
     public Task<bool> TryLaunchOverlay(CancellationToken ct = default)
     {
