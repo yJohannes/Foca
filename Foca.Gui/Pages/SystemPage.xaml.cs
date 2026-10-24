@@ -1,7 +1,3 @@
-using Foca.Controls;
-using Foca.Core;
-using Foca.Services;
-using Foca.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -18,6 +14,12 @@ using Windows.Storage.Pickers;
 using Windows.System;
 using WinRT.Interop;
 using WinUI3Localizer;
+
+using Foca.Controls;
+using Foca.Core;
+using Foca.Services;
+using Foca.Settings;
+
 
 namespace Foca.Pages
 {
@@ -220,14 +222,17 @@ namespace Foca.Pages
 
             string json = await File.ReadAllTextAsync(source.Path);
 
-            // Replace your application's settings file
+            Settings.Settings importedSettings =
+                SettingsManager.LoadFromJson(json);
+
             await File.WriteAllTextAsync(
                 Paths.GetSettingsFile(),
                 json
             );
 
-            // If your app has settings loaded in memory,
-            // reload them here.
+            // Replace the in-memory settings using your application's
+            // actual settings update mechanism.
+            ServiceLocator.Settings = importedSettings;
 
             Frame.Navigate(typeof(SystemPage));
         }
