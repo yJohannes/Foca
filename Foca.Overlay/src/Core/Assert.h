@@ -22,7 +22,7 @@ namespace Foca
         {                                                            \
             ::Foca::AssertFailure(                                   \
                 #condition,                                          \
-                (message),                                            \
+                (message),                                           \
                 std::source_location::current());                    \
         }                                                            \
     } while (false)

@@ -334,10 +334,8 @@ namespace Foca::Overlay
                 10+40,
                 std::format(L"{}", historyStr)
             );
-
-
-
 #endif
+
             ::EndPaint(hWnd, &ps);
             return 0;
         }
