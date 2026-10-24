@@ -232,6 +232,19 @@ namespace Foca.Pages
             Frame.Navigate(typeof(SystemPage));
         }
 
+
+        private async void ResetSettingsButtonClicked(object sender, RoutedEventArgs e)
+        {
+            string settingsPath = Paths.GetSettingsFile();
+
+            if (File.Exists(settingsPath))
+            {
+                File.Delete(settingsPath);
+            }
+
+            ServiceLocator.Settings = new Settings.Settings();
+        }
+
         private async void AutoCheckUpdates_Toggled(object sender, RoutedEventArgs e)
         {
 

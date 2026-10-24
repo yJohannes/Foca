@@ -267,6 +267,19 @@
 
                 </controls:SettingsCard>
 
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/ResetSettingsCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xED10;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <Button
+                        l:Uids.Uid="/SystemPage/ResetSettingsButton"
+                        Click="ResetSettingsButtonClicked"/>
+
+                </controls:SettingsCard>
+
             </StackPanel>
 
         </Grid>
