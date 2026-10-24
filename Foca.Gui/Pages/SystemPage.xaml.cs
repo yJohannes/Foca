@@ -1,9 +1,14 @@
+using Foca.Controls;
+using Foca.Core;
+using Foca.Services;
+using Foca.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Documents;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -14,11 +19,6 @@ using Windows.Storage.Pickers;
 using Windows.System;
 using WinRT.Interop;
 using WinUI3Localizer;
-
-using Foca.Controls;
-using Foca.Core;
-using Foca.Services;
-using Foca.Settings;
 
 
 namespace Foca.Pages
@@ -235,6 +235,8 @@ namespace Foca.Pages
             ServiceLocator.Settings = importedSettings;
 
             Frame.Navigate(typeof(SystemPage));
+
+            await ServiceLocator.OverlayController.ReapplyOverlaySettingsAsync();
         }
 
 
@@ -248,6 +250,11 @@ namespace Foca.Pages
             }
 
             ServiceLocator.Settings = new Settings.Settings();
+
+            Frame.Navigate(typeof(SystemPage));
+
+
+            await ServiceLocator.OverlayController.ReapplyOverlaySettingsAsync();
         }
 
         private void OpenDataFolderButtonClicked(object sender, RoutedEventArgs e)

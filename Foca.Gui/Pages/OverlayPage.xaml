@@ -9,7 +9,7 @@
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d"
     xmlns:l="using:WinUI3Localizer"
-    NavigationCacheMode="Required">
+    NavigationCacheMode="Disabled">
 
     <ScrollViewer
         VerticalScrollBarVisibility="Auto"

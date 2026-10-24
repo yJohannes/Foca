@@ -9,7 +9,7 @@
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:l="using:WinUI3Localizer"
     mc:Ignorable="d"
-    NavigationCacheMode="Required">
+    NavigationCacheMode="Disabled">
 
     <ScrollViewer>
         <Grid>

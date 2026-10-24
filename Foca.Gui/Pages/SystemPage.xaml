@@ -271,7 +271,7 @@
                     l:Uids.Uid="/SystemPage/ResetSettingsCard">
 
                     <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xED10;" />
+                        <FontIcon Glyph="&#xE7A7;" />
                     </controls:SettingsCard.HeaderIcon>
 
                     <Button
