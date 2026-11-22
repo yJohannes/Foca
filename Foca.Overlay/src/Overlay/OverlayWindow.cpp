@@ -3,6 +3,9 @@
 
 #include <format>
 
+#include <imgui/imgui.h>
+
+#include "Services.h"
 #include "Core/Log.h"
 #include "Core/Paths.h"
 #include "Backdrop/Backdrop.h"
@@ -18,7 +21,6 @@ namespace Foca::Overlay
     OverlayWindow::OverlayWindow()
         : m_settingsPath(Foca::Core::Paths::GetSettingsFile())
         , m_settings()
-        , m_wm()
     {
 
         try
@@ -86,8 +88,30 @@ namespace Foca::Overlay
             return false;
         }
 
-        m_wm.Initialize(m_hWnd);
+        Services::Initialize(m_hWnd);
 
+        const auto select_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/select.mp3");
+        const auto deselect_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/deselect.mp3");
+
+        bool ok;
+        ok = Services::Audio().LoadSound(
+            "select",
+            select_path
+            );
+
+        if (!ok)
+        {
+            FOCA_LOG_ERROR("Failed to load sounds/select.mp3 ({}).", select_path.string());
+        }
+
+        ok = Services::Audio().LoadSound(
+            "deselect",
+            deselect_path);
+
+        if (!ok)
+        {
+            FOCA_LOG_ERROR("Failed to load sounds/deselect.mp3 ({}).", deselect_path.string());
+        }
 
         if (!CreateTrayIcon())
             FOCA_LOG_ERROR("Failed to create system tray icon.");
@@ -217,9 +241,9 @@ namespace Foca::Overlay
             else if (wParam == kToggleOverlayHotkeyId)
                 ::ShowWindow(m_hWnd, !::IsWindowVisible(m_hWnd));
             else if (wParam == kJoinPrevHotkeyId)
-                m_wm.JoinPreviousWindow();
+                Services::WindowManager().JoinPreviousWindow();
             else if (wParam == kPopWindowHotkeyId)
-                m_wm.PopCurrentWindow();
+                Services::WindowManager().PopFocusedWindow();
 
             return 0;
 
@@ -512,7 +536,7 @@ namespace Foca::Overlay
                 .ctrl = true,
                 .shift = true,
                 .alt = true,
-                .key = 57,
+                .key = 57, // 9
             },
             "join previous layer");
      
@@ -523,7 +547,7 @@ namespace Foca::Overlay
                 .ctrl = true,
                 .shift = true,
                 .alt = true,
-                .key = 48,
+                .key = 48, // 0
             },
             "pop window");
     }
