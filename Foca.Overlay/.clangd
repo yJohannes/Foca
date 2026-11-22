@@ -1,0 +1,23 @@
+# BRILLIANT I HAVE TO USE ABSOLUTE PATHS BECAUSE WE CANT EVER HAVE NICE THINGS
+CompileFlags:
+  Add:
+    - -std=c++23
+    - -x
+    - c++
+    - -IC:\Dev\Foca.Overlay/src
+    - -IC:\Dev\Foca.Overlay/vendor
+    - -IC:\Dev\Foca.Overlay/vendor/glad/include
+    - -IC:/Tools/vcpkg/installed/x64-windows/include
+    - -DWIN32
+    - -D_WINDOWS
+    - -DNOMINMAX
+    - -DUNICODE
+    - -D_UNICODE
+  Remove:
+    - /MD
+    - /MDd
+    - /EHsc
+    - /GR
+    - /W*
+    - /Zi
+    - /Fd*
