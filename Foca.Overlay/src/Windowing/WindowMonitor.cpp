@@ -94,15 +94,26 @@ namespace Foca::Windowing
         // Asynchronous monitoring.
         m_thread = std::thread([this]()
             {
+                // Maybe even include EVENT_OBJECT_REORDER.
+                // Also If you also want minimized windows to drop out of tracking,
+                // you'd need EVENT_SYSTEM_MINIMIZESTART and EVENT_SYSTEM_MINIMIZEEND.
+                // I skip minimized windows when raising, but they stay in their layer.
                 m_hook = ::SetWinEventHook(
-                    EVENT_OBJECT_CREATE,
-                    EVENT_OBJECT_SHOW,
+                    EVENT_OBJECT_CREATE, EVENT_OBJECT_HIDE,
                     nullptr,
                     &WindowMonitor::WinEventProc,
-                    0,
-                    0,
-                    WINEVENT_OUTOFCONTEXT
-                );
+                    0, 0,
+                    WINEVENT_OUTOFCONTEXT);
+
+                // m_hook = ::SetWinEventHook(
+                //     EVENT_OBJECT_CREATE,
+                //     EVENT_OBJECT_SHOW,
+                //     nullptr,
+                //     &WindowMonitor::WinEventProc,
+                //     0,
+                //     0,
+                //     WINEVENT_OUTOFCONTEXT
+                // );
 
                 if (!m_hook)
                     return;
