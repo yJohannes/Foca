@@ -27,8 +27,7 @@ namespace
 
     std::unordered_map<
         HWINEVENTHOOK,
-        Foca::Windowing::WindowMonitor*
-    > hooks;
+        Foca::Windowing::WindowMonitor*> hooks;
 }
 
 

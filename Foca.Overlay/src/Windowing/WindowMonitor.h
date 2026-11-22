@@ -99,7 +99,6 @@ namespace Foca::Windowing
 
         mutable std::mutex m_mutex;
         std::thread m_thread;
-        
 
         HANDLE m_stopEvent = nullptr;
 
