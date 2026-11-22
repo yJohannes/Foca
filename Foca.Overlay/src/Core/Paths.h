@@ -1,16 +1,28 @@
 #pragma once
 
 #include <filesystem>
+#include <string_view>
 
 
 namespace Foca::Core::Paths
 {
-	std::filesystem::path GetExecutableDirectory();
-	std::filesystem::path GetLocalAppDataPath();
-	std::filesystem::path GetLogDirectory();
-	std::filesystem::path GetLogFile();
-	std::filesystem::path GetSettingsDirectory();
-	std::filesystem::path GetSettingsFile();
+	namespace fs = std::filesystem;
 
-	void OpenInExplorer(const std::filesystem::path& path);
+	fs::path GetExecutableDirectory();
+	fs::path GetLocalAppDataPath();
+	fs::path GetLogDirectory();
+	fs::path GetLogFile();
+	fs::path GetSettingsDirectory();
+	fs::path GetSettingsFile();
+
+	inline fs::path GetResourcePath(std::string_view relative_path)
+	{
+		return GetExecutableDirectory() / relative_path;
+	}
+
+	inline const fs::path Assets = GetExecutableDirectory() / "assets";
+    inline const fs::path Fonts = Assets / "fonts";
+    inline const fs::path FontInter = Fonts / "Inter.ttf";
+
+	void OpenInExplorer(const fs::path& path);
 }
