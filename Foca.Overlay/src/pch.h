@@ -13,7 +13,7 @@
 #include <dwmapi.h>
 
 #include <spdlog/spdlog.h>
-#include "nlohmann/json.hpp"
+#include <nlohmann/json.hpp>
 
 #include <string>
 #include <vector>
