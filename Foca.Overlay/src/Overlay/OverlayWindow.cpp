@@ -51,7 +51,7 @@ namespace Foca::Overlay
         wc.hCursor = ::LoadCursorW(nullptr, IDC_ARROW);
         wc.hbrBackground = nullptr; // no opaque brush — would hide the acrylic
         wc.lpszClassName = kClassName;
-        
+
         if (!::RegisterClassExW(&wc))
         {
             FOCA_LOG_CRITICAL(
@@ -64,7 +64,7 @@ namespace Foca::Overlay
         // WS_EX_TOPMOST: stays above other windows
         // WS_EX_LAYERED: required for SetLayeredWindowAttributes
         DWORD exStyle = WS_EX_LAYERED
-            | WS_EX_NOACTIVATE; // 
+            | WS_EX_NOACTIVATE; //
         if (m_settings.overlay.clickThrough)
             exStyle |= WS_EX_TRANSPARENT;
 
@@ -116,7 +116,7 @@ namespace Foca::Overlay
         if (!CreateTrayIcon())
             FOCA_LOG_ERROR("Failed to create system tray icon.");
 
-        ApplySettings(); 
+        ApplySettings();
         Show(); // Must be applied after applying settings.
 
         return true;
@@ -241,9 +241,9 @@ namespace Foca::Overlay
             else if (wParam == kToggleOverlayHotkeyId)
                 ::ShowWindow(m_hWnd, !::IsWindowVisible(m_hWnd));
             else if (wParam == kJoinPrevHotkeyId)
-                Services::WindowManager().JoinPreviousWindow();
+                Services::WindowManager().MergePreviousLayerIntoFocusedLayer();
             else if (wParam == kPopWindowHotkeyId)
-                Services::WindowManager().PopFocusedWindow();
+                Services::WindowManager().MoveFocusedWindowToNewLayer();
 
             return 0;
 
@@ -326,13 +326,13 @@ namespace Foca::Overlay
             case 101:
                 Foca::Core::Paths::OpenInExplorer(
                     Foca::Core::Paths::GetLogDirectory());
-                
+
                 break;
 
             case 102:
                 if (!::PostMessage(m_hWnd, WM_CLOSE, 0, 0))
                     FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
-                
+
                 break;
             }
 
@@ -364,7 +364,7 @@ namespace Foca::Overlay
         m_nid.hWnd = m_hWnd;
         m_nid.uID = 1;
         m_nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-        
+
         m_nid.uCallbackMessage = WM_TRAYICON;
 
         m_nid.hIcon = ::LoadIconW(
@@ -426,7 +426,7 @@ namespace Foca::Overlay
             0,
             nullptr
         );
-        
+
         ::AppendMenuW(
             menu,
             MF_STRING,
@@ -434,7 +434,7 @@ namespace Foca::Overlay
             L"Quit Foca"
         );
 
-        
+
         ::SetForegroundWindow(m_hWnd); // Required so the menu closes correctly
 
         ::TrackPopupMenu(
@@ -476,7 +476,7 @@ namespace Foca::Overlay
     {
         SetClickThrough(m_settings.overlay.clickThrough); // clickThrough
 
-        Backdrop::Apply(m_hWnd, m_settings); // backdropMaterial, acrylicOpacity, overlayTheme, darkModeColor, lightModeColor, 
+        Backdrop::Apply(m_hWnd, m_settings); // backdropMaterial, acrylicOpacity, overlayTheme, darkModeColor, lightModeColor,
 
         ApplyLayeredAttributes(); // overlayOpacity
 
@@ -539,7 +539,7 @@ namespace Foca::Overlay
                 .key = 57, // 9
             },
             "join previous layer");
-     
+
         RegisterHotkey(
             kPopWindowHotkeyId,
             Foca::Settings::Hotkey
