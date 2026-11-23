@@ -8,5 +8,5 @@
 
 namespace Foca::Backdrop
 {
-    void Apply(HWND hWnd, const Foca::Settings::Settings& settings);
+    void Apply(HWND hwnd, const Foca::Settings::Settings& settings);
 }

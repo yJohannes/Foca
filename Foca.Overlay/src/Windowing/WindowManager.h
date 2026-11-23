@@ -109,37 +109,37 @@ namespace Foca::Windowing
 //     {
 //     public:
 //         WindowManager();
-//         void Initialize(HWND hWndOverlay);
+//         void Initialize(HWND hwndOverlay);
 
-//         void SetIgnoredWindows(const std::vector<HWND>& hWnds);
+//         void SetIgnoredWindows(const std::vector<HWND>& hwnds);
 //         void JoinWindows(HWND joinHwnd, HWND toHwnd);
 //         void JoinPreviousWindow();
 //         void PopFocusedWindow();
 
 //         /// @brief Pop the specified window from its current layer and create a new layer for it.
-//         void PopWindow(HWND hWnd);
+//         void PopWindow(HWND hwnd);
 
-//         /// @brief Move hWnd to an existing layer.
+//         /// @brief Move hwnd to an existing layer.
 //         /// Deletes the old layer if it becomes empty.
-//         void SetLayer(HWND hWnd, LayerId newLayer);
+//         void SetLayer(HWND hwnd, LayerId newLayer);
 //         void UpdateZOrder();
 
 //         const WindowMonitor& GetWindowMonitor() const;
 
-//         /// @brief Get the window that was focused before `hWnd`.
-//         HWND GetPreviousWindow(HWND hWnd) const;
+//         /// @brief Get the window that was focused before `hwnd`.
+//         HWND GetPreviousWindow(HWND hwnd) const;
 
-//         std::optional<LayerId> GetLayerId(HWND hWnd) const;
+//         std::optional<LayerId> GetLayerId(HWND hwnd) const;
 //         std::optional<LayerId> GetFocusedLayerId() const;
 //         std::vector<LayerId> GetLayerIdsInZOrder() const;
 //         std::vector<HWND> GetLayerWindowsInZOrder(LayerId id) const;
 //         std::unordered_map<LayerId, std::unordered_set<HWND>> GetLayers() const;
 
 //     private:
-//         void SetZOrder(HWND hWnd, HWND insertAfter) const;
+//         void SetZOrder(HWND hwnd, HWND insertAfter) const;
 
 //         void WindowAddedCb(const WindowMonitor::WindowInfo& wi);
-//         void WindowRemovedCb(HWND hWnd);
+//         void WindowRemovedCb(HWND hwnd);
 //         void WindowForegroundCb(const WindowMonitor::WindowInfo& wi);
 
 //         void UpdateWindowsZOrder();
@@ -147,13 +147,13 @@ namespace Foca::Windowing
 
 //         std::vector<HWND> BuildLayerZOrder(HWND focused);
 
-//         LayerId NewLayer(HWND hWnd);
+//         LayerId NewLayer(HWND hwnd);
 //         void DeleteLayer(LayerId id);
 
-//         /// @brief Move hWnd to a newly created layer.
-//         /// Removes hWnd from its current layer and deletes the old layer if empty.
+//         /// @brief Move hwnd to a newly created layer.
+//         /// Removes hwnd from its current layer and deletes the old layer if empty.
 //         /// @return The ID of the newly created layer.
-//         // LayerId PopToNewLayer(HWND hWnd);
+//         // LayerId PopToNewLayer(HWND hwnd);
 
 //         void MergeLayers(LayerId fromId, LayerId intoId);
 
@@ -161,7 +161,7 @@ namespace Foca::Windowing
 //         void DebugPrintInfo(const WindowMonitor::WindowInfo& wi) const;
 //     private:
 //         std::mutex m_mutex;
-//         HWND m_hWndOverlay = nullptr;
+//         HWND m_hwndOverlay = nullptr;
 //         WindowMonitor m_wmon;
 //         ProcessBlacklist m_pbl;
 

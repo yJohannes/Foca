@@ -150,7 +150,7 @@ namespace Foca::Windowing
 //     public:
 //         struct WindowInfo
 //         {
-//             HWND hWnd = nullptr;
+//             HWND hwnd = nullptr;
 //             DWORD processId;
 
 //             std::wstring title;
@@ -186,7 +186,7 @@ namespace Foca::Windowing
 //         void Start();
 //         void Stop();
 
-//         bool IsTrackedWindow(HWND hWnd) const;
+//         bool IsTrackedWindow(HWND hwnd) const;
 
 //         std::vector<WindowInfo> GetWindows() const;
 //         std::unordered_map<HWND, WindowInfo> GetWindowsMap() const;
@@ -195,15 +195,15 @@ namespace Foca::Windowing
 //         std::deque<HWND> GetFocusHistory() const;
 
 //         static bool IsApplicationFrameWindow(HWND hwnd);
-//         static bool IsUserWindow(HWND hWnd);
-//         static WindowInfo GetWindowInfo(HWND hWnd);
+//         static bool IsUserWindow(HWND hwnd);
+//         static WindowInfo GetWindowInfo(HWND hwnd);
 //         static void PrintWindowInfo(const WindowInfo& wi);
 
 //     private:
 //         static void CALLBACK WinEventProc(
 //             HWINEVENTHOOK hook,
 //             DWORD event,
-//             HWND hWnd,
+//             HWND hwnd,
 //             LONG idObject,
 //             LONG idChild,
 //             DWORD eventThread,
@@ -211,12 +211,12 @@ namespace Foca::Windowing
 
 //         void HandleEvent(
 //             DWORD event,
-//             HWND hWnd);
+//             HWND hwnd);
 
-//         void HandleForegroundWindow(HWND hWnd);
+//         void HandleForegroundWindow(HWND hwnd);
 
-//         bool AddWindow(HWND hWnd);
-//         void RemoveWindow(HWND hWnd);
+//         bool AddWindow(HWND hwnd);
+//         void RemoveWindow(HWND hwnd);
 
 //     private:
 //         WindowAddedCallback m_wac = nullptr;

@@ -23,7 +23,7 @@ namespace Foca::Win32
         return Resolve() != nullptr;
     }
 
-    bool CompositionApi::SetAccentPolicy(HWND hWnd, AccentState state, COLORREF color, BYTE opacityPercent)
+    bool CompositionApi::SetAccentPolicy(HWND hwnd, AccentState state, COLORREF color, BYTE opacityPercent)
     {
         auto fn = Resolve();
         if (!fn)
@@ -40,6 +40,6 @@ namespace Foca::Win32
         policy.nAnimationId = 0;
 
         WindowCompositionAttribData data{ WindowCompositionAttrib::AccentPolicy, &policy, sizeof(policy) };
-        return fn(hWnd, &data) != FALSE;
+        return fn(hwnd, &data) != FALSE;
     }
 }

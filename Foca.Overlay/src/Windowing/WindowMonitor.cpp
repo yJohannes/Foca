@@ -689,7 +689,7 @@ namespace Foca::Windowing
     void WindowMonitor::LogWindowInfo(const WindowMonitor::WindowInfo& window_info)
     {
         FOCA_LOG_DEBUG(
-            "WindowInfo: hWnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
+            "WindowInfo: hwnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
             static_cast<void*>(window_info.hwnd),
             std::string(window_info.title.begin(), window_info.title.end()),
             window_info.process_id,
@@ -767,12 +767,12 @@ namespace Foca::Windowing
 //     void WindowMonitor::PopulateWindows()
 //     {
 //         ::EnumWindows(
-//             [](HWND hWnd, LPARAM param) -> BOOL
+//             [](HWND hwnd, LPARAM param) -> BOOL
 //             {
 //                 auto* monitor =
 //                     reinterpret_cast<WindowMonitor*>(param);
 
-//                 monitor->AddWindow(hWnd);
+//                 monitor->AddWindow(hwnd);
 
 //                 return TRUE;
 //             },
@@ -933,11 +933,11 @@ namespace Foca::Windowing
 //     }
 
 
-//     bool WindowMonitor::IsTrackedWindow(HWND hWnd) const
+//     bool WindowMonitor::IsTrackedWindow(HWND hwnd) const
 //     {
 //         std::lock_guard lock(m_mutex);
 
-//         return m_windows.contains(hWnd);
+//         return m_windows.contains(hwnd);
 //     }
 
 
@@ -960,7 +960,7 @@ namespace Foca::Windowing
 //     void CALLBACK WindowMonitor::WinEventProc(
 //         HWINEVENTHOOK hook,
 //         DWORD event,
-//         HWND hWnd,
+//         HWND hwnd,
 //         LONG idObject,
 //         LONG idChild,
 //         DWORD /*eventThread*/,
@@ -992,8 +992,8 @@ namespace Foca::Windowing
 //          */
 //         if (event == EVENT_SYSTEM_FOREGROUND)
 //         {
-//             if (hWnd)
-//                 monitor->HandleForegroundWindow(hWnd);
+//             if (hwnd)
+//                 monitor->HandleForegroundWindow(hwnd);
 
 //             return;
 //         }
@@ -1006,21 +1006,21 @@ namespace Foca::Windowing
 //          */
 //         if (idObject != OBJID_WINDOW ||
 //             idChild != CHILDID_SELF ||
-//             !hWnd)
+//             !hwnd)
 //         {
 //             return;
 //         }
 
 //         monitor->HandleEvent(
 //             event,
-//             hWnd
+//             hwnd
 //         );
 //     }
 
 
 //     void WindowMonitor::HandleEvent(
 //         DWORD event,
-//         HWND hWnd)
+//         HWND hwnd)
 //     {
 //         switch (event)
 //         {
@@ -1032,12 +1032,12 @@ namespace Foca::Windowing
 //              * SHOW gives us another opportunity to add the window once
 //              * it becomes visible.
 //              */
-//             AddWindow(hWnd);
+//             AddWindow(hwnd);
 //             break;
 
 //         case EVENT_OBJECT_HIDE:
 //         case EVENT_OBJECT_DESTROY:
-//             RemoveWindow(hWnd);
+//             RemoveWindow(hwnd);
 //             break;
 
 //         default:
@@ -1046,13 +1046,13 @@ namespace Foca::Windowing
 //     }
 
 
-//     void WindowMonitor::HandleForegroundWindow(HWND hWnd)
+//     void WindowMonitor::HandleForegroundWindow(HWND hwnd)
 //     {
 //         /*
 //          * We only consider user-facing top-level windows as valid
 //          * application windows.
 //          */
-//         if (!IsUserWindow(hWnd))
+//         if (!IsUserWindow(hwnd))
 //             return;
 
 //         WindowInfo window;
@@ -1066,7 +1066,7 @@ namespace Foca::Windowing
 //              * This can happen if the foreground notification arrives
 //              * before our CREATE/SHOW processing.
 //              */
-//             const auto it = m_windows.find(hWnd);
+//             const auto it = m_windows.find(hwnd);
 
 //             if (it != m_windows.end())
 //                 window = it->second;
@@ -1074,13 +1074,13 @@ namespace Foca::Windowing
 
 //         // If window slipped past AddWindow e.g. due to visibility changes,
 //         // try to add it here.
-//         if (!window.hWnd)
+//         if (!window.hwnd)
 //         {
-//             if (!AddWindow(hWnd))
+//             if (!AddWindow(hwnd))
 //                 return;
 
 //             std::lock_guard lock(m_mutex);
-//             window = m_windows.at(hWnd);
+//             window = m_windows.at(hwnd);
 //         }
 
 //         {
@@ -1090,13 +1090,13 @@ namespace Foca::Windowing
 //             * Avoid sending duplicate focus notifications when the same
 //             * window generates another foreground event.
 //             */
-//             if (m_focusedWindow == hWnd)
+//             if (m_focusedWindow == hwnd)
 //                 return;
 
-//             m_focusedWindow = hWnd;
+//             m_focusedWindow = hwnd;
 
-//             std::erase(m_focusHistory, hWnd);
-//             m_focusHistory.push_front(hWnd);
+//             std::erase(m_focusHistory, hwnd);
+//             m_focusHistory.push_front(hwnd);
 
 //             if (m_focusHistory.size() > FocusHistoryLimit)
 //                 m_focusHistory.pop_back();
@@ -1115,12 +1115,12 @@ namespace Foca::Windowing
 //     }
 
 
-//     bool WindowMonitor::AddWindow(HWND hWnd)
+//     bool WindowMonitor::AddWindow(HWND hwnd)
 //     {
-//         if (!IsUserWindow(hWnd))
+//         if (!IsUserWindow(hwnd))
 //             return false;
 
-//         WindowInfo window = GetWindowInfo(hWnd);
+//         WindowInfo window = GetWindowInfo(hwnd);
 
 //         bool added = false;
 
@@ -1129,7 +1129,7 @@ namespace Foca::Windowing
 
 //             const auto [it, inserted] =
 //                 m_windows.insert_or_assign(
-//                     hWnd,
+//                     hwnd,
 //                     std::move(window)
 //                 );
 
@@ -1157,14 +1157,14 @@ namespace Foca::Windowing
 //     }
 
 
-//     void WindowMonitor::RemoveWindow(HWND hWnd)
+//     void WindowMonitor::RemoveWindow(HWND hwnd)
 //     {
 //         bool removed = false;
 
 //         {
 //             std::lock_guard lock(m_mutex);
 
-//             const auto it = m_windows.find(hWnd);
+//             const auto it = m_windows.find(hwnd);
 
 //             if (it == m_windows.end())
 //                 return;
@@ -1173,13 +1173,13 @@ namespace Foca::Windowing
 
 
 //             // Remove stale references from focus history.
-//             std::erase(m_focusHistory, hWnd);
+//             std::erase(m_focusHistory, hwnd);
 
 //             /*
 //              * If the focused window was destroyed, clear the cached
 //              * foreground HWND.
 //              */
-//             if (m_focusedWindow == hWnd)
+//             if (m_focusedWindow == hwnd)
 //                 m_focusedWindow = nullptr;
 
 //             removed = true;
@@ -1189,7 +1189,7 @@ namespace Foca::Windowing
 //          * Do not invoke callbacks while holding m_mutex.
 //          */
 //         if (removed && m_wrc)
-//             m_wrc(hWnd);
+//             m_wrc(hwnd);
 //     }
 
 
@@ -1201,7 +1201,7 @@ namespace Foca::Windowing
 
 //         result.reserve(m_windows.size());
 
-//         for (const auto& [hWnd, window] : m_windows)
+//         for (const auto& [hwnd, window] : m_windows)
 //             result.push_back(window);
 
 //         return result;
@@ -1223,42 +1223,42 @@ namespace Foca::Windowing
 //     }
 
 
-//     bool WindowMonitor::IsUserWindow(HWND hWnd)
+//     bool WindowMonitor::IsUserWindow(HWND hwnd)
 //     {
 //         auto Reject = [&](std::string_view reason)
 //         {
 //             FOCA_LOG_TRACE(
 //                 "Rejected foreground HWND={:#x} for the reason: {}",
-//                 reinterpret_cast<std::uintptr_t>(hWnd),
+//                 reinterpret_cast<std::uintptr_t>(hwnd),
 //                 reason);
 
-//             PrintWindowInfo(Foca::Windowing::WindowMonitor::GetWindowInfo(hWnd));
+//             PrintWindowInfo(Foca::Windowing::WindowMonitor::GetWindowInfo(hwnd));
 
 //             FOCA_LOG_TRACE("");
 
 //             return false;
 //         };
 
-//         if (!hWnd || !::IsWindow(hWnd))
+//         if (!hwnd || !::IsWindow(hwnd))
 //             return Reject("Rejected: invalid HWND");
 
 //         /*
 //          * Only visible windows are considered user-facing.
 //          */
-//         if (!::IsWindowVisible(hWnd))
+//         if (!::IsWindowVisible(hwnd))
 //             return Reject("Rejected: not visible");
 
 //         /*
 //          * Don't include child windows.
 //          */
-//         const auto style = ::GetWindowLongPtrW(hWnd, GWL_STYLE);
+//         const auto style = ::GetWindowLongPtrW(hwnd, GWL_STYLE);
 //         if (style & WS_CHILD)
 //             return Reject("Rejected: WS_CHILD");
 
 //         /*
 //          * Don't include tool/helper windows.
 //          */
-//         const auto exStyle = ::GetWindowLongPtrW(hWnd, GWL_EXSTYLE);
+//         const auto exStyle = ::GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
 //         if (exStyle & WS_EX_TOOLWINDOW)
 //             return Reject("Rejected: WS_EX_TOOLWINDOW");
 
@@ -1272,7 +1272,7 @@ namespace Foca::Windowing
 //         /*
 //          * Don't include owned popup/helper windows.
 //          */
-//         HWND owner = ::GetWindow(hWnd, GW_OWNER);
+//         HWND owner = ::GetWindow(hwnd, GW_OWNER);
 //         if (owner)
 //         {
 //             Reject("");
@@ -1294,14 +1294,14 @@ namespace Foca::Windowing
 //         DWORD cloaked = 0;
 
 //         const HRESULT hr = ::DwmGetWindowAttribute(
-//             hWnd,
+//             hwnd,
 //             DWMWA_CLOAKED,
 //             &cloaked,
 //             sizeof(cloaked));
 
 //         if (SUCCEEDED(hr) && cloaked)
 //         {
-//             if (!IsApplicationFrameWindow(hWnd))
+//             if (!IsApplicationFrameWindow(hwnd))
 //             {
 //                 FOCA_LOG_DEBUG("Rejected: cloaked={} + not ApplicationFrameWindow", cloaked);
 //                 return Reject("owned window");
@@ -1312,17 +1312,17 @@ namespace Foca::Windowing
 //     }
 
 
-//     WindowMonitor::WindowInfo WindowMonitor::GetWindowInfo(HWND hWnd)
+//     WindowMonitor::WindowInfo WindowMonitor::GetWindowInfo(HWND hwnd)
 //     {
 //         WindowInfo window{};
 
-//         window.hWnd = hWnd;
+//         window.hwnd = hwnd;
 
 //         /*
 //          * Process ID
 //          */
 //         ::GetWindowThreadProcessId(
-//             hWnd,
+//             hwnd,
 //             &window.processId
 //         );
 
@@ -1330,7 +1330,7 @@ namespace Foca::Windowing
 //          * Window title
 //          */
 //         const int titleLength =
-//             ::GetWindowTextLengthW(hWnd);
+//             ::GetWindowTextLengthW(hwnd);
 
 //         if (titleLength > 0)
 //         {
@@ -1343,7 +1343,7 @@ namespace Foca::Windowing
 
 //             const int actualLength =
 //                 ::GetWindowTextW(
-//                     hWnd,
+//                     hwnd,
 //                     window.title.data(),
 //                     titleLength + 1
 //                 );
@@ -1361,7 +1361,7 @@ namespace Foca::Windowing
 
 //             const int length =
 //                 ::GetClassNameW(
-//                     hWnd,
+//                     hwnd,
 //                     className,
 //                     static_cast<int>(std::size(className))
 //                 );
@@ -1413,8 +1413,8 @@ namespace Foca::Windowing
 //     void WindowMonitor::PrintWindowInfo(const WindowMonitor::WindowInfo& wi)
 //     {
 //         FOCA_LOG_DEBUG(
-//             "WindowInfo: hWnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
-//             static_cast<void*>(wi.hWnd),
+//             "WindowInfo: hwnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
+//             static_cast<void*>(wi.hwnd),
 //             std::string(wi.title.begin(), wi.title.end()),
 //             wi.processId,
 //             std::string(wi.className.begin(), wi.className.end()),

@@ -100,9 +100,9 @@ namespace Foca::Windowing
         for (const auto& window_info : windows_in_z_order_)
         {
             // Skip minimized windows
-            if (layer_hwnds.contains(window_info.hWnd))
-            // if (layer_hwnds.contains(window_info.hWnd) && !::IsIconic(window_info.hWnd))
-                z_ordered_hwnds.push_back(window_info.hWnd);
+            if (layer_hwnds.contains(window_info.hwnd))
+            // if (layer_hwnds.contains(window_info.hwnd) && !::IsIconic(window_info.hwnd))
+                z_ordered_hwnds.push_back(window_info.hwnd);
         }
 
         if (z_ordered_hwnds.empty())
@@ -307,12 +307,12 @@ namespace Foca::Windowing
 
         for (const WindowMonitor::WindowInfo& window_info : windows_in_z_order_)
         {
-            const auto it = window_to_layer_.find(window_info.hWnd);
+            const auto it = window_to_layer_.find(window_info.hwnd);
 
             if (it == window_to_layer_.end())
             {
                 FOCA_LOG_ERROR("GetLayerIdsInZOrder: HWND not found in window_to_layer_: 0x{:X}",
-                    reinterpret_cast<std::uintptr_t>(window_info.hWnd));
+                    reinterpret_cast<std::uintptr_t>(window_info.hwnd));
 
                 FOCA_ASSERT(false, "GetLayerIdsInZOrder: HWND missing from window_to_layer_");
                 continue;
@@ -344,12 +344,12 @@ namespace Foca::Windowing
 
         for (const WindowMonitor::WindowInfo& window_info : windows_in_z_order_)
         {
-            const auto it = window_to_layer_.find(window_info.hWnd);
+            const auto it = window_to_layer_.find(window_info.hwnd);
 
             if (it != window_to_layer_.end() &&
                 it->second == layer_id)
             {
-                layer_hwnds.push_back(window_info.hWnd);
+                layer_hwnds.push_back(window_info.hwnd);
             }
         }
 
@@ -429,10 +429,10 @@ namespace Foca::Windowing
 
     void WindowManager::OnWindowAdded(const WindowMonitor::WindowInfo& window_info)
     {
-        FOCA_ASSERT(window_info.hWnd != overlay_hwnd_, "OnWindowAdded: Received the overlay HWND.");
-        FOCA_ASSERT(!window_to_layer_.contains(window_info.hWnd), "OnWindowAdded: HWND is already in a layer.");
+        FOCA_ASSERT(window_info.hwnd != overlay_hwnd_, "OnWindowAdded: Received the overlay HWND.");
+        FOCA_ASSERT(!window_to_layer_.contains(window_info.hwnd), "OnWindowAdded: HWND is already in a layer.");
 
-        CreateLayerForWindow(window_info.hWnd);
+        CreateLayerForWindow(window_info.hwnd);
 
         // Dont do this because not all newly opened windows should be brought to foreground.
         // ApplyFocusedLayerZOrder();
@@ -456,15 +456,15 @@ namespace Foca::Windowing
 
     void WindowManager::OnWindowForeground(const WindowMonitor::WindowInfo& window_info)
     {
-        if (window_info.hWnd == overlay_hwnd_)
+        if (window_info.hwnd == overlay_hwnd_)
             return;
 
         FOCA_LOG_DEBUG("OnWindowForeground: New window:");
         DebugPrintWindowInfo(window_info);
 
-        FOCA_ASSERT(window_to_layer_.contains(window_info.hWnd), "OnWindowForeground: Foreground window not in a layer.");
+        FOCA_ASSERT(window_to_layer_.contains(window_info.hwnd), "OnWindowForeground: Foreground window not in a layer.");
 
-        auto it = window_to_layer_.find(window_info.hWnd);
+        auto it = window_to_layer_.find(window_info.hwnd);
 
         LayerId layer_id;
         if (it == window_to_layer_.end())
@@ -478,15 +478,15 @@ namespace Foca::Windowing
         FOCA_LOG_DEBUG(
             "Layer={} IsUserWindow={} tracked={}, root={:#x}, owner={:#x}",
             layer_id,
-            reinterpret_cast<std::uintptr_t>(window_info.hWnd),
-            window_monitor_.IsUserWindow(window_info.hWnd),
-            window_monitor_.IsTrackedWindow(window_info.hWnd),
-            reinterpret_cast<std::uintptr_t>(::GetAncestor(window_info.hWnd, GA_ROOT)),
-            reinterpret_cast<std::uintptr_t>(::GetWindow(window_info.hWnd, GW_OWNER)));
+            reinterpret_cast<std::uintptr_t>(window_info.hwnd),
+            window_monitor_.IsUserWindow(window_info.hwnd),
+            window_monitor_.IsTrackedWindow(window_info.hwnd),
+            reinterpret_cast<std::uintptr_t>(::GetAncestor(window_info.hwnd, GA_ROOT)),
+            reinterpret_cast<std::uintptr_t>(::GetWindow(window_info.hwnd, GW_OWNER)));
 
         FOCA_LOG_DEBUG("");
 
-        ApplyLayerZOrder(window_info.hWnd);
+        ApplyLayerZOrder(window_info.hwnd);
     }
 
     void WindowManager::DebugPrintWindowInfos(const std::vector<WindowMonitor::WindowInfo>& window_infos) const
@@ -499,13 +499,13 @@ namespace Foca::Windowing
 
     void WindowManager::DebugPrintWindowInfo(const WindowMonitor::WindowInfo& window_info) const
     {
-        const auto it = window_to_layer_.find(window_info.hWnd);
+        const auto it = window_to_layer_.find(window_info.hwnd);
 
         if (it == window_to_layer_.end())
         {
             FOCA_LOG_DEBUG(
-                "L: <none> WindowInfo: hWnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
-                static_cast<void*>(window_info.hWnd),
+                "L: <none> WindowInfo: hwnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
+                static_cast<void*>(window_info.hwnd),
                 std::string(window_info.title.begin(), window_info.title.end()),
                 window_info.processId,
                 std::string(window_info.className.begin(), window_info.className.end()),
@@ -516,9 +516,9 @@ namespace Foca::Windowing
         }
 
         FOCA_LOG_DEBUG(
-            "L: {} WindowInfo: hWnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
+            "L: {} WindowInfo: hwnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
             static_cast<uint64_t>(it->second),
-            static_cast<void*>(window_info.hWnd),
+            static_cast<void*>(window_info.hwnd),
             std::string(window_info.title.begin(), window_info.title.end()),
             window_info.processId,
             std::string(window_info.className.begin(), window_info.className.end()),
@@ -541,10 +541,10 @@ namespace Foca::Windowing
 //     {
 //     }
 
-//     void WindowManager::Initialize(HWND hWndOverlay)
+//     void WindowManager::Initialize(HWND hwndOverlay)
 //     {
 //         FOCA_LOG_DEBUG("Initializing WindowManager");
-//         m_hWndOverlay = hWndOverlay;
+//         m_hwndOverlay = hwndOverlay;
 
 //         FOCA_LOG_DEBUG("m_wmon.Initalize()");
 //         m_wmon.Initialize({
@@ -562,22 +562,22 @@ namespace Foca::Windowing
 //         UpdateWindowsZOrder();
 //     }
 
-//     void WindowManager::SetIgnoredWindows(const std::vector<HWND>& hWnds)
+//     void WindowManager::SetIgnoredWindows(const std::vector<HWND>& hwnds)
 //     {
-//         for (const auto& h : hWnds)
+//         for (const auto& h : hwnds)
 //         {
 //             m_ignoredWindows.emplace_back(h);
 //         }
 //     }
 
-//     void WindowManager::SetZOrder(HWND hWnd, HWND insertAfter) const
+//     void WindowManager::SetZOrder(HWND hwnd, HWND insertAfter) const
 //     {
-//         FOCA_ASSERT(hWnd != nullptr, "hWnd is nullptr.");
+//         FOCA_ASSERT(hwnd != nullptr, "hwnd is nullptr.");
 //         FOCA_ASSERT(insertAfter != nullptr, "insertAfter is nullptr.");
 
 
 //         BOOL result = ::SetWindowPos(
-//             hWnd,
+//             hwnd,
 //             insertAfter,
 //             0, 0, 0, 0,
 //             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -586,7 +586,7 @@ namespace Foca::Windowing
 //         {
 //             FOCA_LOG_ERROR(
 //                 "SetWindowPos failed for HWND={:#x}, error={}",
-//                 reinterpret_cast<std::uintptr_t>(hWnd),
+//                 reinterpret_cast<std::uintptr_t>(hwnd),
 //                 ::GetLastError());
 //         }
 //     }
@@ -596,14 +596,14 @@ namespace Foca::Windowing
 //         m_zOrder.clear();
 
 //         for (
-//             HWND hWnd = ::GetTopWindow(nullptr);
-//             hWnd != nullptr;
-//             hWnd = ::GetWindow(hWnd, GW_HWNDNEXT))
+//             HWND hwnd = ::GetTopWindow(nullptr);
+//             hwnd != nullptr;
+//             hwnd = ::GetWindow(hwnd, GW_HWNDNEXT))
 //         {
-//             if (!m_wmon.IsTrackedWindow(hWnd))
+//             if (!m_wmon.IsTrackedWindow(hwnd))
 //                 continue;
 
-//             m_zOrder.push_back(WindowMonitor::GetWindowInfo(hWnd));
+//             m_zOrder.push_back(WindowMonitor::GetWindowInfo(hwnd));
 //         }
 //     }
 
@@ -629,9 +629,9 @@ namespace Foca::Windowing
 //         for (const auto& wi : m_zOrder)
 //         {
 //             // Skip minimized windows
-//             if (windows.contains(wi.hWnd))
-//             // if (windows.contains(wi.hWnd) && !::IsIconic(wi.hWnd))
-//                 zOrdered.push_back(wi.hWnd);
+//             if (windows.contains(wi.hwnd))
+//             // if (windows.contains(wi.hwnd) && !::IsIconic(wi.hwnd))
+//                 zOrdered.push_back(wi.hwnd);
 //         }
 
 //         if (zOrdered.empty())
@@ -646,7 +646,7 @@ namespace Foca::Windowing
 //         /*
 //         * Overlay goes immediately below the entire layer.
 //         */
-//         zOrdered.push_back(m_hWndOverlay);
+//         zOrdered.push_back(m_hwndOverlay);
 
 //         return zOrdered;
 //     }
@@ -673,24 +673,24 @@ namespace Foca::Windowing
 //             SetZOrder(zOrdered[i], zOrdered[i - 1]);
 //     }
 
-//     // LayerId WindowManager::NewLayer(HWND hWnd)
+//     // LayerId WindowManager::NewLayer(HWND hwnd)
 //     // {
-//     //     FOCA_ASSERT(hWnd != nullptr, "hWnd is nullptr.");
+//     //     FOCA_ASSERT(hwnd != nullptr, "hwnd is nullptr.");
 
 //     //     LayerId id = m_layerIdCounter++;
 
-//     //     m_layers.emplace(id, std::unordered_set<HWND>{ hWnd });
-//     //     m_windowLayers[hWnd] = id;
+//     //     m_layers.emplace(id, std::unordered_set<HWND>{ hwnd });
+//     //     m_windowLayers[hwnd] = id;
 
 //     //     return id;
 //     // }
 
-//     LayerId WindowManager::NewLayer(HWND hWnd)
+//     LayerId WindowManager::NewLayer(HWND hwnd)
 //     {
-//         FOCA_ASSERT(hWnd != nullptr, "hWnd is nullptr.");
+//         FOCA_ASSERT(hwnd != nullptr, "hwnd is nullptr.");
 
 //         // Remove from the previous layer, if any.
-//         const auto it = m_windowLayers.find(hWnd);
+//         const auto it = m_windowLayers.find(hwnd);
 
 //         if (it != m_windowLayers.end())
 //         {
@@ -699,7 +699,7 @@ namespace Foca::Windowing
 //             auto oldLayerIt = m_layers.find(oldLayer);
 //             FOCA_ASSERT(oldLayerIt != m_layers.end(), "Invalid old layer.");
 
-//             oldLayerIt->second.erase(hWnd);
+//             oldLayerIt->second.erase(hwnd);
 //             m_windowLayers.erase(it);
 
 //             if (oldLayerIt->second.empty())
@@ -709,8 +709,8 @@ namespace Foca::Windowing
 //         // Create the new layer.
 //         const LayerId id = m_layerIdCounter++;
 
-//         m_layers.emplace(id, std::unordered_set<HWND>{ hWnd });
-//         m_windowLayers[hWnd] = id;
+//         m_layers.emplace(id, std::unordered_set<HWND>{ hwnd });
+//         m_windowLayers[hwnd] = id;
 
 //         return id;
 //     }
@@ -779,21 +779,21 @@ namespace Foca::Windowing
 //     //}
 
 
-//     void WindowManager::PopWindow(HWND hWnd)
+//     void WindowManager::PopWindow(HWND hwnd)
 //     {
-//         if (!hWnd)
+//         if (!hwnd)
 //         {
 //             FOCA_ASSERT(false, "PopWindow: Invalid HWND.");
 //             return;
 //         }
 
-//         if (!m_windowLayers.contains(hWnd))
+//         if (!m_windowLayers.contains(hwnd))
 //         {
 //             FOCA_ASSERT(false, "PopWindow: Window is not associated with any layer.");
 //             return;
 //         }
 
-//         const auto id = GetLayerId(hWnd);
+//         const auto id = GetLayerId(hwnd);
 
 //         FOCA_ASSERT(id, "PopWindow: This should never happen, window is not associated with any layer.");
 
@@ -801,7 +801,7 @@ namespace Foca::Windowing
 //             return; // No need to make a new layer
 
 //         // NewLayer automatically detaches it from its old layer.
-//         NewLayer(hWnd);
+//         NewLayer(hwnd);
 //     }
 
 
@@ -899,11 +899,11 @@ namespace Foca::Windowing
 //         return m_wmon;
 //     }
 
-//     HWND WindowManager::GetPreviousWindow(HWND hWnd) const
+//     HWND WindowManager::GetPreviousWindow(HWND hwnd) const
 //     {
 //         const auto h = m_wmon.GetFocusHistory();
 
-//         const auto it = std::find(h.begin(), h.end(), hWnd);
+//         const auto it = std::find(h.begin(), h.end(), hwnd);
 
 //         if (it == h.end() || std::next(it) == h.end())
 //             return nullptr;
@@ -920,12 +920,12 @@ namespace Foca::Windowing
 
 //         for (const WindowMonitor::WindowInfo& wi : m_zOrder)
 //         {
-//             const auto it = m_windowLayers.find(wi.hWnd);
+//             const auto it = m_windowLayers.find(wi.hwnd);
 
 //             if (it == m_windowLayers.end())
 //             {
 //                 FOCA_LOG_ERROR("GetLayerIdsInZOrder: HWND not found in m_windowLayers: 0x{:X}",
-//                     reinterpret_cast<std::uintptr_t>(wi.hWnd));
+//                     reinterpret_cast<std::uintptr_t>(wi.hwnd));
 
 //                 FOCA_ASSERT(false, "GetLayerIdsInZOrder: HWND missing from m_windowLayers");
 //                 continue;
@@ -957,26 +957,26 @@ namespace Foca::Windowing
 
 //         for (const WindowMonitor::WindowInfo& wi : m_zOrder)
 //         {
-//             const auto it = m_windowLayers.find(wi.hWnd);
+//             const auto it = m_windowLayers.find(wi.hwnd);
 
 //             if (it != m_windowLayers.end() &&
 //                 it->second == id)
 //             {
-//                 result.push_back(wi.hWnd);
+//                 result.push_back(wi.hwnd);
 //             }
 //         }
 
 //         return result;
 //     }
 
-//     void WindowManager::SetLayer(HWND hWnd, LayerId newLayer)
+//     void WindowManager::SetLayer(HWND hwnd, LayerId newLayer)
 //     {
-//         FOCA_ASSERT(hWnd != nullptr, "hWnd is nullptr.");
+//         FOCA_ASSERT(hwnd != nullptr, "hwnd is nullptr.");
 
 //         auto newLayerIt = m_layers.find(newLayer);
 //         FOCA_ASSERT(newLayerIt != m_layers.end(), "Invalid LayerId.");
 
-//         auto winIt = m_windowLayers.find(hWnd);
+//         auto winIt = m_windowLayers.find(hwnd);
 
 //         if (winIt != m_windowLayers.end())
 //         {
@@ -991,14 +991,14 @@ namespace Foca::Windowing
 
 //             //assert(oldLayer != newLayer && "Cannot merge a layer with itself.");
 
-//             oldLayerIt->second.erase(hWnd);
+//             oldLayerIt->second.erase(hwnd);
 
 //             if (oldLayerIt->second.empty())
 //                 m_layers.erase(oldLayer);
 //         }
 
-//         newLayerIt->second.insert(hWnd);
-//         m_windowLayers[hWnd] = newLayer;
+//         newLayerIt->second.insert(hwnd);
+//         m_windowLayers[hwnd] = newLayer;
 //     }
 
 //     void WindowManager::UpdateZOrder()
@@ -1007,15 +1007,15 @@ namespace Foca::Windowing
 //     }
 
 
-//     std::optional<LayerId> WindowManager::GetLayerId(HWND hWnd) const
+//     std::optional<LayerId> WindowManager::GetLayerId(HWND hwnd) const
 //     {
-//         const auto currLayerIt = m_windowLayers.find(hWnd);
+//         const auto currLayerIt = m_windowLayers.find(hwnd);
 
 //         if (currLayerIt == m_windowLayers.end())
 //         {
 //             FOCA_LOG_WARN(
 //                 "GetLayer: Window is not associated with any layer. HWND={:#x}",
-//                 reinterpret_cast<std::uintptr_t>(hWnd));
+//                 reinterpret_cast<std::uintptr_t>(hwnd));
 //             FOCA_ASSERT(false, "GetLayer: Window is not associated with any layer.");
 //             return std::nullopt;
 //         }
@@ -1036,10 +1036,10 @@ namespace Foca::Windowing
 //         auto& destination = m_layers.at(intoId);
 //         auto& source = m_layers.at(fromId);
 
-//         for (const HWND hWnd : source)
+//         for (const HWND hwnd : source)
 //         {
-//             destination.insert(hWnd);
-//             m_windowLayers[hWnd] = intoId;
+//             destination.insert(hwnd);
+//             m_windowLayers[hwnd] = intoId;
 //         }
 
 //         m_layers.erase(fromId);
@@ -1047,26 +1047,26 @@ namespace Foca::Windowing
 
 //     void WindowManager::WindowAddedCb(const WindowMonitor::WindowInfo& wi)
 //     {
-//         FOCA_ASSERT(wi.hWnd != m_hWndOverlay, "WindowAddedCb: Received the overlay HWND.");
-//         FOCA_ASSERT(!m_windowLayers.contains(wi.hWnd), "WindowAddedCb: HWND is already in a layer.");
+//         FOCA_ASSERT(wi.hwnd != m_hwndOverlay, "WindowAddedCb: Received the overlay HWND.");
+//         FOCA_ASSERT(!m_windowLayers.contains(wi.hwnd), "WindowAddedCb: HWND is already in a layer.");
 
-//         NewLayer(wi.hWnd);
+//         NewLayer(wi.hwnd);
 
 //         // Dont do this because not all newly opened windows should be brought to foreground.
 //         // UpdateZOrder();
 //     }
 
-//     void WindowManager::WindowRemovedCb(HWND hWnd)
+//     void WindowManager::WindowRemovedCb(HWND hwnd)
 //     {
-//         const auto it = m_windowLayers.find(hWnd);
+//         const auto it = m_windowLayers.find(hwnd);
 
 //         if (it == m_windowLayers.end())
 //             return;
 
 //         const LayerId layerId = it->second;
 
-//         m_windowLayers.erase(hWnd);
-//         m_layers[layerId].erase(hWnd);
+//         m_windowLayers.erase(hwnd);
+//         m_layers[layerId].erase(hwnd);
 
 //         if (m_layers[layerId].empty())
 //             DeleteLayer(layerId);
@@ -1074,15 +1074,15 @@ namespace Foca::Windowing
 
 //     void WindowManager::WindowForegroundCb(const WindowMonitor::WindowInfo& wi)
 //     {
-//         if (wi.hWnd == m_hWndOverlay)
+//         if (wi.hwnd == m_hwndOverlay)
 //             return;
 
 //         FOCA_LOG_DEBUG("WindowForegroundCb: New window:");
 //         DebugPrintInfo(wi);
 
-//         FOCA_ASSERT(m_windowLayers.contains(wi.hWnd), "WindowForegroundCb: Foreground window not in a layer.");
+//         FOCA_ASSERT(m_windowLayers.contains(wi.hwnd), "WindowForegroundCb: Foreground window not in a layer.");
 
-//         auto it = m_windowLayers.find(wi.hWnd);
+//         auto it = m_windowLayers.find(wi.hwnd);
 
 //         LayerId layer;
 //         if (it == m_windowLayers.end())
@@ -1096,15 +1096,15 @@ namespace Foca::Windowing
 //         FOCA_LOG_DEBUG(
 //             "Layer={} IsUserWindow={} tracked={}, root={:#x}, owner={:#x}",
 //             layer,
-//             reinterpret_cast<std::uintptr_t>(wi.hWnd),
-//             m_wmon.IsUserWindow(wi.hWnd),
-//             m_wmon.IsTrackedWindow(wi.hWnd),
-//             reinterpret_cast<std::uintptr_t>(::GetAncestor(wi.hWnd, GA_ROOT)),
-//             reinterpret_cast<std::uintptr_t>(::GetWindow(wi.hWnd, GW_OWNER)));
+//             reinterpret_cast<std::uintptr_t>(wi.hwnd),
+//             m_wmon.IsUserWindow(wi.hwnd),
+//             m_wmon.IsTrackedWindow(wi.hwnd),
+//             reinterpret_cast<std::uintptr_t>(::GetAncestor(wi.hwnd, GA_ROOT)),
+//             reinterpret_cast<std::uintptr_t>(::GetWindow(wi.hwnd, GW_OWNER)));
 
 //         FOCA_LOG_DEBUG("");
 
-//         UpdateLayerZOrder(wi.hWnd);
+//         UpdateLayerZOrder(wi.hwnd);
 //     }
 
 //     void WindowManager::DebugPrintInfoVector(const std::vector<WindowMonitor::WindowInfo>& wiv) const
@@ -1117,13 +1117,13 @@ namespace Foca::Windowing
 
 //     void WindowManager::DebugPrintInfo(const WindowMonitor::WindowInfo& wi) const
 //     {
-//         const auto it = m_windowLayers.find(wi.hWnd);
+//         const auto it = m_windowLayers.find(wi.hwnd);
 
 //         if (it == m_windowLayers.end())
 //         {
 //             FOCA_LOG_DEBUG(
-//                 "L: <none> WindowInfo: hWnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
-//                 static_cast<void*>(wi.hWnd),
+//                 "L: <none> WindowInfo: hwnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
+//                 static_cast<void*>(wi.hwnd),
 //                 std::string(wi.title.begin(), wi.title.end()),
 //                 wi.processId,
 //                 std::string(wi.className.begin(), wi.className.end()),
@@ -1134,9 +1134,9 @@ namespace Foca::Windowing
 //         }
 
 //         FOCA_LOG_DEBUG(
-//             "L: {} WindowInfo: hWnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
+//             "L: {} WindowInfo: hwnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
 //             static_cast<uint64_t>(it->second),
-//             static_cast<void*>(wi.hWnd),
+//             static_cast<void*>(wi.hwnd),
 //             std::string(wi.title.begin(), wi.title.end()),
 //             wi.processId,
 //             std::string(wi.className.begin(), wi.className.end()),

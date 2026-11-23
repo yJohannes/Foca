@@ -21,18 +21,18 @@
 
 namespace Foca::Backdrop
 {
-    void Apply(HWND hWnd,const Foca::Settings::Settings& settings)
+    void Apply(HWND hwnd,const Foca::Settings::Settings& settings)
     {
 		BOOL dark =
             settings.overlay.theme == Foca::Theme::Mode::Dark
             || (settings.overlay.theme == Foca::Theme::Mode::System
                 && Foca::Theme::SystemTheme::PrefersDarkMode());
 
-        DwmSetWindowAttribute(hWnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
+        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
 
         // 3. Extend the frame so the accent policy can paint behind the client area.
         MARGINS margins{ 0, 0, 0, 0 };
-        DwmExtendFrameIntoClientArea(hWnd, &margins);
+        DwmExtendFrameIntoClientArea(hwnd, &margins);
 
         COLORREF tint = dark
             ? Foca::Settings::ParseHexColor(settings.overlay.darkModeColor)
@@ -55,7 +55,7 @@ namespace Foca::Backdrop
             break;
         }
 
-        Foca::Win32::CompositionApi::SetAccentPolicy(hWnd, state, tint, settings.overlay.acrylicOpacity);
-		InvalidateRect(hWnd, nullptr, FALSE); // Force a redraw so the overlay color is added.
+        Foca::Win32::CompositionApi::SetAccentPolicy(hwnd, state, tint, settings.overlay.acrylicOpacity);
+		InvalidateRect(hwnd, nullptr, FALSE); // Force a redraw so the overlay color is added.
     }
 }

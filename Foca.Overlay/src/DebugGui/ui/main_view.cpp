@@ -51,7 +51,7 @@ namespace Foca::Debug
                         ImGui::Text(
                             "0x%08llX",
                             static_cast<unsigned long long>(
-                                reinterpret_cast<std::uintptr_t>(wi.hWnd)));
+                                reinterpret_cast<std::uintptr_t>(wi.hwnd)));
 
                         ImGui::TableSetColumnIndex(1);
                         ImGui::TextUnformatted(Utils::WideToUtf8(wi.title).c_str());
@@ -97,7 +97,7 @@ namespace Foca::Debug
                     ImGui::Text(
                         "0x%08llX",
                         static_cast<unsigned long long>(
-                            reinterpret_cast<std::uintptr_t>(wi.hWnd)));
+                            reinterpret_cast<std::uintptr_t>(wi.hwnd)));
 
                     ImGui::TableSetColumnIndex(1);
                     ImGui::TextUnformatted(Utils::WideToUtf8(wi.title).c_str());

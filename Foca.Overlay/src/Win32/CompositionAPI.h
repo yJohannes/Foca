@@ -30,10 +30,10 @@ namespace Foca::Win32
         // user32.dll on this system. Safe to call repeatedly.
         static bool IsAvailable();
 
-        // Applies an accent (blur/acrylic) policy to hWnd.
+        // Applies an accent (blur/acrylic) policy to hwnd.
         //   color          - tint color (COLORREF, 0x00BBGGRR)
         //   opacityPercent - 0-100, how strongly the tint color is blended in
-        static bool SetAccentPolicy(HWND hWnd, AccentState state, COLORREF color, BYTE opacityPercent);
+        static bool SetAccentPolicy(HWND hwnd, AccentState state, COLORREF color, BYTE opacityPercent);
 
     private:
         struct AccentPolicy

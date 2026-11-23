@@ -12,7 +12,7 @@ namespace Foca::Overlay
     class OverlayWindow
     {
     private:
-        HWND          m_hWnd = nullptr;
+        HWND          m_hwnd = nullptr;
         HINSTANCE     m_hInstance = nullptr;
 
         static constexpr UINT WM_TRAYICON = WM_APP + 1;
@@ -41,8 +41,8 @@ namespace Foca::Overlay
         std::string HandlePipeMessage(const std::string& message);
 
     private:
-        static LRESULT CALLBACK StaticWndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
-        LRESULT HandleMessage(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
+        static LRESULT CALLBACK StaticWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+        LRESULT HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
         RECT ComputeOverlayRect() const;
 
         bool CreateTrayIcon();
