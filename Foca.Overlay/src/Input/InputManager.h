@@ -8,6 +8,18 @@
 
 namespace Foca::Input
 {
+    struct MouseInputEvent
+    {
+        enum class Type
+        {
+            Select,
+            Deselect
+        };
+
+        Type type;
+        HWND hwnd;
+    };
+
     class InputManager
     {
     public:
