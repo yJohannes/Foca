@@ -69,9 +69,6 @@
     <ClCompile Include="src\Windowing\ProcessBlacklist.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Overlay\TextRenderer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\Core\Assert.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -81,13 +78,13 @@
     <ClCompile Include="src\Services.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\DebugGUI\app\application.cpp">
+    <ClCompile Include="src\DebugGui\app\application.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\DebugGUI\platform\window.cpp">
+    <ClCompile Include="src\DebugGui\platform\window.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\DebugGUI\ui\main_view.cpp">
+    <ClCompile Include="src\DebugGui\ui\main_view.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="vendor\imgui\misc\cpp\imgui_stdlib.cpp">
@@ -185,9 +182,6 @@
     <ClInclude Include="src\Windowing\ProcessBlacklist.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Overlay\TextRenderer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\Core\Assert.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -197,13 +191,13 @@
     <ClInclude Include="src\Services.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\DebugGUI\app\application.h">
+    <ClInclude Include="src\DebugGui\app\application.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\DebugGUI\platform\window.h">
+    <ClInclude Include="src\DebugGui\platform\window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\DebugGUI\ui\main_view.h">
+    <ClInclude Include="src\DebugGui\ui\main_view.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="vendor\imgui\misc\cpp\imgui_stdlib.h">
@@ -253,7 +247,7 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="src\DebugGUI\platform\imgui.ini" />
+    <None Include="src\DebugGui\platform\imgui.ini" />
   </ItemGroup>
   <ItemGroup>
     <Font Include="assets\fonts\Inter.ttf" />
