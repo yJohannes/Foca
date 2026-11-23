@@ -165,9 +165,9 @@
     <ClCompile Include="src\Core\Assert.cpp" />
     <ClCompile Include="src\Core\SingleInstance.cpp" />
     <ClCompile Include="src\Core\Paths.cpp" />
-    <ClCompile Include="src\DebugGUI\app\application.cpp" />
-    <ClCompile Include="src\DebugGUI\platform\window.cpp" />
-    <ClCompile Include="src\DebugGUI\ui\main_view.cpp" />
+    <ClCompile Include="src\DebugGui\app\application.cpp" />
+    <ClCompile Include="src\DebugGui\platform\window.cpp" />
+    <ClCompile Include="src\DebugGui\ui\main_view.cpp" />
     <ClCompile Include="src\Input\InputManager.cpp" />
     <ClCompile Include="src\pch.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
@@ -189,7 +189,6 @@
     <ClCompile Include="src\Windowing\ProcessBlacklist.cpp" />
     <ClCompile Include="src\Windowing\WindowMonitor.cpp" />
     <ClCompile Include="src\Windowing\WindowManager.cpp" />
-    <ClCompile Include="src\Overlay\TextRenderer.cpp" />
     <ClCompile Include="vendor\glad\src\gl.c">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
@@ -227,9 +226,9 @@
   <ItemGroup>
     <ClInclude Include="src\Audio.h" />
     <ClInclude Include="src\Core\Assert.h" />
-    <ClInclude Include="src\DebugGUI\app\application.h" />
-    <ClInclude Include="src\DebugGUI\platform\window.h" />
-    <ClInclude Include="src\DebugGUI\ui\main_view.h" />
+    <ClInclude Include="src\DebugGui\app\application.h" />
+    <ClInclude Include="src\DebugGui\platform\window.h" />
+    <ClInclude Include="src\DebugGui\ui\main_view.h" />
     <ClInclude Include="src\Input\InputManager.h" />
     <ClInclude Include="src\Paths.h" />
     <ClInclude Include="src\pch.h" />
@@ -254,7 +253,6 @@
     <ClInclude Include="src\Windowing\WindowMonitor.h" />
     <ClInclude Include="src\Windowing\Window.h" />
     <ClInclude Include="src\Windowing\WindowManager.h" />
-    <ClInclude Include="src\Overlay\TextRenderer.h" />
     <ClInclude Include="vendor\glad\include\glad\gl.h" />
     <ClInclude Include="vendor\glad\include\KHR\khrplatform.h" />
     <ClInclude Include="vendor\imgui\backends\imgui_impl_glfw.h" />
@@ -270,7 +268,7 @@
     <ClInclude Include="vendor\nlohmann\json.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="src\DebugGUI\platform\imgui.ini" />
+    <None Include="src\DebugGui\platform\imgui.ini" />
   </ItemGroup>
   <ItemGroup>
     <Font Include="assets\fonts\Inter.ttf">
