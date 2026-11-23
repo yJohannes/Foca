@@ -19,39 +19,25 @@ namespace Foca::Input
     {
         FOCA_LOG_DEBUG("Initializing InputManager");
 
-        m_HookThread = std::thread([this]()
+        s_Instance = this;
+
+        m_MouseHook = ::SetWindowsHookExW(
+            WH_MOUSE_LL,
+            &InputManager::MouseHookProc,
+            nullptr,
+            0
+        );
+
+        if (!m_MouseHook)
         {
-            s_Instance = this;
-
-            m_MouseHook = ::SetWindowsHookExW(
-                WH_MOUSE_LL,
-                &InputManager::MouseHookProc,
-                nullptr,
-                0
+            FOCA_LOG_ERROR(
+                "Failed to install mouse hook: {}",
+                ::GetLastError()
             );
+            return;
+        }
 
-            if (!m_MouseHook)
-            {
-                FOCA_LOG_ERROR(
-                    "Failed to install mouse hook: {}",
-                    ::GetLastError()
-                );
-                return;
-            }
-
-            FOCA_LOG_DEBUG("Installed mouse hook succesfully.");
-
-            MSG msg{};
-
-            while (::GetMessageW(&msg, nullptr, 0, 0) > 0)
-            {
-                ::TranslateMessage(&msg);
-                ::DispatchMessageW(&msg);
-            }
-
-            ::UnhookWindowsHookEx(m_MouseHook);
-            m_MouseHook = nullptr;
-        });
+        FOCA_LOG_DEBUG("Installed mouse hook succesfully.");
     }
 
     LRESULT CALLBACK InputManager::MouseHookProc(int nCode, WPARAM wParam, LPARAM lParam)
@@ -108,10 +94,8 @@ namespace Foca::Input
 
                     FOCA_ASSERT(topLayerId, "HandleMouseInput: topLayerId is nullopt.");
 
-                    Foca::Services::WindowManager().SetLayer(
-                        hwnd,
-                        *topLayerId);
-                    Foca::Services::WindowManager().UpdateZOrder();
+                    Foca::Services::WindowManager().MoveWindowToExistingLayer(hwnd, *topLayerId);
+                    Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
 
                     Foca::Services::Audio().Play("select");
 
@@ -129,7 +113,8 @@ namespace Foca::Input
                         "MouseHookProc: Ctrl + Shift + RClick detected on HWND={:#x}",
                         reinterpret_cast<std::uintptr_t>(hwnd));
 
-                    Foca::Services::WindowManager().PopWindow(hwnd);
+                    Foca::Services::WindowManager().MoveWindowToNewLayer(hwnd);
+                    Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
 
                     Foca::Services::Audio().Play("deselect");
 
