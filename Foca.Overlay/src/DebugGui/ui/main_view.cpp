@@ -43,7 +43,7 @@ namespace Foca::Debug
                         Services::WindowManager().GetLayerWindowsInZOrder(id))
                     {
                         const auto wi =
-                            Foca::Windowing::WindowMonitor::GetWindowInfo(hwnd);
+                            Foca::Windowing::WindowMonitor::QueryWindowInfo(hwnd);
 
                         ImGui::TableNextRow();
 
@@ -57,7 +57,7 @@ namespace Foca::Debug
                         ImGui::TextUnformatted(Utils::WideToUtf8(wi.title).c_str());
 
                         ImGui::TableSetColumnIndex(2);
-                        ImGui::TextUnformatted(Utils::WideToUtf8(wi.className).c_str());
+                        ImGui::TextUnformatted(Utils::WideToUtf8(wi.class_name).c_str());
                     }
                 }
 
@@ -89,7 +89,7 @@ namespace Foca::Debug
                 for (const HWND hwnd : history)
                 {
                     const auto wi =
-                        Foca::Windowing::WindowMonitor::GetWindowInfo(hwnd);
+                        Foca::Windowing::WindowMonitor::QueryWindowInfo(hwnd);
 
                     ImGui::TableNextRow();
 
@@ -103,7 +103,7 @@ namespace Foca::Debug
                     ImGui::TextUnformatted(Utils::WideToUtf8(wi.title).c_str());
 
                     ImGui::TableSetColumnIndex(2);
-                    ImGui::TextUnformatted(Utils::WideToUtf8(wi.className).c_str());
+                    ImGui::TextUnformatted(Utils::WideToUtf8(wi.class_name).c_str());
                 }
 
                 ImGui::EndTable();
