@@ -12,19 +12,19 @@ namespace Foca::Overlay
     class OverlayWindow
     {
     private:
-        HWND          m_hwnd = nullptr;
-        HINSTANCE     m_hInstance = nullptr;
+        HWND          hwnd_ = nullptr;
+        HINSTANCE     hinstance_ = nullptr;
 
         static constexpr UINT WM_TRAYICON = WM_APP + 1;
         static constexpr UINT WM_HOTKEY_CHANGED = WM_APP + 10;
-        NOTIFYICONDATA m_nid{};
+        NOTIFYICONDATA nid_{};
 
-        static constexpr const wchar_t* kClassName = L"Foca.Overlay.Class";
-        static constexpr int kCloseHotkeyId = 1;
-        static constexpr int kToggleOverlayHotkeyId = 2;
+        static constexpr const wchar_t* class_name_ = L"Foca.Overlay.Class";
+        static constexpr int close_hotkey_id_ = 1;
+        static constexpr int toggle_overlay_hotkey_id_ = 2;
 
-        std::filesystem::path m_settingsPath;
-        Foca::Settings::Settings m_settings;
+        std::filesystem::path settings_path_;
+        Foca::Settings::Settings settings_;
 
     public:
         explicit OverlayWindow();

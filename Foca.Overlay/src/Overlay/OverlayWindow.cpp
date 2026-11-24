@@ -19,14 +19,14 @@
 namespace Foca::Overlay
 {
     OverlayWindow::OverlayWindow()
-        : m_settingsPath(Foca::Core::Paths::GetSettingsFile())
-        , m_settings()
+        : settings_path_(Foca::Core::Paths::GetSettingsFile())
+        , settings_()
     {
 
         try
         {
             FOCA_LOG_INFO("Loading settings...");
-            m_settings = Foca::Settings::SettingsManager::Load(m_settingsPath);
+            settings_ = Foca::Settings::SettingsManager::Load(settings_path_);
             FOCA_LOG_INFO("Loaded settings.");
         }
         catch (const std::exception& e)
@@ -41,7 +41,7 @@ namespace Foca::Overlay
     bool OverlayWindow::Create(HINSTANCE hInstance)
     {
 
-        m_hInstance = hInstance;
+        hinstance_ = hInstance;
 
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
@@ -50,7 +50,7 @@ namespace Foca::Overlay
         wc.hInstance = hInstance;
         wc.hCursor = ::LoadCursorW(nullptr, IDC_ARROW);
         wc.hbrBackground = nullptr; // no opaque brush — would hide the acrylic
-        wc.lpszClassName = kClassName;
+        wc.lpszClassName = class_name_;
 
         if (!::RegisterClassExW(&wc))
         {
@@ -65,14 +65,14 @@ namespace Foca::Overlay
         // WS_EX_LAYERED: required for SetLayeredWindowAttributes
         DWORD exStyle = WS_EX_LAYERED
             | WS_EX_NOACTIVATE; //
-        if (m_settings.overlay.clickThrough)
+        if (settings_.overlay.clickThrough)
             exStyle |= WS_EX_TRANSPARENT;
 
         RECT rect = ComputeOverlayRect();
 
-        m_hwnd = ::CreateWindowExW(
+        hwnd_ = ::CreateWindowExW(
             exStyle,
-            kClassName,
+            class_name_,
             L"Foca.Overlay",
             WS_POPUP, // borderless: this is a fullscreen overlay, not a normal app window
             rect.left, rect.top,
@@ -80,7 +80,7 @@ namespace Foca::Overlay
             nullptr, nullptr, hInstance,
             this); // recovered in StaticWndProc via WM_NCCREATE's CREATESTRUCT
 
-        if (!m_hwnd)
+        if (!hwnd_)
         {
             FOCA_LOG_CRITICAL(
                 "Failed to create overlay window. Error code: {}",
@@ -88,7 +88,7 @@ namespace Foca::Overlay
             return false;
         }
 
-        Services::Initialize(m_hwnd);
+        Services::Initialize(hwnd_);
 
         const auto select_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/select.mp3");
         const auto deselect_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/deselect.mp3");
@@ -139,7 +139,7 @@ namespace Foca::Overlay
             return "PONG";
         else if (message == "CLOSE")
         {
-            if (!::PostMessageW(m_hwnd, WM_CLOSE, 0, 0))
+            if (!::PostMessageW(hwnd_, WM_CLOSE, 0, 0))
             {
                 FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
                 return "OK"; // TODO?
@@ -149,7 +149,7 @@ namespace Foca::Overlay
         }
 
         auto patch = Foca::Settings::SettingsSync::Parse(message);
-        Foca::Settings::SettingsSync::Apply(m_settings, patch);
+        Foca::Settings::SettingsSync::Apply(settings_, patch);
 
         if (patch.overlay)
         {
@@ -161,17 +161,17 @@ namespace Foca::Overlay
             if (overlay.backdropMaterial ||
                 overlay.theme ||
                 overlay.acrylicOpacity)
-                Backdrop::Apply(m_hwnd, m_settings);
+                Backdrop::Apply(hwnd_, settings_);
 
             if (overlay.darkModeColor ||
                 overlay.lightModeColor)
             {
-                Backdrop::Apply(m_hwnd, m_settings); // test this hasnt applied
+                Backdrop::Apply(hwnd_, settings_); // test this hasnt applied
                 TriggerRedraw();
             }
 
             if (overlay.clickThrough)
-                SetClickThrough(m_settings.overlay.clickThrough);
+                SetClickThrough(settings_.overlay.clickThrough);
         }
 
         if (patch.system)
@@ -186,7 +186,7 @@ namespace Foca::Overlay
                     hotkeys.toggleClickThrough ||
                     hotkeys.toggleOverlay)
                 {
-                    ::PostMessageW(m_hwnd, WM_HOTKEY_CHANGED, 0, 0);
+                    ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
                 }
             }
         }
@@ -231,15 +231,15 @@ namespace Foca::Overlay
             return 0;
 
         case WM_NCDESTROY: // Apparently guarantees you never retain a stale HWND.
-            m_hwnd = nullptr;
+            hwnd_ = nullptr;
             return 0;
 
         case WM_HOTKEY:
             FOCA_LOG_INFO("WM_HOTKEY");
-            if (wParam == kCloseHotkeyId)
+            if (wParam == close_hotkey_id_)
                 ::DestroyWindow(hwnd);
-            else if (wParam == kToggleOverlayHotkeyId)
-                ::ShowWindow(m_hwnd, !::IsWindowVisible(m_hwnd));
+            else if (wParam == toggle_overlay_hotkey_id_)
+                ::ShowWindow(hwnd_, !::IsWindowVisible(hwnd_));
 
             return 0;
 
@@ -253,9 +253,9 @@ namespace Foca::Overlay
 
             if (setting
                 && ::lstrcmpiW(setting, L"ImmersiveColorSet") == 0
-                && m_settings.overlay.theme == Foca::Theme::Mode::System)
+                && settings_.overlay.theme == Foca::Theme::Mode::System)
             {
-                Backdrop::Apply(hwnd, m_settings);
+                Backdrop::Apply(hwnd, settings_);
             }
 
             return 0;
@@ -263,9 +263,9 @@ namespace Foca::Overlay
 
         case WM_PAINT:
         {
-            FOCA_LOG_INFO("WM_PAINT received. Backdrop material: {}", static_cast<int>(m_settings.overlay.backdropMaterial));
+            FOCA_LOG_INFO("WM_PAINT received. Backdrop material: {}", static_cast<int>(settings_.overlay.backdropMaterial));
 
-            if (m_settings.overlay.backdropMaterial == Foca::Backdrop::Material::Acrylic)
+            if (settings_.overlay.backdropMaterial == Foca::Backdrop::Material::Acrylic)
             {
                 PAINTSTRUCT ps; // Acrylic is drawn by the accent policy; no GDI painting needed.
                 ::BeginPaint(hwnd, &ps);
@@ -274,12 +274,12 @@ namespace Foca::Overlay
             }
 
             bool darkMode =
-                m_settings.overlay.theme == Foca::Theme::Mode::Dark ||
-                m_settings.overlay.theme == Foca::Theme::Mode::System && Foca::Theme::SystemTheme::PrefersDarkMode();
+                settings_.overlay.theme == Foca::Theme::Mode::Dark ||
+                settings_.overlay.theme == Foca::Theme::Mode::System && Foca::Theme::SystemTheme::PrefersDarkMode();
 
             COLORREF tint = darkMode
-                ? Foca::Settings::ParseHexColor(m_settings.overlay.darkModeColor)
-                : Foca::Settings::ParseHexColor(m_settings.overlay.lightModeColor);
+                ? Foca::Settings::ParseHexColor(settings_.overlay.darkModeColor)
+                : Foca::Settings::ParseHexColor(settings_.overlay.lightModeColor);
 
             PAINTSTRUCT ps;
             HDC hdc = ::BeginPaint(hwnd, &ps);
@@ -326,7 +326,7 @@ namespace Foca::Overlay
                 break;
 
             case 102:
-                if (!::PostMessage(m_hwnd, WM_CLOSE, 0, 0))
+                if (!::PostMessage(hwnd_, WM_CLOSE, 0, 0))
                     FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
 
                 break;
@@ -354,28 +354,28 @@ namespace Foca::Overlay
 
     bool OverlayWindow::CreateTrayIcon()
     {
-        m_nid = {};
+        nid_ = {};
 
-        m_nid.cbSize = sizeof(NOTIFYICONDATA);
-        m_nid.hWnd = m_hwnd;
-        m_nid.uID = 1;
-        m_nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+        nid_.cbSize = sizeof(NOTIFYICONDATA);
+        nid_.hWnd = hwnd_;
+        nid_.uID = 1;
+        nid_.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
 
-        m_nid.uCallbackMessage = WM_TRAYICON;
+        nid_.uCallbackMessage = WM_TRAYICON;
 
-        m_nid.hIcon = ::LoadIconW(
+        nid_.hIcon = ::LoadIconW(
             nullptr,
             IDI_APPLICATION
         );
 
         ::wcscpy_s(
-            m_nid.szTip,
+            nid_.szTip,
             L"Foca"
         );
 
         return ::Shell_NotifyIconW(
             NIM_ADD,
-            &m_nid
+            &nid_
         );
     }
 
@@ -383,7 +383,7 @@ namespace Foca::Overlay
     {
         ::Shell_NotifyIconW(
             NIM_DELETE,
-            &m_nid
+            &nid_
         );
     }
 
@@ -431,7 +431,7 @@ namespace Foca::Overlay
         );
 
 
-        ::SetForegroundWindow(m_hwnd); // Required so the menu closes correctly
+        ::SetForegroundWindow(hwnd_); // Required so the menu closes correctly
 
         ::TrackPopupMenu(
             menu,
@@ -439,7 +439,7 @@ namespace Foca::Overlay
             pt.x,
             pt.y,
             0,
-            m_hwnd,
+            hwnd_,
             nullptr
         );
 
@@ -448,35 +448,35 @@ namespace Foca::Overlay
 
     void OverlayWindow::Show() const
     {
-        if (!m_hwnd)
+        if (!hwnd_)
             return;
 
-        ::ShowWindow(m_hwnd, SW_SHOW);
+        ::ShowWindow(hwnd_, SW_SHOW);
         TriggerRedraw();
     }
 
     void OverlayWindow::Hide() const
     {
-        if (!m_hwnd)
+        if (!hwnd_)
             return;
 
-        ::ShowWindow(m_hwnd, SW_HIDE);
+        ::ShowWindow(hwnd_, SW_HIDE);
     }
 
     void OverlayWindow::TriggerRedraw() const
     {
-        ::UpdateWindow(m_hwnd);
+        ::UpdateWindow(hwnd_);
     }
 
     void OverlayWindow::ApplySettings() const
     {
-        SetClickThrough(m_settings.overlay.clickThrough); // clickThrough
+        SetClickThrough(settings_.overlay.clickThrough); // clickThrough
 
-        Backdrop::Apply(m_hwnd, m_settings); // backdropMaterial, acrylicOpacity, overlayTheme, darkModeColor, lightModeColor,
+        Backdrop::Apply(hwnd_, settings_); // backdropMaterial, acrylicOpacity, overlayTheme, darkModeColor, lightModeColor,
 
         ApplyLayeredAttributes(); // overlayOpacity
 
-        ::PostMessageW(m_hwnd, WM_HOTKEY_CHANGED, 0, 0);
+        ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
 
         TriggerRedraw();
     }
@@ -486,7 +486,7 @@ namespace Foca::Overlay
         const auto [mods, vk] = ParseHotkeyWin(hotkey);
 
         if (::RegisterHotKey(
-            m_hwnd,
+            hwnd_,
             id,
             mods | MOD_NOREPEAT,
             vk))
@@ -516,46 +516,46 @@ namespace Foca::Overlay
         UnregisterHotkeys();
 
         RegisterHotkey(
-            kCloseHotkeyId,
-            m_settings.system.hotkeys.quit,
+            close_hotkey_id_,
+            settings_.system.hotkeys.quit,
             "quit");
 
         RegisterHotkey(
-            kToggleOverlayHotkeyId,
-            m_settings.system.hotkeys.toggleOverlay,
+            toggle_overlay_hotkey_id_,
+            settings_.system.hotkeys.toggleOverlay,
             "toggle overlay");
     }
 
     void OverlayWindow::UnregisterHotkeys() const
     {
-        if (!::UnregisterHotKey(m_hwnd, kCloseHotkeyId))
+        if (!::UnregisterHotKey(hwnd_, close_hotkey_id_))
             FOCA_LOG_WARN("Failed to unregister quit hotkey.");
 
-        if (!::UnregisterHotKey(m_hwnd, kToggleOverlayHotkeyId))
+        if (!::UnregisterHotKey(hwnd_, toggle_overlay_hotkey_id_))
             FOCA_LOG_WARN("Failed to unregister toggle overlay hotkey.");
     }
 
     void OverlayWindow::SetClickThrough(bool enabled) const
     {
-        if (!m_hwnd)
+        if (!hwnd_)
             return;
 
-        LONG_PTR exStyle = ::GetWindowLongPtrW(m_hwnd, GWL_EXSTYLE);
+        LONG_PTR exStyle = ::GetWindowLongPtrW(hwnd_, GWL_EXSTYLE);
         if (enabled)
             exStyle |= WS_EX_TRANSPARENT;
         else
             exStyle &= ~WS_EX_TRANSPARENT;
-        ::SetWindowLongPtrW(m_hwnd, GWL_EXSTYLE, exStyle);
+        ::SetWindowLongPtrW(hwnd_, GWL_EXSTYLE, exStyle);
     }
 
     void OverlayWindow::ApplyLayeredAttributes() const
     {
-        if (!m_hwnd)
+        if (!hwnd_)
             return;
 
-        BYTE alpha = static_cast<BYTE>((m_settings.overlay.overlayOpacity * 255 + 50) / 100); // Round to nearest integer
+        BYTE alpha = static_cast<BYTE>((settings_.overlay.overlayOpacity * 255 + 50) / 100); // Round to nearest integer
 
-        if (!::SetLayeredWindowAttributes(m_hwnd, 0, alpha, LWA_ALPHA))
+        if (!::SetLayeredWindowAttributes(hwnd_, 0, alpha, LWA_ALPHA))
         {
             FOCA_LOG_ERROR("Failed to SetLayeredWindowAttributes.");
         }
