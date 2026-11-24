@@ -4,6 +4,7 @@
 
 #include <string>
 
+#include "Input/InputManager.h"
 #include "Settings/Settings.h"
 
 
@@ -25,6 +26,8 @@ namespace Foca::Overlay
 
         std::filesystem::path settings_path_;
         Foca::Settings::Settings settings_;
+
+        Foca::Input::InputManager input_manager_;
 
     public:
         explicit OverlayWindow();
