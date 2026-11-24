@@ -47,6 +47,7 @@ namespace Foca::Windowing
 
         void MergePreviousLayerIntoFocusedLayer();
         void MoveFocusedWindowToNewLayer();
+        void SeparateAllWindowsFromLayer(LayerId layer_id);
 
         /// @brief Pop the specified window from its current layer and create a new layer for it.
         /// @return The layer the window is in afterwards, or nullopt if the window

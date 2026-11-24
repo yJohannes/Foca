@@ -132,6 +132,16 @@ namespace Foca::Windowing
         MoveWindowToNewLayer(focus_history[0]);
     }
 
+    void WindowManager::SeparateAllWindowsFromLayer(LayerId layer_id)
+    {
+        const auto windows = GetLayerWindows(layer_id);
+
+        for (const auto window : windows)
+        {
+            MoveWindowToNewLayer(window);
+        }
+    }
+
     std::optional<LayerId> WindowManager::MoveWindowToNewLayer(HWND hwnd)
     {
         if (!hwnd)
