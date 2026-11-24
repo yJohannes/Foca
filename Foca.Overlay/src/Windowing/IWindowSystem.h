@@ -1,0 +1,30 @@
+#pragma once
+
+#include <vector>
+
+#include <Windows.h>
+
+
+namespace Foca::Windowing
+{
+    /*
+     * Everything WindowManager needs from the OS window system.
+     *
+     * A fake implementation lets the manager be tested without a desktop.
+     */
+    class IWindowSystem
+    {
+    public:
+        virtual ~IWindowSystem() = default;
+
+        /// @brief All top-level windows, topmost first. Not filtered.
+        virtual std::vector<HWND> GetTopLevelWindowsTopToBottom() const = 0;
+
+        /// @brief Places hwnd directly below insert_after_hwnd in the Z-order,
+        /// without moving, resizing or activating it.
+        /// @return false if the OS call failed.
+        virtual bool PlaceWindowAfter(HWND hwnd, HWND insert_after_hwnd) = 0;
+
+        virtual void FocusWindow(HWND hwnd) = 0;
+    };
+}

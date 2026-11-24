@@ -1,39 +1,63 @@
 #pragma once
 
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <unordered_map>
 #include <unordered_set>
-#include <optional>
+#include <vector>
 
+#include "IWindowSystem.h"
+#include "LayerModel.h"
 #include "Types.h"
 #include "WindowMonitor.h"
+#include "ZOrderPlanner.h"
 
 
 namespace Foca::Windowing
 {
     /*
-     * The purpose of this class is to manage windows and layers
-     * and modify their Z-order using the optimal `SetWindowPos`
-     * function calls.
+     * Thin coordinator. It owns the lock and wires four parts together:
+     *
+     *   WindowMonitor events ─┐
+     *   Hotkey / mouse calls ─┴─► WindowManager ─┬─► LayerModel     (layer plan: pure data + invariants)
+     *                                            ├─► ZOrderPlanner  (pure functions: plan -> z-order)
+     *                                            └─► IWindowSystem  (Win32 adapter)
+     *
+     * Rules:
+     *  - Every public method and every monitor callback takes mutex_.
+     *  - The z-order is PLANNED under the lock and APPLIED outside it
+     *    (SetWindowPos can send messages to other threads).
+     *  - Layer ids are not stable handles. Prefer GetLayersSnapshot() over
+     *    "get ids, then query each id", and check the return values of the
+     *    Move* methods.
      */
     class WindowManager
     {
     public:
         WindowManager();
+
+        /// @brief For tests: inject a fake window system.
+        explicit WindowManager(std::unique_ptr<IWindowSystem> window_system);
+
         void Initialize(HWND overlay_hwnd);
 
         /// @brief Appends the given windows to the ignored windows list.
         void AddIgnoredWindows(const std::vector<HWND>& hwnds);
-        void JoinWindows(HWND window_to_join, HWND target_window);
+
         void MergePreviousLayerIntoFocusedLayer();
         void MoveFocusedWindowToNewLayer();
 
         /// @brief Pop the specified window from its current layer and create a new layer for it.
-        void MoveWindowToNewLayer(HWND hwnd);
+        /// @return The layer the window is in afterwards, or nullopt if the window
+        /// is not in any layer. Does not restack; call ApplyFocusedLayerZOrder().
+        std::optional<LayerId> MoveWindowToNewLayer(HWND hwnd);
 
         /// @brief Move hwnd to an existing layer.
         /// Deletes the old layer if it becomes empty.
-        void MoveWindowToExistingLayer(HWND hwnd, LayerId target_layer_id);
+        /// @return false if the target layer no longer exists.
+        bool MoveWindowToExistingLayer(HWND hwnd, LayerId target_layer_id);
+
         void ApplyFocusedLayerZOrder();
 
         void FocusWindow(HWND hwnd) const;
@@ -44,136 +68,55 @@ namespace Foca::Windowing
         HWND GetPreviouslyFocusedWindow(HWND hwnd) const;
         HWND GetFocusedWindow() const;
 
+        /*
+         * Queries. A window or layer that doesn't exist is a normal answer
+         * (nullopt / empty / false), not an assertion.
+         */
         std::optional<LayerId> GetWindowLayerId(HWND hwnd) const;
         std::optional<LayerId> GetFocusedLayerId() const;
         std::vector<LayerId> GetLayerIdsInZOrder() const;
         std::unordered_set<HWND> GetLayerWindows(LayerId layer_id) const;
         std::vector<HWND> GetLayerWindowsInZOrder(LayerId layer_id) const;
         std::unordered_map<LayerId, std::unordered_set<HWND>> GetAllLayers() const;
-
         bool LayerContainsWindow(LayerId layer_id, HWND hwnd) const;
 
-    private:
-        void PlaceWindowAfter(HWND hwnd, HWND insert_after_hwnd) const;
+        /// @brief All layers, their windows and the focused window, captured
+        /// atomically. Use this instead of GetLayerIdsInZOrder() followed by
+        /// GetLayerWindowsInZOrder(id).
+        LayersSnapshot GetLayersSnapshot() const;
 
+    private:
         void OnWindowAdded(const WindowInfo& window_info);
         void OnWindowRemoved(HWND hwnd);
         void OnWindowForeground(const WindowInfo& window_info);
 
-        void RefreshWindowsInZOrder();
         void ApplyLayerZOrder(HWND focused_hwnd);
 
-        std::vector<HWND> BuildFocusedLayerZOrder(HWND focused_hwnd);
+        /// @brief Tracked windows in current OS z-order, topmost first.
+        std::vector<HWND> SnapshotTrackedWindowsInZOrder() const;
 
-        /// @brief Move hwnd to a newly created layer.
-        /// Removes hwnd from its current layer and deletes the old layer if empty.
-        /// @return The ID of the newly created layer.
-        LayerId CreateLayerForWindow(HWND hwnd);
-        void DeleteEmptyLayer(LayerId layer_id);
+        /// @brief Caller must hold mutex_.
+        std::vector<HWND> PlanFocusedLayerZOrderLocked(HWND focused_hwnd) const;
 
-        /// @brief Move all windows of source layer into destination layer, then erase source layer.
-        void MergeLayers(LayerId source_layer_id, LayerId destination_layer_id);
+        /// @brief Must be called WITHOUT mutex_ held.
+        void ApplyZOrderPlan(const std::vector<HWND>& z_order_plan) const;
 
         void DebugPrintWindowInfos(const std::vector<WindowInfo>& window_infos) const;
         void DebugPrintWindowInfo(const WindowInfo& window_info) const;
+
     private:
-        std::mutex mutex_;
+        mutable std::mutex mutex_;
         HWND overlay_hwnd_ = nullptr;
-        WindowMonitor window_monitor_;
 
         std::vector<HWND> ignored_windows_;
-        std::vector<WindowInfo> windows_in_z_order_;
-        std::unordered_map<LayerId, std::unordered_set<HWND>> layer_windows_;
-        std::unordered_map<HWND, LayerId> window_to_layer_;
+        LayerModel layer_model_;
+        std::unique_ptr<IWindowSystem> window_system_;
 
-        LayerId next_layer_id_ = 0;
+        /*
+         * Must stay the LAST member: its thread calls back into this
+         * object, so it has to be stopped before the members above are
+         * destroyed.
+         */
+        WindowMonitor window_monitor_;
     };
 }
-
-// #pragma once
-
-// #include <mutex>
-// #include <unordered_map>
-// #include <unordered_set>
-// #include <optional>
-
-// #include "Windowing/Core/Types.h"
-// #include "Windowing/WindowMonitor.h"
-// #include "Windowing/ProcessBlacklist.h"
-
-
-// namespace Foca::Windowing
-// {
-//     /*
-//      * The purpose of this class is to manage windows and layers
-//      * and modify their Z-order using the optimal `SetWindowPos`
-//      * function calls.
-//      */
-//     class WindowManager
-//     {
-//     public:
-//         WindowManager();
-//         void Initialize(HWND hwndOverlay);
-
-//         void SetIgnoredWindows(const std::vector<HWND>& hwnds);
-//         void JoinWindows(HWND joinHwnd, HWND toHwnd);
-//         void JoinPreviousWindow();
-//         void PopFocusedWindow();
-
-//         /// @brief Pop the specified window from its current layer and create a new layer for it.
-//         void PopWindow(HWND hwnd);
-
-//         /// @brief Move hwnd to an existing layer.
-//         /// Deletes the old layer if it becomes empty.
-//         void SetLayer(HWND hwnd, LayerId newLayer);
-//         void UpdateZOrder();
-
-//         const WindowMonitor& GetWindowMonitor() const;
-
-//         /// @brief Get the window that was focused before `hwnd`.
-//         HWND GetPreviousWindow(HWND hwnd) const;
-
-//         std::optional<LayerId> GetLayerId(HWND hwnd) const;
-//         std::optional<LayerId> GetFocusedLayerId() const;
-//         std::vector<LayerId> GetLayerIdsInZOrder() const;
-//         std::vector<HWND> GetLayerWindowsInZOrder(LayerId id) const;
-//         std::unordered_map<LayerId, std::unordered_set<HWND>> GetLayers() const;
-
-//     private:
-//         void SetZOrder(HWND hwnd, HWND insertAfter) const;
-
-//         void WindowAddedCb(const WindowMonitor::WindowInfo& wi);
-//         void WindowRemovedCb(HWND hwnd);
-//         void WindowForegroundCb(const WindowMonitor::WindowInfo& wi);
-
-//         void UpdateWindowsZOrder();
-//         void UpdateLayerZOrder(HWND focused);
-
-//         std::vector<HWND> BuildLayerZOrder(HWND focused);
-
-//         LayerId NewLayer(HWND hwnd);
-//         void DeleteLayer(LayerId id);
-
-//         /// @brief Move hwnd to a newly created layer.
-//         /// Removes hwnd from its current layer and deletes the old layer if empty.
-//         /// @return The ID of the newly created layer.
-//         // LayerId PopToNewLayer(HWND hwnd);
-
-//         void MergeLayers(LayerId fromId, LayerId intoId);
-
-//         void DebugPrintInfoVector(const std::vector<WindowMonitor::WindowInfo>& wiv) const;
-//         void DebugPrintInfo(const WindowMonitor::WindowInfo& wi) const;
-//     private:
-//         std::mutex m_mutex;
-//         HWND m_hwndOverlay = nullptr;
-//         WindowMonitor m_wmon;
-//         ProcessBlacklist m_pbl;
-
-//         std::vector<HWND> m_ignoredWindows;
-//         std::vector<WindowMonitor::WindowInfo> m_zOrder;
-//         std::unordered_map<LayerId, std::unordered_set<HWND>> m_layers;
-//         std::unordered_map<HWND, LayerId> m_windowLayers;
-
-//         LayerId m_layerIdCounter = 0;
-//     };
-// }
