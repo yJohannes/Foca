@@ -5,9 +5,8 @@
 #include <unordered_set>
 #include <optional>
 
-#include "Windowing/Core/Types.h"
-#include "Windowing/WindowMonitor.h"
-#include "Windowing/ProcessBlacklist.h"
+#include "Types.h"
+#include "WindowMonitor.h"
 
 
 namespace Foca::Windowing
@@ -37,23 +36,29 @@ namespace Foca::Windowing
         void MoveWindowToExistingLayer(HWND hwnd, LayerId target_layer_id);
         void ApplyFocusedLayerZOrder();
 
+        void FocusWindow(HWND hwnd) const;
+
         const WindowMonitor& GetWindowMonitor() const;
 
         /// @brief Get the window that was focused before `hwnd`.
         HWND GetPreviouslyFocusedWindow(HWND hwnd) const;
+        HWND GetFocusedWindow() const;
 
         std::optional<LayerId> GetWindowLayerId(HWND hwnd) const;
         std::optional<LayerId> GetFocusedLayerId() const;
         std::vector<LayerId> GetLayerIdsInZOrder() const;
+        std::unordered_set<HWND> GetLayerWindows(LayerId layer_id) const;
         std::vector<HWND> GetLayerWindowsInZOrder(LayerId layer_id) const;
         std::unordered_map<LayerId, std::unordered_set<HWND>> GetAllLayers() const;
+
+        bool LayerContainsWindow(LayerId layer_id, HWND hwnd) const;
 
     private:
         void PlaceWindowAfter(HWND hwnd, HWND insert_after_hwnd) const;
 
-        void OnWindowAdded(const WindowMonitor::WindowInfo& window_info);
+        void OnWindowAdded(const WindowInfo& window_info);
         void OnWindowRemoved(HWND hwnd);
-        void OnWindowForeground(const WindowMonitor::WindowInfo& window_info);
+        void OnWindowForeground(const WindowInfo& window_info);
 
         void RefreshWindowsInZOrder();
         void ApplyLayerZOrder(HWND focused_hwnd);
@@ -69,16 +74,15 @@ namespace Foca::Windowing
         /// @brief Move all windows of source layer into destination layer, then erase source layer.
         void MergeLayers(LayerId source_layer_id, LayerId destination_layer_id);
 
-        void DebugPrintWindowInfos(const std::vector<WindowMonitor::WindowInfo>& window_infos) const;
-        void DebugPrintWindowInfo(const WindowMonitor::WindowInfo& window_info) const;
+        void DebugPrintWindowInfos(const std::vector<WindowInfo>& window_infos) const;
+        void DebugPrintWindowInfo(const WindowInfo& window_info) const;
     private:
         std::mutex mutex_;
         HWND overlay_hwnd_ = nullptr;
         WindowMonitor window_monitor_;
-        ProcessBlacklist process_blacklist_;
 
         std::vector<HWND> ignored_windows_;
-        std::vector<WindowMonitor::WindowInfo> windows_in_z_order_;
+        std::vector<WindowInfo> windows_in_z_order_;
         std::unordered_map<LayerId, std::unordered_set<HWND>> layer_windows_;
         std::unordered_map<HWND, LayerId> window_to_layer_;
 

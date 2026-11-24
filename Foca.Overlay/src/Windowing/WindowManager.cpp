@@ -1,9 +1,11 @@
 #include "pch.h"
 #include "WindowManager.h"
 
-#include "WindowMonitor.h"
 #include "Core/Log.h"
 #include "Core/Assert.h"
+
+#include "Types.h"
+#include "WindowMonitor.h"
 
 
 namespace Foca::Windowing
@@ -19,14 +21,14 @@ namespace Foca::Windowing
 
         FOCA_LOG_DEBUG("window_monitor_.Initalize()");
         window_monitor_.Initialize({
-            .added = std::bind_front(&WindowManager::OnWindowAdded, this),
-            .removed = std::bind_front(&WindowManager::OnWindowRemoved, this),
-            .foreground = std::bind_front(&WindowManager::OnWindowForeground, this) });
+            .on_window_added = std::bind_front(&WindowManager::OnWindowAdded, this),
+            .on_window_removed = std::bind_front(&WindowManager::OnWindowRemoved, this),
+            .on_window_foreground = std::bind_front(&WindowManager::OnWindowForeground, this) });
 
         FOCA_LOG_DEBUG("window_monitor_.Start()");
         window_monitor_.Start();
         FOCA_LOG_DEBUG("Printing windows after window_monitor_.Start()");
-        DebugPrintWindowInfos(window_monitor_.GetWindows());
+        DebugPrintWindowInfos(window_monitor_.GetTrackedWindows());
 
 
         FOCA_LOG_DEBUG("Updating Z-order");
@@ -74,7 +76,7 @@ namespace Foca::Windowing
             if (!window_monitor_.IsTrackedWindow(hwnd))
                 continue;
 
-            windows_in_z_order_.push_back(WindowMonitor::GetWindowInfo(hwnd));
+            windows_in_z_order_.push_back(WindowMonitor::QueryWindowInfo(hwnd));
         }
     }
 
@@ -143,6 +145,12 @@ namespace Foca::Windowing
         for (size_t i = 1; i < z_ordered_hwnds.size(); ++i)
             PlaceWindowAfter(z_ordered_hwnds[i], z_ordered_hwnds[i - 1]);
     }
+
+    void WindowManager::FocusWindow(HWND hwnd) const
+    {
+        ::SetForegroundWindow(hwnd);
+    }
+
 
     LayerId WindowManager::CreateLayerForWindow(HWND hwnd)
     {
@@ -281,6 +289,11 @@ namespace Foca::Windowing
         return layer_windows_;
     }
 
+    bool WindowManager::LayerContainsWindow(LayerId layer_id, HWND hwnd) const
+    {
+        return layer_windows_.at(layer_id).contains(hwnd);
+    }
+
     const WindowMonitor& WindowManager::GetWindowMonitor() const
     {
         return window_monitor_;
@@ -298,6 +311,12 @@ namespace Foca::Windowing
         return *std::next(it);
     }
 
+    HWND WindowManager::GetFocusedWindow() const
+    {
+        return window_monitor_.GetFocusedWindow();
+    }
+
+
     std::vector<LayerId> WindowManager::GetLayerIdsInZOrder() const
     {
         std::vector<LayerId> layer_ids;
@@ -305,7 +324,7 @@ namespace Foca::Windowing
 
         layer_ids.reserve(windows_in_z_order_.size());
 
-        for (const WindowMonitor::WindowInfo& window_info : windows_in_z_order_)
+        for (const WindowInfo& window_info : windows_in_z_order_)
         {
             const auto it = window_to_layer_.find(window_info.hwnd);
 
@@ -327,6 +346,12 @@ namespace Foca::Windowing
         return layer_ids;
     }
 
+
+    std::unordered_set<HWND> WindowManager::GetLayerWindows(LayerId layer_id) const
+    {
+        return layer_windows_.at(layer_id);
+    }
+
     std::vector<HWND> WindowManager::GetLayerWindowsInZOrder(LayerId layer_id) const
     {
         std::vector<HWND> layer_hwnds;
@@ -342,7 +367,7 @@ namespace Foca::Windowing
 
         layer_hwnds.reserve(layer_it->second.size());
 
-        for (const WindowMonitor::WindowInfo& window_info : windows_in_z_order_)
+        for (const WindowInfo& window_info : windows_in_z_order_)
         {
             const auto it = window_to_layer_.find(window_info.hwnd);
 
@@ -427,7 +452,7 @@ namespace Foca::Windowing
         layer_windows_.erase(source_layer_id);
     }
 
-    void WindowManager::OnWindowAdded(const WindowMonitor::WindowInfo& window_info)
+    void WindowManager::OnWindowAdded(const WindowInfo& window_info)
     {
         FOCA_ASSERT(window_info.hwnd != overlay_hwnd_, "OnWindowAdded: Received the overlay HWND.");
         FOCA_ASSERT(!window_to_layer_.contains(window_info.hwnd), "OnWindowAdded: HWND is already in a layer.");
@@ -454,7 +479,7 @@ namespace Foca::Windowing
             DeleteEmptyLayer(layer_id);
     }
 
-    void WindowManager::OnWindowForeground(const WindowMonitor::WindowInfo& window_info)
+    void WindowManager::OnWindowForeground(const WindowInfo& window_info)
     {
         if (window_info.hwnd == overlay_hwnd_)
             return;
@@ -479,7 +504,7 @@ namespace Foca::Windowing
             "Layer={} IsUserWindow={} tracked={}, root={:#x}, owner={:#x}",
             layer_id,
             reinterpret_cast<std::uintptr_t>(window_info.hwnd),
-            window_monitor_.IsUserWindow(window_info.hwnd),
+            window_monitor_.IsUserFacingWindow(window_info.hwnd),
             window_monitor_.IsTrackedWindow(window_info.hwnd),
             reinterpret_cast<std::uintptr_t>(::GetAncestor(window_info.hwnd, GA_ROOT)),
             reinterpret_cast<std::uintptr_t>(::GetWindow(window_info.hwnd, GW_OWNER)));
@@ -489,7 +514,7 @@ namespace Foca::Windowing
         ApplyLayerZOrder(window_info.hwnd);
     }
 
-    void WindowManager::DebugPrintWindowInfos(const std::vector<WindowMonitor::WindowInfo>& window_infos) const
+    void WindowManager::DebugPrintWindowInfos(const std::vector<WindowInfo>& window_infos) const
     {
         for (const auto& window_info : window_infos)
         {
@@ -497,7 +522,7 @@ namespace Foca::Windowing
         }
     }
 
-    void WindowManager::DebugPrintWindowInfo(const WindowMonitor::WindowInfo& window_info) const
+    void WindowManager::DebugPrintWindowInfo(const WindowInfo& window_info) const
     {
         const auto it = window_to_layer_.find(window_info.hwnd);
 
@@ -507,9 +532,9 @@ namespace Foca::Windowing
                 "L: <none> WindowInfo: hwnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
                 static_cast<void*>(window_info.hwnd),
                 std::string(window_info.title.begin(), window_info.title.end()),
-                window_info.processId,
-                std::string(window_info.className.begin(), window_info.className.end()),
-                std::string(window_info.executablePath.begin(), window_info.executablePath.end())
+                window_info.process_id,
+                std::string(window_info.class_name.begin(), window_info.class_name.end()),
+                std::string(window_info.executable_path.begin(), window_info.executable_path.end())
             );
 
             return;
@@ -520,9 +545,9 @@ namespace Foca::Windowing
             static_cast<uint64_t>(it->second),
             static_cast<void*>(window_info.hwnd),
             std::string(window_info.title.begin(), window_info.title.end()),
-            window_info.processId,
-            std::string(window_info.className.begin(), window_info.className.end()),
-            std::string(window_info.executablePath.begin(), window_info.executablePath.end())
+            window_info.process_id,
+            std::string(window_info.class_name.begin(), window_info.class_name.end()),
+            std::string(window_info.executable_path.begin(), window_info.executable_path.end())
         );
     }
 }
