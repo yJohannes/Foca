@@ -38,7 +38,7 @@ namespace Foca::Overlay
         std::string HandlePipeMessage(const std::string& message);
 
     private:
-        static LRESULT CALLBACK StaticWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
+        static LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
         LRESULT HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
         RECT ComputeOverlayRect() const;
 

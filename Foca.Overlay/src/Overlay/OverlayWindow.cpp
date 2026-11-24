@@ -46,7 +46,7 @@ namespace Foca::Overlay
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
         wc.style = CS_HREDRAW | CS_VREDRAW;
-        wc.lpfnWndProc = &OverlayWindow::StaticWndProc;
+        wc.lpfnWndProc = &OverlayWindow::WindowProc;
         wc.hInstance = hInstance;
         wc.hCursor = ::LoadCursorW(nullptr, IDC_ARROW);
         wc.hbrBackground = nullptr; // no opaque brush — would hide the acrylic
@@ -78,7 +78,7 @@ namespace Foca::Overlay
             rect.left, rect.top,
             rect.right - rect.left, rect.bottom - rect.top,
             nullptr, nullptr, hInstance,
-            this); // recovered in StaticWndProc via WM_NCCREATE's CREATESTRUCT
+            this); // recovered in WindowProc via WM_NCCREATE's CREATESTRUCT
 
         if (!hwnd_)
         {
@@ -194,7 +194,7 @@ namespace Foca::Overlay
         return "OK";
     }
 
-    LRESULT CALLBACK OverlayWindow::StaticWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+    LRESULT CALLBACK OverlayWindow::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     {
         OverlayWindow* self = nullptr;
 
