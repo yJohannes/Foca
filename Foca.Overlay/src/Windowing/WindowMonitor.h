@@ -1,30 +1,33 @@
 #pragma once
 
+#include <deque>
 #include <functional>
 #include <mutex>
-#include <string>
-#include <thread>
 #include <unordered_map>
 #include <vector>
-#include <deque>
 
 #include <Windows.h>
+
+#include "Windowing/WinEventSource.h"
+#include "Windowing/WindowFilter.h"
+#include "Windowing/WindowInfo.h"
+#include "Windowing/WindowRegistry.h"
 
 
 namespace Foca::Windowing
 {
+    /*
+     * Facade over the monitoring pipeline:
+     *
+     *   WinEventSource -> WindowFilter -> WindowRegistry -> callbacks
+     *
+     * Owns the lock that protects the registry and guarantees that user
+     * callbacks are never invoked while that lock is held.
+     */
     class WindowMonitor
     {
     public:
-        struct WindowInfo
-        {
-            HWND hwnd = nullptr;
-            DWORD process_id;
-
-            std::wstring title;
-            std::wstring class_name;
-            std::wstring executable_path;
-        };
+        using WindowInfo = Foca::Windowing::WindowInfo;
 
         using WindowAddedCallback =
             std::function<void(const WindowInfo&)>;
@@ -42,7 +45,7 @@ namespace Foca::Windowing
             WindowForegroundCallback on_window_foreground;
         };
 
-        WindowMonitor();
+        explicit WindowMonitor(WindowFilter filter = WindowFilter{});
         ~WindowMonitor();
 
         WindowMonitor(const WindowMonitor&) = delete;
@@ -51,7 +54,7 @@ namespace Foca::Windowing
         void Initialize(Callbacks callbacks = {});
 
         /// @brief Enumerates all existing top-level windows and starts tracking
-        /// those that are user-facing.
+        /// those accepted by the filter.
         void TrackAllExistingWindows();
 
         void Start();
@@ -65,25 +68,17 @@ namespace Foca::Windowing
         HWND GetFocusedWindow() const;
         std::deque<HWND> GetFocusHistory() const;
 
+        /*
+         * Convenience forwarders kept so existing callers keep compiling.
+         * They always use the default policy, not an injected filter.
+         */
         static bool IsApplicationFrameWindow(HWND hwnd);
         static bool IsUserFacingWindow(HWND hwnd);
         static WindowInfo QueryWindowInfo(HWND hwnd);
         static void LogWindowInfo(const WindowInfo& window_info);
 
     private:
-        static void CALLBACK WinEventHookProc(
-            HWINEVENTHOOK hook,
-            DWORD event,
-            HWND hwnd,
-            LONG object_id,
-            LONG child_id,
-            DWORD event_thread_id,
-            DWORD event_time_ms);
-
-        void HandleObjectEvent(
-            DWORD event,
-            HWND hwnd);
-
+        void HandleSourceEvent(const WinEventSource::Event& event);
         void HandleForegroundChange(HWND hwnd);
 
         /// @return true if the window was newly added.
@@ -95,165 +90,16 @@ namespace Foca::Windowing
         WindowRemovedCallback window_removed_callback_ = nullptr;
         WindowForegroundCallback window_foreground_callback_ = nullptr;
 
-        std::unordered_map<HWND, WindowInfo> tracked_windows_;
-
-        std::deque<HWND> focus_history_;
-
-        static constexpr std::size_t max_focus_history_size_ = 20;
+        WindowFilter filter_;
 
         mutable std::mutex mutex_;
-        std::thread monitor_thread_;
-
-        HANDLE stop_event_ = nullptr;
+        WindowRegistry registry_;
 
         /*
-         * Hook for:
-         *
-         * EVENT_OBJECT_CREATE
-         * EVENT_OBJECT_SHOW
-         * EVENT_OBJECT_DESTROY
+         * Must stay the LAST member: its thread calls back into this
+         * object, so it has to be stopped and destroyed before the
+         * registry and mutex above are destroyed.
          */
-        HWINEVENTHOOK object_event_hook_ = nullptr;
-
-        /*
-         * Hook for:
-         *
-         * EVENT_SYSTEM_FOREGROUND
-         */
-        HWINEVENTHOOK foreground_event_hook_ = nullptr;
-
-        /*
-         * The HWND that is currently considered the user's
-         * foreground/focused application window.
-         */
-        HWND focused_hwnd_ = nullptr;
+        WinEventSource event_source_;
     };
 }
-
-// #pragma once
-
-// #include <functional>
-// #include <mutex>
-// #include <string>
-// #include <thread>
-// #include <unordered_map>
-// #include <vector>
-// #include <deque>
-
-// #include <Windows.h>
-
-
-// namespace Foca::Windowing
-// {
-//     class WindowMonitor
-//     {
-//     public:
-//         struct WindowInfo
-//         {
-//             HWND hwnd = nullptr;
-//             DWORD processId;
-
-//             std::wstring title;
-//             std::wstring className;
-//             std::wstring executablePath;
-//         };
-
-//         using WindowAddedCallback =
-//             std::function<void(const WindowInfo&)>;
-
-//         using WindowRemovedCallback =
-//             std::function<void(HWND)>;
-
-//         using WindowForegroundCallback =
-//             std::function<void(const WindowInfo&)>;
-
-//         struct WindowMonitorCallbacks
-//         {
-//             WindowAddedCallback added;
-//             WindowRemovedCallback removed;
-//             WindowForegroundCallback foreground;
-//         };
-
-//         WindowMonitor();
-//         ~WindowMonitor();
-
-//         WindowMonitor(const WindowMonitor&) = delete;
-//         WindowMonitor& operator=(const WindowMonitor&) = delete;
-
-//         void Initialize(WindowMonitorCallbacks callbacks = {});
-//         void PopulateWindows();
-
-//         void Start();
-//         void Stop();
-
-//         bool IsTrackedWindow(HWND hwnd) const;
-
-//         std::vector<WindowInfo> GetWindows() const;
-//         std::unordered_map<HWND, WindowInfo> GetWindowsMap() const;
-
-//         HWND GetFocusedWindow() const;
-//         std::deque<HWND> GetFocusHistory() const;
-
-//         static bool IsApplicationFrameWindow(HWND hwnd);
-//         static bool IsUserWindow(HWND hwnd);
-//         static WindowInfo GetWindowInfo(HWND hwnd);
-//         static void PrintWindowInfo(const WindowInfo& wi);
-
-//     private:
-//         static void CALLBACK WinEventProc(
-//             HWINEVENTHOOK hook,
-//             DWORD event,
-//             HWND hwnd,
-//             LONG idObject,
-//             LONG idChild,
-//             DWORD eventThread,
-//             DWORD eventTime);
-
-//         void HandleEvent(
-//             DWORD event,
-//             HWND hwnd);
-
-//         void HandleForegroundWindow(HWND hwnd);
-
-//         bool AddWindow(HWND hwnd);
-//         void RemoveWindow(HWND hwnd);
-
-//     private:
-//         WindowAddedCallback m_wac = nullptr;
-//         WindowRemovedCallback m_wrc = nullptr;
-//         WindowForegroundCallback m_wfc = nullptr;
-
-//         std::unordered_map<HWND, WindowInfo> m_windows;
-
-//         std::deque<HWND> m_focusHistory;
-
-//         static constexpr std::size_t FocusHistoryLimit = 20;
-
-//         mutable std::mutex m_mutex;
-//         std::thread m_thread;
-
-//         HANDLE m_stopEvent = nullptr;
-
-//         /*
-//          * Hook for:
-//          *
-//          * EVENT_OBJECT_CREATE
-//          * EVENT_OBJECT_SHOW
-//          * EVENT_OBJECT_DESTROY
-//          */
-//         HWINEVENTHOOK m_hook = nullptr;
-
-//         /*
-//          * Hook for:
-//          *
-//          * EVENT_SYSTEM_FOREGROUND
-//          */
-//         HWINEVENTHOOK m_foregroundHook = nullptr;
-
-//         /*
-//          * The HWND that is currently considered the user's
-//          * foreground/focused application window.
-//          */
-//         HWND m_focusedWindow = nullptr;
-//     };
-// }
