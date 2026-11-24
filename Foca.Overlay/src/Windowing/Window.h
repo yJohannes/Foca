@@ -2,7 +2,7 @@
 
 #include <optional>
 
-#include "Core/Types.h"
+#include "Types.h"
 
 
 namespace Foca::Windowing
