@@ -1,44 +1,23 @@
 #pragma once
 
 #include <Windows.h>
-#include <thread>
 
-#include "Windowing/WindowManager.h"
+#include "InputEvent.h"
+#include "MouseHook.h"
 
 
 namespace Foca::Input
 {
-    struct MouseInputEvent
-    {
-        enum class Type
-        {
-            Select,
-            Deselect
-        };
-
-        Type type;
-        HWND hwnd;
-    };
-
     class InputManager
     {
     public:
-        void Initialize(Foca::Windowing::WindowManager& wm);
+        InputManager();
+        ~InputManager();
 
-        static LRESULT CALLBACK MouseHookProc(
-            int nCode,
-            WPARAM wParam,
-            LPARAM lParam);
-
-        LRESULT HandleMouseInput(
-            int nCode,
-            WPARAM wParam,
-            LPARAM lParam);
+        bool HandleMouseInput(const MouseEvent& event);
 
     private:
-        static InputManager* s_Instance;
-        std::thread m_HookThread;
-        HHOOK m_MouseHook = nullptr;
+        MouseHook mouse_hook_;
     };
 }
 

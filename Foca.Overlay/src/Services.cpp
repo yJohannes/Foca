@@ -25,7 +25,6 @@ namespace Foca
         s_audio = std::make_unique<Foca::Audio>();
 
         s_windowManager->Initialize(overlayHwnd);
-        s_inputManager->Initialize(*s_windowManager);
 
         if (!s_audio->Initialize())
         {
