@@ -40,7 +40,7 @@ namespace Foca::Input
         const bool shift_down =
             (::GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
 
-        if (!(ctrl_down || shift_down))
+        if (!(ctrl_down && shift_down))
             return false;
 
         const auto topLayerId = Foca::Services::WindowManager().GetFocusedLayerId();
