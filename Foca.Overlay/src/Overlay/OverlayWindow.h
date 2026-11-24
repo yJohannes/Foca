@@ -23,9 +23,6 @@ namespace Foca::Overlay
         static constexpr int kCloseHotkeyId = 1;
         static constexpr int kToggleOverlayHotkeyId = 2;
 
-        static constexpr int kJoinPrevHotkeyId = 10;
-        static constexpr int kPopWindowHotkeyId = 11;
-
         std::filesystem::path m_settingsPath;
         Foca::Settings::Settings m_settings;
 

@@ -240,10 +240,6 @@ namespace Foca::Overlay
                 ::DestroyWindow(hwnd);
             else if (wParam == kToggleOverlayHotkeyId)
                 ::ShowWindow(m_hwnd, !::IsWindowVisible(m_hwnd));
-            else if (wParam == kJoinPrevHotkeyId)
-                Services::WindowManager().MergePreviousLayerIntoFocusedLayer();
-            else if (wParam == kPopWindowHotkeyId)
-                Services::WindowManager().MoveFocusedWindowToNewLayer();
 
             return 0;
 
@@ -528,28 +524,6 @@ namespace Foca::Overlay
             kToggleOverlayHotkeyId,
             m_settings.system.hotkeys.toggleOverlay,
             "toggle overlay");
-
-        RegisterHotkey(
-            kJoinPrevHotkeyId,
-            Foca::Settings::Hotkey
-            {
-                .ctrl = true,
-                .shift = true,
-                .alt = true,
-                .key = 57, // 9
-            },
-            "join previous layer");
-
-        RegisterHotkey(
-            kPopWindowHotkeyId,
-            Foca::Settings::Hotkey
-            {
-                .ctrl = true,
-                .shift = true,
-                .alt = true,
-                .key = 48, // 0
-            },
-            "pop window");
     }
 
     void OverlayWindow::UnregisterHotkeys() const
@@ -559,12 +533,6 @@ namespace Foca::Overlay
 
         if (!::UnregisterHotKey(m_hwnd, kToggleOverlayHotkeyId))
             FOCA_LOG_WARN("Failed to unregister toggle overlay hotkey.");
-
-        if (!::UnregisterHotKey(m_hwnd, kJoinPrevHotkeyId))
-            FOCA_LOG_WARN("Failed to unregister JoinPrev hotkey.");
-
-        if (!::UnregisterHotKey(m_hwnd, kPopWindowHotkeyId))
-            FOCA_LOG_WARN("Failed to unregister PopWindow hotkey.");
     }
 
     void OverlayWindow::SetClickThrough(bool enabled) const
