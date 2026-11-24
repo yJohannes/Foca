@@ -37,5 +37,4 @@ namespace Foca
 
         std::abort();
     }
-
 }
