@@ -361,7 +361,7 @@ namespace Foca::Overlay
         m_nid = {};
 
         m_nid.cbSize = sizeof(NOTIFYICONDATA);
-        m_nid.hwnd = m_hwnd;
+        m_nid.hWnd = m_hwnd;
         m_nid.uID = 1;
         m_nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
 
