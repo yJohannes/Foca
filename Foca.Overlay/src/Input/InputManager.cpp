@@ -31,9 +31,6 @@ namespace Foca::Input
             static_cast<int>(event.type),
             fmt::ptr(event.hwnd));
 
-        if (event.type != MouseEvent::Type::LeftClick)
-            return false;
-
         const bool ctrl_down =
             (::GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
 
@@ -43,11 +40,21 @@ namespace Foca::Input
         if (!(ctrl_down && shift_down))
             return false;
 
-        const auto topLayerId = Foca::Services::WindowManager().GetFocusedLayerId();
-
-        FOCA_ASSERT(topLayerId, "HandleMouseInput: topLayerId is nullopt.");
-
         const auto focused_layer_id = Foca::Services::WindowManager().GetFocusedLayerId();
+        FOCA_ASSERT(focused_layer_id, "HandleMouseInput: topLayerId is nullopt.");
+
+        const auto clicked_layer_id
+            = Foca::Services::WindowManager().GetWindowLayerId(event.hwnd);
+        FOCA_ASSERT(clicked_layer_id, "HandleMouseInput: Clicked window has no layer assigned.");
+
+        if (event.type == MouseEvent::Type::RightClick)
+        {
+            Foca::Services::WindowManager().SeparateAllWindowsFromLayer(*clicked_layer_id);
+            Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
+            Foca::Services::WindowManager().FocusWindow(event.hwnd); // TODO: maybe not use this
+
+            return true;
+        }
 
         // If already in layer pop it out else add
         if (*focused_layer_id == Foca::Services::WindowManager().GetWindowLayerId(event.hwnd))
@@ -83,7 +90,7 @@ namespace Foca::Input
         }
         else
         {
-            Foca::Services::WindowManager().MoveWindowToExistingLayer(event.hwnd, *topLayerId);
+            Foca::Services::WindowManager().MoveWindowToExistingLayer(event.hwnd, *focused_layer_id);
             Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
 
             Foca::Services::Audio().Play("select");
