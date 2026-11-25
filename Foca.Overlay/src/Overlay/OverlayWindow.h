@@ -6,6 +6,7 @@
 
 #include "Input/InputManager.h"
 #include "Settings/Settings.h"
+#include "IPC/RpcServer.h"
 
 
 namespace Foca::Overlay
@@ -58,5 +59,9 @@ namespace Foca::Overlay
         void UnregisterHotkeys() const; // MUST BE CALLED INSIDE MESSAGE LOOP !!
         void SetClickThrough(bool enabled) const;
         void ApplyLayeredAttributes() const;
+
+        // Keep this the LAST member: members are destroyed in reverse order, so the pipe thread
+        // stops before the rest of the window goes away.
+        Foca::IPC::RpcServer rpc_{ L"Foca" };  // same pipe name as before; use the same one in the GUI's OverlayConnection
     };
 }
