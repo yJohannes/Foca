@@ -139,7 +139,7 @@
     <value>Blur</value>
   </data>
   <data name="BackdropMaterialExpander.Description" xml:space="preserve">
-    <value>Select the window backdrop material. Hover the material for more info.</value>
+    <value>Select the window backdrop material. Hover the material for more information.</value>
   </data>
   <data name="BackdropMaterialExpander.Header" xml:space="preserve">
     <value>Backdrop material</value>
@@ -175,7 +175,9 @@
     <value>Light mode color</value>
   </data>
   <data name="OpaqueToolTip.Text" xml:space="preserve">
-    <value>Can be used for basic dimming and/or tinting the background.</value>
+    <value>Uses a solid color backdrop.
+
+Can be used for basic dimming and/or tinting the background.</value>
   </data>
   <data name="OverlayOpacityCard.Description" xml:space="preserve">
     <value>Adjust the overlay opacity.</value>
