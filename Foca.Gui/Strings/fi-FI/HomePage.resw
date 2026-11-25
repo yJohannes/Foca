@@ -142,7 +142,7 @@
     <value>Ajan tasalla</value>
   </data>
   <data name="SystemCard.Description" xml:space="preserve">
-    <value>Konfiguroi</value>
+    <value>Konfiguroi.</value>
   </data>
   <data name="SystemCard.Header" xml:space="preserve">
     <value>Järjestelmä</value>
