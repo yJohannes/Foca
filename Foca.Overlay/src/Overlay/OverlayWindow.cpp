@@ -561,6 +561,17 @@ namespace Foca::Overlay
         }
     }
 
+
+    using Json = Foca::IPC::RpcServer::Json;
+
+
+    bool OverlayWindow::StartRpc()
+    {
+        RegisterRpcMethods();
+        return rpc_.Start();
+    }
+
+
     void OverlayWindow::RegisterRpcMethods()
     {
         // Replaces "PING" -> "PONG". The GUI now expects lowercase "pong".

@@ -39,6 +39,9 @@ namespace Foca::Overlay
 
         bool Create(HINSTANCE hInstance);
         int RunMessageLoop();
+
+        bool StartRpc();                       // call once the window exists (replaces pipeServer.Start())
+
         std::string HandlePipeMessage(const std::string& message);
 
     private:
