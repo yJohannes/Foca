@@ -20,6 +20,9 @@ public static class Log
 
     public static void Trace(string message)
         => Write("trace", message);
+    
+    public static void Debug(string message)
+        => Write("debug", message);
 
     public static void Info(string message)
         => Write("info", message);
@@ -42,7 +45,7 @@ public static class Log
         var line = $"[{DateTime.Now:yyyy-MM-dd HH\\:mm\\:ss.fff}] [GUI] [{level}] {message}";
 
         // See it immediately in Visual Studio's Output window
-        Debug.WriteLine(line);
+        System.Diagnostics.Debug.WriteLine(line);
 
         // Persist it to disk
         lock (_lock)
