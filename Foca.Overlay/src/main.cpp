@@ -58,15 +58,6 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
     });
  #endif
 
-    Foca::IPC::NamedPipeServer pipeServer
-    {
-        L"Foca",
-        [&window](const std::string& message)
-        { return window.HandlePipeMessage(message); }
-    };
-
-    pipeServer.Start();
-
 #ifdef _DEBUG
     return window.RunMessageLoop();
 #else
