@@ -26,6 +26,9 @@ namespace Foca::Input
 
     bool InputManager::HandleMouseInput(const MouseEvent& event)
     {
+        auto& window_manager = Foca::Services::WindowManager();
+        auto& audio = Foca::Services::Audio();
+
         FOCA_LOG_DEBUG(
             "Received MouseEvent: type={}, hwnd={}",
             static_cast<int>(event.type),
@@ -40,7 +43,7 @@ namespace Foca::Input
         if (!(ctrl_down && shift_down))
             return false;
 
-        const auto focused_layer_id = Foca::Services::WindowManager().GetFocusedLayerId();
+        const auto focused_layer_id = window_manager.GetFocusedLayerId();
         FOCA_ASSERT(focused_layer_id, "HandleMouseInput: topLayerId is nullopt.");
 
         const auto clicked_layer_id
@@ -49,22 +52,22 @@ namespace Foca::Input
 
         if (event.type == MouseEvent::Type::RightClick)
         {
-            Foca::Services::WindowManager().SeparateAllWindowsFromLayer(*clicked_layer_id);
-            Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
-            Foca::Services::WindowManager().FocusWindow(event.hwnd); // TODO: maybe not use this
+            window_manager.SeparateAllWindowsFromLayer(*clicked_layer_id);
+            window_manager.ApplyFocusedLayerZOrder();
+            window_manager.FocusWindow(event.hwnd); // TODO: maybe not use this
 
             return true;
         }
 
         // If already in layer pop it out else add
-        if (*focused_layer_id == Foca::Services::WindowManager().GetWindowLayerId(event.hwnd))
+        if (*focused_layer_id == window_manager.GetWindowLayerId(event.hwnd))
         {
             // If window itself is focused, pop it but move focus to
             // another window in the layer if possible.
-            if (Foca::Services::WindowManager().GetFocusedWindow() == event.hwnd)
+            if (window_manager.GetFocusedWindow() == event.hwnd)
             {
                 const auto focus_history =
-                    Foca::Services::WindowManager().GetWindowMonitor().GetFocusHistory();
+                    window_manager.GetWindowMonitor().GetFocusHistory();
 
                 // Get previously focused window in the same layer and focus it.
                 for (const HWND h : focus_history)
@@ -72,28 +75,28 @@ namespace Foca::Input
                     if (h == event.hwnd)
                         continue;
 
-                    const auto layer_id = Foca::Services::WindowManager().GetWindowLayerId(h);
+                    const auto layer_id = window_manager.GetWindowLayerId(h);
                     if (layer_id && *layer_id == *focused_layer_id)
                     {
                         FOCA_LOG_INFO(
                             "HandleMouseInput: Moving focus to HWND={:#x} in the same layer.",
                             reinterpret_cast<std::uintptr_t>(h));
-                        Foca::Services::WindowManager().FocusWindow(h);
+                        window_manager.FocusWindow(h);
                         break;
                     }
                 }
             }
-            Foca::Services::WindowManager().MoveWindowToNewLayer(event.hwnd);
-            Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
+            window_manager.MoveWindowToNewLayer(event.hwnd);
+            window_manager.ApplyFocusedLayerZOrder();
 
-            Foca::Services::Audio().Play("deselect");
+            audio.Play("deselect");
         }
         else
         {
-            Foca::Services::WindowManager().MoveWindowToExistingLayer(event.hwnd, *focused_layer_id);
-            Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
+            window_manager.MoveWindowToExistingLayer(event.hwnd, *focused_layer_id);
+            window_manager.ApplyFocusedLayerZOrder();
 
-            Foca::Services::Audio().Play("select");
+            audio.Play("select");
         }
 
         return true;
