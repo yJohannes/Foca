@@ -51,6 +51,12 @@ namespace Foca
             ConfigureEvents();
             ConfigureWindow();
 
+            ServiceLocator.InitOverlayIpc();
+
+            var overlay = ServiceLocator.OverlayController;
+            overlay.ConnectionChanged += OnOverlayConnectionChanged;
+            SetFocaRunToggleButtonState(overlay.IsConnected);
+
             // Cheap hack to update the FocaRunToggleButton state every second,
             // since we don't have a way to know when the overlay is
             // started/stopped from outside the app.
@@ -190,24 +196,39 @@ namespace Foca
             MainNavigationView.IsBackEnabled = PageHost.CanGoBack;
         }
 
+        //private async void FocaRunToggleButton_Tapped(object sender, RoutedEventArgs e)
+        //{
+        //    bool running = await ServiceLocator.OverlayController.TryConnectAsync();
+
+        //    SetFocaRunToggleButtonState(!running);
+
+        //    if (running)
+        //    {
+        //        var result = await ServiceLocator.OverlayController.TryStopOverlay();
+        //        Debug.WriteLine($"TryStopOverlay result: {result}");
+        //    }
+        //    else
+        //    {
+        //        var result = await ServiceLocator.OverlayController.TryLaunchOverlay();
+        //        Debug.WriteLine($"TryLaunchOverlay result: {result}");
+        //    }
+        //}
+
+        private void OnOverlayConnectionChanged(bool connected)
+            => DispatcherQueue.TryEnqueue(() => SetFocaRunToggleButtonState(connected));
+
         private async void FocaRunToggleButton_Tapped(object sender, RoutedEventArgs e)
         {
-            bool running = await ServiceLocator.OverlayController.TryConnectAsync();
+            var overlay = ServiceLocator.OverlayController;
 
-            SetFocaRunToggleButtonState(!running);
+            bool result = overlay.IsConnected
+                ? await overlay.TryStopOverlay()
+                : await overlay.TryLaunchOverlay();
 
-            if (running)
-            {
-                var result = await ServiceLocator.OverlayController.TryStopOverlay();
-                Debug.WriteLine($"TryStopOverlay result: {result}");
-            }
-            else
-            {
-                var result = await ServiceLocator.OverlayController.TryLaunchOverlay();
-                Debug.WriteLine($"TryLaunchOverlay result: {result}");
-            }
+            Debug.WriteLine($"Toggle result: {result}");
+            // No manual state update: the ConnectionChanged event does it.
         }
-        
+
         public void NavigateTo(Type pageType)
         {
             PageHost.Navigate(pageType);
@@ -250,7 +271,6 @@ namespace Foca
             {
                 if (cancellationToken.IsCancellationRequested)
                     break;
-
 
                 bool running = await ServiceLocator.OverlayController.TryPingAsync(cancellationToken);
 

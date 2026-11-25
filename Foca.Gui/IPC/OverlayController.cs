@@ -6,29 +6,45 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
-
 
 namespace Foca.IPC;
 
 /// <summary>
-/// The class your WinUI code (view models, code-behind) should actually
-/// call. Wraps the pipe client and ConfigDelta plumbing behind one
-/// parameter-per-call method for the common cases, plus <see cref="UpdateAsync"/>
-/// as a general escape hatch for batching several changes into a single
-/// round trip (e.g. when the user drags several sliders in a settings panel
-/// and you want one message instead of five).
+/// What the rest of the GUI calls. Thin typed wrappers around JSON-RPC methods on <see cref="OverlayConnection"/>.
+///
+/// Methods exposed by the overlay (all positional params):
+///   ping()                              -> "pong"
+///   overlay.close()                     -> true
+///   settings.apply(patch)               -> true/false
+///   layers.get()                        -> LayerSnapshot
+///   layers.moveWindow(hwnd, layerId)    -> true/false
+///   layers.newLayer(hwnd)               -> true/false
+///   layers.breakLayer(layerId)          -> true/false
+/// Pushed by the overlay (notification):
+///   layers.changed(LayerSnapshot)
 /// </summary>
 public sealed class OverlayController : IAsyncDisposable
 {
-    private readonly OverlayPipeClient _pipeClient;
+    private readonly OverlayConnection _connection;
 
-    public OverlayController(string pipeName)
+    public OverlayController(OverlayConnection connection)
     {
-        _pipeClient = new OverlayPipeClient(pipeName);
+        _connection = connection;
     }
+
+    public bool IsConnected => _connection.IsConnected;
+
+    public event Action<bool>? ConnectionChanged
+    {
+        add => _connection.ConnectionChanged += value;
+        remove => _connection.ConnectionChanged -= value;
+    }
+
+    // ------------------------------------------------------------------
+    // Settings
+    // ------------------------------------------------------------------
 
     public async Task SavePatch(SettingsPatch patch)
     {
@@ -39,17 +55,11 @@ public sealed class OverlayController : IAsyncDisposable
             Foca.Core.Paths.GetSettingsFile());
     }
 
-    public async Task<bool> SendPatch(SettingsPatch patch)
+    public Task<bool> SendPatch(SettingsPatch patch)
     {
-        if (!await ServiceLocator.OverlayController.TryPingAsync())
-            return false;
-
-        string json = JsonSerializer.Serialize(
-            patch,
-            JsonOptions.Options);
-
-        return await _pipeClient.TrySendAsync(json);
-
+        // Serialize with your own options so the overlay sees exactly the JSON it saw before.
+        JsonElement payload = JsonSerializer.SerializeToElement(patch, JsonOptions.Options);
+        return _connection.TryCallAsync("settings.apply", payload);
     }
 
     public async Task<bool> SendOverlayPatch(Action<OverlaySettingsPatch> configure)
@@ -57,10 +67,7 @@ public sealed class OverlayController : IAsyncDisposable
         var overlay = new OverlaySettingsPatch();
         configure(overlay);
 
-        return await SendPatch(new SettingsPatch
-        {
-            Overlay = overlay
-        });
+        return await SendPatch(new SettingsPatch { Overlay = overlay });
     }
 
     public async Task<bool> SaveAndSendPatch(SettingsPatch patch)
@@ -88,10 +95,7 @@ public sealed class OverlayController : IAsyncDisposable
         var overlay = new OverlaySettingsPatch();
         patch(overlay);
 
-        return await SaveAndSendPatch(new SettingsPatch
-        {
-            Overlay = overlay
-        });
+        return await SaveAndSendPatch(new SettingsPatch { Overlay = overlay });
     }
 
     public async Task<bool> SaveAndSendSystemPatch(Action<SystemSettingsPatch> patch)
@@ -99,10 +103,7 @@ public sealed class OverlayController : IAsyncDisposable
         var s = new SystemSettingsPatch();
         patch(s);
 
-        return await SaveAndSendPatch(new SettingsPatch
-        {
-            System = s
-        });
+        return await SaveAndSendPatch(new SettingsPatch { System = s });
     }
 
     public Task<bool> ReapplyOverlaySettingsAsync()
@@ -124,6 +125,26 @@ public sealed class OverlayController : IAsyncDisposable
         });
     }
 
+    // ------------------------------------------------------------------
+    // Layers
+    // ------------------------------------------------------------------
+
+    public Task<bool> MoveWindowToLayerAsync(long hwnd, uint layerId)
+        => _connection.TryCallAsync("layers.moveWindow", hwnd, layerId);
+
+    public Task<bool> MoveWindowToNewLayerAsync(long hwnd)
+        => _connection.TryCallAsync("layers.newLayer", hwnd);
+
+    public Task<bool> BreakLayerAsync(uint layerId)
+        => _connection.TryCallAsync("layers.breakLayer", layerId);
+
+    /// <summary>Pull the current layers. Normally you don't need this: LayerStateService does it on connect.</summary>
+    public Task<LayerSnapshot> RequestLayersAsync()
+        => _connection.InvokeAsync<LayerSnapshot>("layers.get");
+
+    // ------------------------------------------------------------------
+    // Process / connection
+    // ------------------------------------------------------------------
 
     public Task<bool> TryLaunchOverlay(CancellationToken ct = default)
     {
@@ -135,86 +156,18 @@ public sealed class OverlayController : IAsyncDisposable
             UseShellExecute = false
         });
 
-        if (process == null)
-            return Task.FromResult(false);
-        else
-            return Task.FromResult(true);
+        return Task.FromResult(process != null);
     }
 
-    public async Task<bool> TryStopOverlay(CancellationToken ct = default)
-    {
-        try
-        {
-            return (await CloseOverlayAsync(ct)) == "OK";
-        }
-        catch (TimeoutException)
-        {
-            // Overlay is hung.
-            Debug.WriteLine("TryStopOverlay: Overlay is hung.");
-            return false;
-        }
-        catch (IOException)
-        {
-            // Overlay isn't running or disconnected.
-            Debug.WriteLine("TryStopOverlay: Overlay isn't running or disconnected.");
-            return false;
-        }
-    }
+    /// <summary>Asks the overlay to close, the same way the Ctrl+Alt+Q hotkey does.</summary>
+    public Task<bool> TryStopOverlay(CancellationToken ct = default)
+        => _connection.TryCallAsync("overlay.close");
 
-    public async Task<string> PingAsync(CancellationToken ct = default)
-    {
-        return await _pipeClient.SendAsync("PING", ct);
-    }
+    public Task<bool> TryPingAsync(CancellationToken ct = default)
+        => _connection.PingAsync(ct);
 
-    public async Task<bool> TryPingAsync(CancellationToken ct = default)
-    {
-        try
-        {
-            return await PingAsync(ct) == "PONG";
-        }
-        catch (TimeoutException ex)
-        {
-            Debug.WriteLine("TryPingAsync: TimeoutException.");
-            Debug.WriteLine(ex.ToString());
-            return false;
-        }
-        catch (IOException ex)
-        {
-            Debug.WriteLine("TryPingAsync: IOException.");
-            Debug.WriteLine(ex.ToString());
-            return false;
-        }
-    }
+    /// <summary>The connection is maintained automatically; this just reports its current state.</summary>
+    public Task<bool> TryConnectAsync() => Task.FromResult(_connection.IsConnected);
 
-    public async Task<bool> TryConnectAsync()
-    {
-        return await _pipeClient.TryConnectAsync();
-    }
-
-    /// <summary>
-    /// Asks the overlay to close, the same way the Ctrl+Alt+Q hotkey does.
-    /// </summary>
-    public Task<string> CloseOverlayAsync(CancellationToken ct = default)
-    {
-        return _pipeClient.SendAsync("CLOSE", ct);
-    }
-    /// <summary>
-    /// General-purpose batch update: mutate whichever fields on the
-    /// delta you need inside <paramref name="configure"/> and everything
-    /// gets sent as a single pipe message. All the single-parameter methods
-    /// above are thin wrappers around this.
-    /// 
-    /// Throws InvalidOperationException 
-    /// </summary>
-    //public Task<bool> TryUpdateAsync(Action<ConfigDelta> configure, CancellationToken ct = default)
-    //{
-    //    var delta = new ConfigDelta();
-    //    configure(delta);
-
-    //    string message = ConfigDeltaSerializer.Serialize(delta);
-
-    //    return _pipeClient.TrySendAsync(message, ct);
-    //}
-
-    public ValueTask DisposeAsync() => _pipeClient.DisposeAsync();
+    public ValueTask DisposeAsync() => _connection.DisposeAsync();
 }
