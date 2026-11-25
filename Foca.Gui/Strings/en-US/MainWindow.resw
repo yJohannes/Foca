@@ -130,7 +130,7 @@
     <value>Home</value>
   </data>
   <data name="NavItemLayers.Content" xml:space="preserve">
-    <value>Groups</value>
+    <value>Layers</value>
   </data>
   <data name="NavItemOverlay.Content" xml:space="preserve">
     <value>Overlay</value>
