@@ -175,7 +175,9 @@
     <value>Vaalean teeman väri</value>
   </data>
   <data name="OpaqueToolTip.Text" xml:space="preserve">
-    <value>Voidaan käyttää himmentämiseen ja/tai sävyttämiseen.</value>
+    <value>Käyttää yksiväristä taustaa.
+
+Voidaan käyttää himmentämiseen ja/tai sävyttämiseen.</value>
   </data>
   <data name="OverlayOpacityCard.Description" xml:space="preserve">
     <value>Muuta taustan läpinäkyvyyttä.</value>
