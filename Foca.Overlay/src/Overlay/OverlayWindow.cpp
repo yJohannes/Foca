@@ -613,4 +613,44 @@ namespace Foca::Overlay
     }
 
 
+
+    bool OverlayWindow::ApplySettingsPatch(const std::string& message)
+    {
+        auto patch = Foca::Settings::SettingsSync::Parse(message);
+        Foca::Settings::SettingsSync::Apply(settings_, patch);
+
+        if (patch.overlay)
+        {
+            const auto& overlay = *patch.overlay;
+
+            if (overlay.overlayOpacity)
+                ApplyLayeredAttributes();
+
+            if (overlay.backdropMaterial || overlay.theme || overlay.acrylicOpacity)
+                Backdrop::Apply(hwnd_, settings_);
+
+            if (overlay.darkModeColor || overlay.lightModeColor)
+            {
+                Backdrop::Apply(hwnd_, settings_);
+                TriggerRedraw();
+            }
+
+            if (overlay.clickThrough)
+                SetClickThrough(settings_.overlay.clickThrough);
+        }
+
+        if (patch.system)
+        {
+            const auto& system = *patch.system;
+
+            if (system.hotkeys)
+            {
+                const auto& hotkeys = *system.hotkeys;
+                if (hotkeys.quit || hotkeys.toggleClickThrough || hotkeys.toggleOverlay)
+                    ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
+            }
+        }
+
+        return true;
+    }
 }

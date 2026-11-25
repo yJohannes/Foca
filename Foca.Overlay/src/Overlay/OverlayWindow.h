@@ -64,6 +64,8 @@ namespace Foca::Overlay
         void ApplyLayeredAttributes() const;
 
         void RegisterRpcMethods();
+        bool ApplySettingsPatch(const std::string& json);   // the old settings half of HandlePipeMessage
+
         // Keep this the LAST member: members are destroyed in reverse order, so the pipe thread
         // stops before the rest of the window goes away.
         Foca::IPC::RpcServer rpc_{ L"Foca" };  // same pipe name as before; use the same one in the GUI's OverlayConnection
