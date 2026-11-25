@@ -284,7 +284,7 @@
                     l:Uids.Uid="/SystemPage/OpenDataFolderCard">
 
                     <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE7A7;" />
+                        <FontIcon Glyph="&#xE838;" />
                     </controls:SettingsCard.HeaderIcon>
 
                     <Button
