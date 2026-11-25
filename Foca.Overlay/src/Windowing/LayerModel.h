@@ -67,6 +67,9 @@ namespace Foca::Windowing
         /// prunes the layer if it becomes empty.
         void DetachWindow(HWND hwnd);
 
+        /// @brief Finds the smallest available layer ID.
+        LayerId NextAvailableLayerId() const;
+
     private:
         LayerMap layer_windows_;
         std::unordered_map<HWND, LayerId> window_to_layer_;
