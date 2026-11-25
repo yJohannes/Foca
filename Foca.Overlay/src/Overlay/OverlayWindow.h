@@ -60,6 +60,7 @@ namespace Foca::Overlay
         void SetClickThrough(bool enabled) const;
         void ApplyLayeredAttributes() const;
 
+        void RegisterRpcMethods();
         // Keep this the LAST member: members are destroyed in reverse order, so the pipe thread
         // stops before the rest of the window goes away.
         Foca::IPC::RpcServer rpc_{ L"Foca" };  // same pipe name as before; use the same one in the GUI's OverlayConnection

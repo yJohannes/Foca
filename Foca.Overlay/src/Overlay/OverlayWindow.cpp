@@ -560,4 +560,46 @@ namespace Foca::Overlay
             FOCA_LOG_ERROR("Failed to SetLayeredWindowAttributes.");
         }
     }
+
+    void OverlayWindow::RegisterRpcMethods()
+    {
+        // Replaces "PING" -> "PONG". The GUI now expects lowercase "pong".
+        rpc_.Register("ping", [](const Json&) { return "pong"; });
+
+        // Replaces "CLOSE".
+        rpc_.Register("overlay.close", [this](const Json&)
+        {
+            if (!::PostMessageW(hwnd_, WM_CLOSE, 0, 0))
+            {
+                FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
+                return false;
+            }
+            return true;   // the reply is sent before the window closes, since WM_CLOSE is only posted
+        });
+
+        // Replaces the settings-patch path. The patch arrives as params[0].
+        rpc_.Register("settings.apply", [this](const Json& params)
+        {
+            try
+            {
+                return ApplySettingsPatch(params.at(0).dump());
+            }
+            catch (const std::exception& e)
+            {
+                FOCA_LOG_WARN("settings.apply failed: {}", e.what());
+                return false;
+            }
+        });
+
+        // Layers: stubs until the layering system is hooked in, so the GUI's Layers page works (empty) already.
+        rpc_.Register("layers.get", [](const Json&)
+        {
+            return Json{ {"rev", 0}, {"focusedLayerId", 0}, {"layers", Json::array()} };
+        });
+        rpc_.Register("layers.moveWindow", [](const Json&) { /* TODO */ return false; });
+        rpc_.Register("layers.newLayer",   [](const Json&) { /* TODO */ return false; });
+        rpc_.Register("layers.breakLayer", [](const Json&) { /* TODO */ return false; });
+    }
+
+
 }
