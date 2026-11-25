@@ -119,6 +119,8 @@ namespace Foca::Overlay
         ApplySettings();
         Show(); // Must be applied after applying settings.
 
+        StartRpc();
+
         return true;
     }
 
