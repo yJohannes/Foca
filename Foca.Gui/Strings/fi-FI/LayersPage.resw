@@ -117,7 +117,37 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AddRemoveTip.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="AddRemoveTip.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="KeyLeftClick.Text" xml:space="preserve">
+    <value />
+  </data>
+  <data name="KeyRightClick.Text" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LayersHeader.Text" xml:space="preserve">
+    <value />
+  </data>
+  <data name="LayersSubHeader.Text" xml:space="preserve">
+    <value />
+  </data>
+  <data name="NewLayerZone.Text" xml:space="preserve">
+    <value />
+  </data>
   <data name="PageHeader.Text" xml:space="preserve">
-    <value>Ryhmät</value>
+    <value>Kerrokset</value>
+  </data>
+  <data name="SplitTip.Description" xml:space="preserve">
+    <value />
+  </data>
+  <data name="SplitTip.Header" xml:space="preserve">
+    <value />
+  </data>
+  <data name="TipsHeader.Text" xml:space="preserve">
+    <value />
   </data>
 </root>

@@ -117,7 +117,40 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AddRemoveTip.Description" xml:space="preserve">
+    <value>Click a window while holding Ctrl + Shift to add it to the layer you're working in. Click it again to remove it.</value>
+  </data>
+  <data name="AddRemoveTip.Header" xml:space="preserve">
+    <value>Add or remove a window</value>
+  </data>
+  <data name="IntroText.Text" xml:space="preserve">
+    <value>Each window starts in its own layer. When you focus a window, everything outside its layer is dimmed. Put windows in the same layer to keep them visible together.</value>
+  </data>
+  <data name="KeyLeftClick.Text" xml:space="preserve">
+    <value>Left click</value>
+  </data>
+  <data name="KeyRightClick.Text" xml:space="preserve">
+    <value>Right click</value>
+  </data>
+  <data name="LayersHeader.Text" xml:space="preserve">
+    <value>Your layers</value>
+  </data>
+  <data name="LayersSubHeader.Text" xml:space="preserve">
+    <value>Drag a window onto another layer to move it.</value>
+  </data>
+  <data name="NewLayerZone.Text" xml:space="preserve">
+    <value>Drop here to move a window into its own new layer</value>
+  </data>
   <data name="PageHeader.Text" xml:space="preserve">
-    <value>Groups</value>
+    <value>Layers</value>
+  </data>
+  <data name="SplitTip.Description" xml:space="preserve">
+    <value>Right-click to split up the layer you're working in. Every window goes back to its own layer.</value>
+  </data>
+  <data name="SplitTip.Header" xml:space="preserve">
+    <value>Split a layer</value>
+  </data>
+  <data name="TipsHeader.Text" xml:space="preserve">
+    <value>Quick controls</value>
   </data>
 </root>
