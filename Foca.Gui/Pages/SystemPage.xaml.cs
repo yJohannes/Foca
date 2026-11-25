@@ -86,7 +86,11 @@ namespace Foca.Pages
                 if (supportedLanguages.Contains(code))
                 {
                     ILocalizer localizer = Localizer.Get();
-                    localizer.SetLanguage(code);
+
+                    if (localizer is not null)
+                        await localizer.SetLanguage(code);
+                    else
+                        Foca.Core.Log.Error($"LanguageComboBox_SelectionChanged: Failed to get localizer.");
                 }
 
                 await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
@@ -96,7 +100,6 @@ namespace Foca.Pages
                     }
                 );
             }
-
         }
 
         private void AppThemeButton_Click(object sender, RoutedEventArgs e)
