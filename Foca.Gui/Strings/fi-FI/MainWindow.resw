@@ -130,7 +130,7 @@
     <value>Koti</value>
   </data>
   <data name="NavItemLayers.Content" xml:space="preserve">
-    <value>Ryhmät</value>
+    <value>Kerrokset</value>
   </data>
   <data name="NavItemOverlay.Content" xml:space="preserve">
     <value>Tausta</value>
