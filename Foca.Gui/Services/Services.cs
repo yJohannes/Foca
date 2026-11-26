@@ -13,7 +13,7 @@ public static class ServiceLocator
 
     public static void InitOverlayIpc()
     {
-        var connection = new OverlayConnection("FocaOverlay");          // use the same pipe name you use today
+        var connection = new OverlayConnection("Foca");          // use the same pipe name you use today
         LayerState = new LayerStateService(connection);                 // must be created before Start()
         OverlayController = new OverlayController(connection);
         connection.Start();                                             // connects in the background, retries forever
