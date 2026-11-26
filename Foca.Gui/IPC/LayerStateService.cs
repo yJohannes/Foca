@@ -17,6 +17,20 @@ public sealed record LayerDto(
     IReadOnlyList<long> Windows);
 
 /// <summary>
+/// The object the overlay's notifications are dispatched to. Deliberately has no events and
+/// only RPC methods, because StreamJsonRpc inspects every public member of a registered target.
+/// </summary>
+public sealed class LayerNotifications
+{
+    private readonly LayerStateService _owner;
+
+    internal LayerNotifications(LayerStateService owner) => _owner = owner;
+
+    [JsonRpcMethod("layers.changed")]
+    public void OnLayersChanged(LayerSnapshot snapshot) => _owner.OnLayersChanged(snapshot);
+}
+
+/// <summary>
 /// Latest layer state from the overlay.
 ///  * On every (re)connect it pulls a fresh snapshot with "layers.get".
 ///  * After that the overlay pushes "layers.changed" notifications.
@@ -31,7 +45,8 @@ public sealed class LayerStateService
     public LayerStateService(OverlayConnection connection)
     {
         _connection = connection;
-        _connection.AddTarget(this);   // lets the overlay call [JsonRpcMethod] methods below
+        // Do NOT register `this`: StreamJsonRpc rejects public events that aren't EventHandler<T>.
+        _connection.AddTarget(new LayerNotifications(this));
         _connection.ConnectionChanged += OnConnectionChanged;
     }
 
@@ -39,9 +54,7 @@ public sealed class LayerStateService
 
     public event Action<LayerSnapshot?>? Changed;
 
-    /// <summary>Called by the overlay (JSON-RPC notification).</summary>
-    [JsonRpcMethod("layers.changed")]
-    public void OnLayersChanged(LayerSnapshot snapshot) => Apply(snapshot);
+    internal void OnLayersChanged(LayerSnapshot snapshot) => Apply(snapshot);
 
     private async void OnConnectionChanged(bool connected)
     {
