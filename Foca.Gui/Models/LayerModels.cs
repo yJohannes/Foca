@@ -1,10 +1,10 @@
-﻿using Microsoft.UI.Xaml.Media;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
+using Microsoft.UI.Xaml.Media;
 
 namespace Foca.Models;
 
@@ -23,7 +23,7 @@ public abstract class ObservableBase : INotifyPropertyChanged
         => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 
-/// <summary>One window shown as a chip inside a layer.</summary>
+/// <summary>One window shown as a card (in the pool or inside a layer).</summary>
 public sealed class WindowItem : ObservableBase
 {
     public IntPtr Hwnd { get; set; }
@@ -31,11 +31,25 @@ public sealed class WindowItem : ObservableBase
     public string Title { get; set; } = "";
 
     private ImageSource? _icon;
-    
-    public ImageSource? Icon { get => _icon; set => Set(ref _icon, value); }
+    public ImageSource? Icon
+    {
+        get => _icon;
+        set
+        {
+            Set(ref _icon, value);
+            Raise(nameof(HasIcon));
+            Raise(nameof(NoIcon));
+        }
+    }
+
+    public bool HasIcon => _icon != null;
+    public bool NoIcon => _icon == null;
+
+    private bool _isFocused;
+    public bool IsFocused { get => _isFocused; set => Set(ref _isFocused, value); }
 }
 
-/// <summary>A layer: one or more windows that are shown together above the overlay.</summary>
+/// <summary>A layer the user sees as a card: windows shown together above the overlay.</summary>
 public sealed class LayerItem : ObservableBase
 {
     public LayerItem()
@@ -52,17 +66,13 @@ public sealed class LayerItem : ObservableBase
     public int Number { get => _number; set => Set(ref _number, value); }
 
     public int WindowCount => Windows.Count;
-    public bool CanSplit => Windows.Count > 1;
 
-    private bool _isFocused;
-    public bool IsFocused { get => _isFocused; set => Set(ref _isFocused, value); }
+    private bool _isHovered;
+    public bool IsHovered { get => _isHovered; set => Set(ref _isHovered, value); }
 
     private bool _isDropTarget;
     public bool IsDropTarget { get => _isDropTarget; set => Set(ref _isDropTarget, value); }
 
     private void OnWindowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        Raise(nameof(WindowCount));
-        Raise(nameof(CanSplit));
-    }
+        => Raise(nameof(WindowCount));
 }

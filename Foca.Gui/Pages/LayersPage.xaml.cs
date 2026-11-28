@@ -1,32 +1,57 @@
-using Foca.Core;
-using Foca.IPC;
-using Foca.Models;
-using Foca.Services;
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
+using Foca.Core;
+using Foca.IPC;
+using Foca.Models;
+using Foca.Services;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
 using WinUI3Localizer;
 
 namespace Foca.Pages;
 
+/// <summary>Picks the accent-filled card for the focused window.</summary>
+public sealed class WindowChipTemplateSelector : DataTemplateSelector
+{
+    public DataTemplate? Normal { get; set; }
+    public DataTemplate? Focused { get; set; }
+
+    protected override DataTemplate SelectTemplateCore(object item)
+        => (item is WindowItem { IsFocused: true } ? Focused : Normal)!;
+
+    protected override DataTemplate SelectTemplateCore(object item, DependencyObject container)
+        => SelectTemplateCore(item);
+}
+
 public sealed partial class LayersPage : Page
 {
+    /// <summary>Running apps that are not part of a layer you created.</summary>
+    public ObservableCollection<WindowItem> Pool { get; } = new();
+
+    /// <summary>Layers you created (or that have several windows).</summary>
     public ObservableCollection<LayerItem> Layers { get; } = new();
 
-    private WindowItem? _dragWindow;
-    private LayerItem? _dragSource;
+    // Layers the user created in this GUI: layer id -> snapshot rev when it was created.
+    // Static so it survives navigating away from the page (the page is recreated each time).
+    private static readonly Dictionary<uint, long> UserLayers = new();
 
-    // Snapshot handling: the overlay is the source of truth.
+    private readonly Dictionary<IntPtr, WindowItem> _windows = new();
+    private LayerSnapshot? _lastSnapshot;
+    private string _lastSignature = "";
+
     private int _applyVersion;
     private bool _hasPending;
     private LayerSnapshot? _pendingSnapshot;
+
+    private WindowItem? _dragWindow;
+    private LayerItem? _dragSource;   // null when the window is dragged from the pool
 
     public LayersPage()
     {
@@ -53,15 +78,13 @@ public sealed partial class LayersPage : Page
         ServiceLocator.LayerState.Changed -= OnSnapshotChanged;
     }
 
-    // Raised on a thread-pool thread.
+    // Raised on a background thread: hop to the UI thread.
     private void OnSnapshotChanged(LayerSnapshot? snapshot)
         => DispatcherQueue.TryEnqueue(async () => await ApplySnapshotAsync(snapshot));
 
     private async Task ApplySnapshotAsync(LayerSnapshot? snapshot)
     {
-        Foca.Core.Log.Info($"LayersPage: applying {snapshot?.Layers.Count.ToString() ?? "null"} layers");
-
-        // Never rebuild the list while the user is dragging; apply it when the drag ends.
+        // Never rebuild while the user is dragging; apply it when the drag ends.
         if (_dragWindow != null)
         {
             _pendingSnapshot = snapshot;
@@ -74,53 +97,47 @@ public sealed partial class LayersPage : Page
 
         if (snapshot is null)
         {
+            _lastSnapshot = null;
+            _lastSignature = "";
+            UserLayers.Clear();
+            _windows.Clear();
+            Pool.Clear();
             Layers.Clear();
+            UpdateEmptyStates();
             return;
         }
 
-        // Reuse window items we already know (keeps icons, avoids reloading them).
-        var known = new Dictionary<IntPtr, WindowItem>();
-        foreach (var w in Layers.SelectMany(l => l.Windows))
-            known.TryAdd(w.Hwnd, w);
+        _lastSnapshot = snapshot;
+        PruneUserLayers(snapshot);
 
-        var built = new List<LayerItem>();
+        // Make sure there is a WindowItem (name, title, icon) for every window in the snapshot.
+        var live = new HashSet<IntPtr>();
         foreach (var dto in snapshot.Layers)
         {
-            var layer = new LayerItem
-            {
-                LayerId = dto.Id,
-                IsFocused = dto.Id == snapshot.FocusedLayerId
-            };
-
             foreach (long raw in dto.Windows)
             {
                 var hwnd = new IntPtr(raw);
+                live.Add(hwnd);
+                if (_windows.ContainsKey(hwnd)) continue;
 
-                if (!known.TryGetValue(hwnd, out var item))
+                var info = await AppInfoService.GetAsync(hwnd);
+                if (info is null)
                 {
-                    var info = await AppInfoService.GetAsync(hwnd);
-                    if (info is null)
-                    {
-                        Foca.Core.Log.Info($"LayersPage: no app info for hwnd {raw}");
-                        continue; // window is gone
-                    }
-                        
-
-                    item = new WindowItem
-                    {
-                        Hwnd = hwnd,
-                        AppName = info.AppName,
-                        Title = info.WindowTitle,
-                        Icon = info.Icon
-                    };
+                    Debug.WriteLine($"LayersPage: no app info for hwnd {raw}");
+                    continue;
                 }
-                layer.Windows.Add(item);
-            }
 
-            if (layer.Windows.Count > 0) built.Add(layer);
+                _windows[hwnd] = new WindowItem
+                {
+                    Hwnd = hwnd,
+                    AppName = info.AppName,
+                    Title = info.WindowTitle,
+                    Icon = info.Icon
+                };
+            }
         }
 
-        // A newer snapshot arrived while we were loading icons, or a drag started.
+        // A newer snapshot superseded this one while we were loading, or a drag started.
         if (version != _applyVersion) return;
         if (_dragWindow != null)
         {
@@ -129,14 +146,96 @@ public sealed partial class LayersPage : Page
             return;
         }
 
-        Layers.Clear();
-        foreach (var l in built) Layers.Add(l);
-        Renumber();
+        foreach (var stale in _windows.Keys.Where(k => !live.Contains(k)).ToList())
+            _windows.Remove(stale);
+
+        BuildView(snapshot);
     }
 
-    private void Renumber()
+    /// <summary>Forget user layers that no longer exist in the overlay.</summary>
+    private static void PruneUserLayers(LayerSnapshot snapshot)
     {
+        var present = snapshot.Layers.Select(l => l.Id).ToHashSet();
+
+        foreach (var (id, addedAtRev) in UserLayers.ToList())
+        {
+            // Same rev = the snapshot from before the layer was created: keep waiting for it.
+            if (!present.Contains(id) && snapshot.Rev != addedAtRev)
+                UserLayers.Remove(id);
+        }
+    }
+
+    private void BuildView(LayerSnapshot snapshot)
+    {
+        foreach (var w in _windows.Values)
+            w.IsFocused = snapshot.FocusedWindowHwnd != 0 && w.Hwnd.ToInt64() == snapshot.FocusedWindowHwnd;
+
+        var pool = new List<WindowItem>();
+        var layers = new List<LayerItem>();
+
+        // Layers ordered by id: stable, does not jump around when focus changes.
+        foreach (var dto in snapshot.Layers.OrderBy(l => l.Id))
+        {
+            var items = new List<WindowItem>();
+            foreach (long raw in dto.Windows)
+                if (_windows.TryGetValue(new IntPtr(raw), out var item))
+                    items.Add(item);
+
+            if (items.Count == 0) continue;
+
+            // A layer is shown as a layer if it has several windows or the user created it.
+            if (items.Count > 1 || UserLayers.ContainsKey(dto.Id))
+            {
+                items.Sort(CompareWindows);
+                var layer = new LayerItem { LayerId = dto.Id };
+                foreach (var w in items) layer.Windows.Add(w);
+                layers.Add(layer);
+            }
+            else
+            {
+                pool.AddRange(items);
+            }
+        }
+
+        pool.Sort(CompareWindows);
+
+        // Skip the rebuild if nothing visible changed.
+        string signature =
+            string.Join(";", pool.Select(w => w.Hwnd)) + "|" +
+            string.Join(";", layers.Select(l => $"{l.LayerId}:{string.Join(",", l.Windows.Select(w => w.Hwnd))}")) + "|" +
+            snapshot.FocusedWindowHwnd;
+
+        if (signature == _lastSignature) return;
+        _lastSignature = signature;
+
+        Pool.Clear();
+        foreach (var w in pool) Pool.Add(w);
+
+        Layers.Clear();
+        foreach (var l in layers) Layers.Add(l);
         for (int i = 0; i < Layers.Count; i++) Layers[i].Number = i + 1;
+
+        UpdateEmptyStates();
+    }
+
+    // App name, then window handle: titles change constantly (browser tabs), handles never do.
+    private static int CompareWindows(WindowItem a, WindowItem b)
+    {
+        int c = string.Compare(a.AppName, b.AppName, StringComparison.CurrentCultureIgnoreCase);
+        return c != 0 ? c : a.Hwnd.ToInt64().CompareTo(b.Hwnd.ToInt64());
+    }
+
+    private void UpdateEmptyStates()
+    {
+        PoolEmptyText.Visibility = Pool.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        NoLayersText.Visibility = Layers.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Re-run the last snapshot through the view logic (after UserLayers changed).</summary>
+    private async Task ReapplyAsync()
+    {
+        if (_lastSnapshot != null)
+            await ApplySnapshotAsync(_lastSnapshot);
     }
 
     private static async Task SendAsync(Task<bool> command)
@@ -146,7 +245,7 @@ public sealed partial class LayersPage : Page
     }
 
     // ------------------------------------------------------------------
-    // Drag source (window chips)
+    // Drag source (window cards, in the pool and in layers)
     // ------------------------------------------------------------------
 
     private void Chip_DragStarting(UIElement sender, DragStartingEventArgs args)
@@ -156,7 +255,7 @@ public sealed partial class LayersPage : Page
             _dragWindow = window;
             _dragSource = Layers.FirstOrDefault(l => l.Windows.Contains(window));
             args.Data.RequestedOperation = DataPackageOperation.Move;
-            args.Data.SetText(window.Title);
+            args.Data.SetText(window.AppName);
         }
         else
         {
@@ -170,8 +269,14 @@ public sealed partial class LayersPage : Page
     {
         _dragWindow = null;
         _dragSource = null;
-        foreach (var l in Layers) l.IsDropTarget = false;
+
+        foreach (var l in Layers)
+        {
+            l.IsDropTarget = false;
+            l.IsHovered = false;
+        }
         NewLayerHighlight.Visibility = Visibility.Collapsed;
+        PoolHighlight.Visibility = Visibility.Collapsed;
 
         if (_hasPending)
         {
@@ -183,7 +288,7 @@ public sealed partial class LayersPage : Page
     }
 
     // ------------------------------------------------------------------
-    // Drop target: existing layer
+    // Drop target: an existing layer
     // ------------------------------------------------------------------
 
     private bool CanDropOn(LayerItem target) => _dragWindow != null && _dragSource != target;
@@ -216,14 +321,13 @@ public sealed partial class LayersPage : Page
     {
         if (sender is FrameworkElement { Tag: LayerItem target }
             && _dragWindow is { } window
-            && _dragSource is { } source
-            && target != source)
+            && _dragSource != target)
         {
             long hwnd = window.Hwnd.ToInt64();
             uint layerId = target.LayerId;
             EndDrag();
 
-            // The UI updates when the overlay publishes the new snapshot.
+            // The view updates when the overlay publishes the new snapshot.
             await SendAsync(ServiceLocator.OverlayController.MoveWindowToLayerAsync(hwnd, layerId));
             return;
         }
@@ -234,7 +338,10 @@ public sealed partial class LayersPage : Page
     // Drop target: "new layer" zone
     // ------------------------------------------------------------------
 
-    private bool CanDropOnNewLayer() => _dragWindow != null && _dragSource?.Windows.Count > 1;
+    // From the pool, or out of a layer that has other windows. A window that already
+    // sits alone in its own layer would change nothing.
+    private bool CanDropOnNewLayer()
+        => _dragWindow != null && (_dragSource == null || _dragSource.Windows.Count > 1);
 
     private void NewLayer_DragEnter(object sender, DragEventArgs e)
     {
@@ -264,20 +371,100 @@ public sealed partial class LayersPage : Page
         {
             long hwnd = window.Hwnd.ToInt64();
             EndDrag();
-            await SendAsync(ServiceLocator.OverlayController.MoveWindowToNewLayerAsync(hwnd));
+
+            // The overlay answers with the id of the layer the window is in now.
+            uint? layerId = await ServiceLocator.OverlayController.MoveWindowToNewLayerAsync(hwnd);
+            if (layerId is uint id)
+            {
+                // Remember it as a layer the user created, so it shows up even with a single window.
+                UserLayers[id] = _lastSnapshot?.Rev ?? 0;
+                await ReapplyAsync();
+            }
             return;
         }
         EndDrag();
     }
 
     // ------------------------------------------------------------------
-    // Split a layer into independent windows
+    // Drop target: the pool (take a window out of its layer)
     // ------------------------------------------------------------------
 
-    private async void Split_Click(object sender, RoutedEventArgs e)
+    private bool CanDropOnPool() => _dragWindow != null && _dragSource != null;
+
+    private void Pool_DragEnter(object sender, DragEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: LayerItem layer })
-            await SendAsync(ServiceLocator.OverlayController.BreakLayerAsync(layer.LayerId));
+        if (CanDropOnPool()) PoolHighlight.Visibility = Visibility.Visible;
+    }
+
+    private void Pool_DragOver(object sender, DragEventArgs e)
+    {
+        if (CanDropOnPool())
+        {
+            e.AcceptedOperation = DataPackageOperation.Move;
+            e.DragUIOverride.Caption = L("RemoveFromLayer", "Take out of layer");
+            e.DragUIOverride.IsGlyphVisible = false;
+        }
+        else
+        {
+            e.AcceptedOperation = DataPackageOperation.None;
+        }
+    }
+
+    private void Pool_DragLeave(object sender, DragEventArgs e)
+        => PoolHighlight.Visibility = Visibility.Collapsed;
+
+    private async void Pool_Drop(object sender, DragEventArgs e)
+    {
+        if (CanDropOnPool() && _dragWindow is { } window && _dragSource is { } source)
+        {
+            long hwnd = window.Hwnd.ToInt64();
+            uint sourceId = source.LayerId;
+            bool aloneInLayer = source.Windows.Count == 1;
+            EndDrag();
+
+            if (aloneInLayer)
+            {
+                // Already its own layer in the overlay: just stop showing it as a layer.
+                UserLayers.Remove(sourceId);
+                await ReapplyAsync();
+            }
+            else
+            {
+                // Split it out; the new single-window layer is not tracked, so it lands in the pool.
+                await ServiceLocator.OverlayController.MoveWindowToNewLayerAsync(hwnd);
+            }
+            return;
+        }
+        EndDrag();
+    }
+
+    // ------------------------------------------------------------------
+    // Layer hover + delete
+    // ------------------------------------------------------------------
+
+    private void Layer_PointerEntered(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: LayerItem l }) l.IsHovered = true;
+    }
+
+    private void Layer_PointerExited(object sender, PointerRoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: LayerItem l }) l.IsHovered = false;
+    }
+
+    private async void DeleteLayer_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: LayerItem layer }) return;
+
+        uint id = layer.LayerId;
+        bool hasSeveralWindows = layer.Windows.Count > 1;
+
+        UserLayers.Remove(id);   // stop showing it as a layer
+
+        if (hasSeveralWindows)
+            await SendAsync(ServiceLocator.OverlayController.BreakLayerAsync(id));   // the next snapshot moves its windows to the pool
+        else
+            await ReapplyAsync();                                                    // already alone: just back to the pool
     }
 
     // ------------------------------------------------------------------
@@ -314,9 +501,7 @@ public sealed partial class LayersPage : Page
             ? L("WindowCountOne", "1 window")
             : string.Format(L("WindowCountMany", "{0} windows"), count);
 
-    public static string FocusedLabel => L("Focused", "Focused");
-    public static string SplitLabel => L("Split", "Split");
-    public static string SplitTooltip => L("SplitTooltip", "Put every window of this layer back into its own layer");
+    public static string DeleteTooltip => L("DeleteLayer", "Delete layer");
 
     private static string L(string key, string fallback)
     {

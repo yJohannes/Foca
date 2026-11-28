@@ -7,14 +7,13 @@
     xmlns:models="using:Foca.Models"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     mc:Ignorable="d"
     xmlns:l="using:WinUI3Localizer"
     NavigationCacheMode="Disabled">
 
     <Page.Resources>
 
-        <!-- Small "keyboard key" look for the shortcut hints -->
+        <!-- Keyboard key look for the help flyout -->
         <Style x:Key="KeyCapStyle" TargetType="Border">
             <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
             <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
@@ -24,8 +23,43 @@
             <Setter Property="MinWidth" Value="28" />
         </Style>
 
-        <!-- One window (app icon + name + window title) -->
-        <DataTemplate x:Key="WindowChipTemplate" x:DataType="models:WindowItem">
+        <!-- Inner content of a window card. Colors are inherited from the card, so one
+             template serves both the normal and the focused (accent) look. -->
+        <DataTemplate x:Key="ChipContentTemplate" x:DataType="models:WindowItem">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Width="22" Height="22" VerticalAlignment="Center">
+                    <Image
+                        Source="{x:Bind Icon, Mode=OneWay}"
+                        Visibility="{x:Bind HasIcon, Mode=OneWay}" />
+                    <FontIcon
+                        Glyph="&#xE7C4;"
+                        FontSize="16"
+                        Visibility="{x:Bind NoIcon, Mode=OneWay}" />
+                </Grid>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock
+                        Text="{x:Bind AppName}"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        MaxLines="1"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        Text="{x:Bind Title}"
+                        FontSize="11"
+                        Opacity="0.75"
+                        MaxLines="1"
+                        TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="NormalChipTemplate" x:DataType="models:WindowItem">
             <Border
                 Tag="{x:Bind}"
                 CanDrag="True"
@@ -35,39 +69,41 @@
                 BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="6"
-                Padding="10,6"
+                Padding="8,5"
                 ToolTipService.ToolTip="{x:Bind Title}">
-
-                <Grid ColumnSpacing="10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <Image
-                        Width="24"
-                        Height="24"
-                        VerticalAlignment="Center"
-                        Source="{x:Bind Icon, Mode=OneWay}" />
-
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock
-                            Text="{x:Bind AppName}"
-                            FontWeight="SemiBold"
-                            MaxLines="1"
-                            TextTrimming="CharacterEllipsis" />
-                        <TextBlock
-                            Text="{x:Bind Title}"
-                            Style="{StaticResource CaptionTextBlockStyle}"
-                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                            MaxLines="1"
-                            TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </Grid>
+                <ContentPresenter
+                    Content="{x:Bind}"
+                    ContentTemplate="{StaticResource ChipContentTemplate}"
+                    Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
             </Border>
         </DataTemplate>
 
-        <!-- One layer card -->
+        <!-- Focused window: fully accent colored -->
+        <DataTemplate x:Key="FocusedChipTemplate" x:DataType="models:WindowItem">
+            <Border
+                Tag="{x:Bind}"
+                CanDrag="True"
+                DragStarting="Chip_DragStarting"
+                DropCompleted="Chip_DropCompleted"
+                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="6"
+                Padding="8,5"
+                ToolTipService.ToolTip="{x:Bind Title}">
+                <ContentPresenter
+                    Content="{x:Bind}"
+                    ContentTemplate="{StaticResource ChipContentTemplate}"
+                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+            </Border>
+        </DataTemplate>
+
+        <local:WindowChipTemplateSelector
+            x:Key="ChipTemplateSelector"
+            Normal="{StaticResource NormalChipTemplate}"
+            Focused="{StaticResource FocusedChipTemplate}" />
+
+        <!-- One user layer -->
         <DataTemplate x:Key="LayerTemplate" x:DataType="models:LayerItem">
             <Border
                 Tag="{x:Bind}"
@@ -76,79 +112,70 @@
                 DragOver="Layer_DragOver"
                 DragLeave="Layer_DragLeave"
                 Drop="Layer_Drop"
+                PointerEntered="Layer_PointerEntered"
+                PointerExited="Layer_PointerExited"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
                 CornerRadius="8"
-                Padding="12,10,12,12">
+                Padding="10,8,10,10">
 
                 <Grid>
-                    <StackPanel Spacing="10">
+                    <StackPanel Spacing="8">
 
-                        <Grid ColumnSpacing="8">
+                        <Grid MinHeight="28">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="10"
+                                VerticalAlignment="Center">
                                 <TextBlock
-                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
                                     VerticalAlignment="Center"
                                     Text="{x:Bind local:LayersPage.FormatLayerName(Number), Mode=OneWay}" />
-
-                                <TextBlock
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                <Rectangle
+                                    Width="1"
+                                    Height="14"
                                     VerticalAlignment="Center"
+                                    Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                <TextBlock
+                                    FontSize="13"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                     Text="{x:Bind local:LayersPage.FormatWindowCount(WindowCount), Mode=OneWay}" />
-
-                                <Border
-                                    Visibility="{x:Bind IsFocused, Mode=OneWay}"
-                                    Background="{ThemeResource AccentFillColorDefaultBrush}"
-                                    CornerRadius="10"
-                                    Padding="8,1"
-                                    VerticalAlignment="Center">
-                                    <TextBlock
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
-                                        Text="{x:Bind local:LayersPage.FocusedLabel}" />
-                                </Border>
                             </StackPanel>
 
+                            <!-- Delete: only while hovering the layer -->
                             <Button
                                 Grid.Column="1"
                                 Tag="{x:Bind}"
-                                Click="Split_Click"
-                                Padding="10,3"
-                                FontSize="12"
-                                Visibility="{x:Bind CanSplit, Mode=OneWay}"
-                                Content="{x:Bind local:LayersPage.SplitLabel}"
-                                ToolTipService.ToolTip="{x:Bind local:LayersPage.SplitTooltip}" />
+                                Click="DeleteLayer_Click"
+                                Visibility="{x:Bind IsHovered, Mode=OneWay}"
+                                Padding="6"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ToolTipService.ToolTip="{x:Bind local:LayersPage.DeleteTooltip}">
+                                <FontIcon Glyph="&#xE711;" FontSize="12" />
+                            </Button>
                         </Grid>
 
                         <ItemsRepeater
                             ItemsSource="{x:Bind Windows}"
-                            ItemTemplate="{StaticResource WindowChipTemplate}">
+                            ItemTemplate="{StaticResource ChipTemplateSelector}">
                             <ItemsRepeater.Layout>
                                 <UniformGridLayout
-                                    MinItemWidth="200"
+                                    MinItemWidth="190"
                                     MinRowSpacing="6"
                                     MinColumnSpacing="6"
                                     ItemsStretch="Fill" />
                             </ItemsRepeater.Layout>
                         </ItemsRepeater>
                     </StackPanel>
-
-                    <!-- Focused layer outline -->
-                    <Border
-                        Visibility="{x:Bind IsFocused, Mode=OneWay}"
-                        IsHitTestVisible="False"
-                        BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                        BorderThickness="1"
-                        Opacity="0.55"
-                        CornerRadius="8"
-                        Margin="-12,-10,-12,-12" />
 
                     <!-- Drop highlight -->
                     <Border
@@ -159,7 +186,7 @@
                         BorderThickness="2"
                         Opacity="0.25"
                         CornerRadius="8"
-                        Margin="-12,-10,-12,-12" />
+                        Margin="-10,-8,-10,-10" />
                 </Grid>
             </Border>
         </DataTemplate>
@@ -176,88 +203,153 @@
         <Grid>
 
             <StackPanel
-                Spacing="2"
+                Spacing="8"
                 Margin="20,24"
                 MaxWidth="1000">
-
-                <TextBlock
-                    l:Uids.Uid="/LayersPage/PageHeader"
-                    Style="{StaticResource FocaTitleTextBlockStyle}" />
-
-                <TextBlock
-                    l:Uids.Uid="/LayersPage/IntroText"
-                    TextWrapping="Wrap"
-                    Margin="0,0,0,12"
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                 <InfoBar
                     x:Name="OfflineBar"
                     l:Uids.Uid="/LayersPage/OfflineBar"
                     Severity="Warning"
                     IsOpen="False"
-                    IsClosable="False"
-                    Margin="0,0,0,12" />
+                    IsClosable="False" />
 
-                <!-- Quick controls -->
+                <!-- Title row with the "How it works" help flyout -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        l:Uids.Uid="/LayersPage/PageHeader"
+                        Style="{StaticResource FocaTitleTextBlockStyle}" />
+
+                    <Button Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE897;" FontSize="14" />
+                            <TextBlock l:Uids.Uid="/LayersPage/HowItWorksButton" />
+                        </StackPanel>
+
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Width="360" Spacing="14">
+
+                                    <TextBlock
+                                        l:Uids.Uid="/LayersPage/IntroText"
+                                        TextWrapping="Wrap" />
+
+                                    <StackPanel Spacing="6">
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/AddRemoveTipTitle"
+                                            FontWeight="SemiBold" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Border Style="{StaticResource KeyCapStyle}">
+                                                <TextBlock Text="Ctrl" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="+" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource KeyCapStyle}">
+                                                <TextBlock Text="Shift" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="+" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource KeyCapStyle}">
+                                                <TextBlock l:Uids.Uid="/LayersPage/KeyLeftClick" HorizontalAlignment="Center" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/AddRemoveTipBody"
+                                            TextWrapping="Wrap"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="6">
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/SplitTipTitle"
+                                            FontWeight="SemiBold" />
+                                        <Border Style="{StaticResource KeyCapStyle}" HorizontalAlignment="Left">
+                                            <TextBlock l:Uids.Uid="/LayersPage/KeyRightClick" HorizontalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/SplitTipBody"
+                                            TextWrapping="Wrap"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
+
+                <!-- Pool of running apps -->
                 <TextBlock
-                    l:Uids.Uid="/LayersPage/TipsHeader"
-                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
-
-                <controls:SettingsCard l:Uids.Uid="/LayersPage/AddRemoveTip">
-                    <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE710;" />
-                    </controls:SettingsCard.HeaderIcon>
-
-                    <StackPanel Orientation="Horizontal" Spacing="6">
-                        <Border Style="{StaticResource KeyCapStyle}">
-                            <TextBlock Text="Ctrl" HorizontalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="+" VerticalAlignment="Center" />
-                        <Border Style="{StaticResource KeyCapStyle}">
-                            <TextBlock Text="Shift" HorizontalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="+" VerticalAlignment="Center" />
-                        <Border Style="{StaticResource KeyCapStyle}">
-                            <TextBlock l:Uids.Uid="/LayersPage/KeyLeftClick" HorizontalAlignment="Center" />
-                        </Border>
-                    </StackPanel>
-                </controls:SettingsCard>
-
-                <controls:SettingsCard l:Uids.Uid="/LayersPage/SplitTip">
-                    <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE8C6;" />
-                    </controls:SettingsCard.HeaderIcon>
-
-                    <Border Style="{StaticResource KeyCapStyle}">
-                        <TextBlock l:Uids.Uid="/LayersPage/KeyRightClick" HorizontalAlignment="Center" />
-                    </Border>
-                </controls:SettingsCard>
-
-                <!-- Layers -->
-                <TextBlock
-                    l:Uids.Uid="/LayersPage/LayersHeader"
+                    l:Uids.Uid="/LayersPage/PoolHeader"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}"
-                    Margin="0,16,0,0" />
+                    Margin="0,8,0,0" />
 
                 <TextBlock
-                    l:Uids.Uid="/LayersPage/LayersSubHeader"
+                    l:Uids.Uid="/LayersPage/PoolHint"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Margin="0,0,0,6" />
+                    TextWrapping="Wrap" />
 
-                <ItemsRepeater
-                    ItemsSource="{x:Bind Layers}"
-                    ItemTemplate="{StaticResource LayerTemplate}">
-                    <ItemsRepeater.Layout>
-                        <StackLayout Spacing="8" />
-                    </ItemsRepeater.Layout>
-                </ItemsRepeater>
+                <Border
+                    x:Name="PoolDropZone"
+                    AllowDrop="True"
+                    DragEnter="Pool_DragEnter"
+                    DragOver="Pool_DragOver"
+                    DragLeave="Pool_DragLeave"
+                    Drop="Pool_Drop"
+                    MinHeight="64"
+                    Padding="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
 
-                <!-- Drop zone: moves a window into its own new layer -->
+                    <Grid>
+                        <ScrollViewer
+                            MaxHeight="300"
+                            VerticalScrollBarVisibility="Auto">
+                            <ItemsRepeater
+                                ItemsSource="{x:Bind Pool}"
+                                ItemTemplate="{StaticResource ChipTemplateSelector}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout
+                                        MinItemWidth="190"
+                                        MinRowSpacing="6"
+                                        MinColumnSpacing="6"
+                                        ItemsStretch="Fill" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </ScrollViewer>
+
+                        <TextBlock
+                            x:Name="PoolEmptyText"
+                            l:Uids.Uid="/LayersPage/PoolEmpty"
+                            Visibility="Collapsed"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                        <Border
+                            x:Name="PoolHighlight"
+                            Visibility="Collapsed"
+                            IsHitTestVisible="False"
+                            BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                            Background="{ThemeResource AccentFillColorSecondaryBrush}"
+                            BorderThickness="2"
+                            Opacity="0.25"
+                            CornerRadius="8"
+                            Margin="-8" />
+                    </Grid>
+                </Border>
+
+                <!-- Drop zone: start a new layer -->
                 <Grid
                     x:Name="NewLayerZone"
-                    Height="56"
-                    Margin="0,8,0,0"
+                    Height="48"
                     AllowDrop="True"
                     Background="Transparent"
                     DragEnter="NewLayer_DragEnter"
@@ -294,6 +386,26 @@
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     </StackPanel>
                 </Grid>
+
+                <!-- User layers -->
+                <TextBlock
+                    l:Uids.Uid="/LayersPage/LayersHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}"
+                    Margin="0,8,0,0" />
+
+                <TextBlock
+                    x:Name="NoLayersText"
+                    l:Uids.Uid="/LayersPage/NoLayers"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                <ItemsRepeater
+                    ItemsSource="{x:Bind Layers}"
+                    ItemTemplate="{StaticResource LayerTemplate}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Spacing="8" />
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
 
             </StackPanel>
 
