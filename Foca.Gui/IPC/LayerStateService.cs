@@ -2,14 +2,17 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using System.Text.Json;
+
 using StreamJsonRpc;
+
 
 namespace Foca.IPC;
 
 /// <summary>Layer snapshot as sent by the overlay. HWNDs are plain integers.</summary>
 public sealed record LayerSnapshot(
     long Rev,
-    uint FocusedLayerId,
+    uint? FocusedLayerId,
     IReadOnlyList<LayerDto> Layers);
 
 public sealed record LayerDto(
@@ -28,6 +31,12 @@ public sealed class LayerNotifications
 
     [JsonRpcMethod("layers.changed")]
     public void OnLayersChanged(LayerSnapshot snapshot) => _owner.OnLayersChanged(snapshot);
+
+    //public void OnLayersChanged(LayerSnapshot snapshot)
+    //{
+    //    _owner.OnLayersChanged(snapshot);
+    //}
+
 }
 
 /// <summary>
@@ -67,17 +76,21 @@ public sealed class LayerStateService
 
         try
         {
-            Apply(await _connection.InvokeAsync<LayerSnapshot>("layers.get"));
+            var snapshot = await _connection.InvokeAsync<LayerSnapshot>("layers.get");
+            Foca.Core.Log.Info($"LayerState: layers.get returned rev={snapshot.Rev}, layers={snapshot.Layers.Count}");
+            Apply(snapshot);
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"LayerStateService: initial fetch failed: {ex.Message}");
+            Foca.Core.Log.Info($"LayerStateService: initial fetch failed: {ex.Message}");
             // The next "layers.changed" will bring us up to date.
         }
     }
 
     private void Apply(LayerSnapshot snapshot)
     {
+        Foca.Core.Log.Info($"LayerState: Apply rev={snapshot.Rev}, layers={snapshot.Layers.Count}");
+
         lock (_gate)
         {
             // Ignore stale snapshots (e.g. the pull answered after a newer push).
