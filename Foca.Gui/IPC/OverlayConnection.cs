@@ -109,7 +109,7 @@ public sealed class OverlayConnection : IAsyncDisposable
                 await pipe.ConnectAsync(1000, ct);
 
                 var formatter = new SystemTextJsonFormatter();
-                formatter.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+                formatter.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower;   // was CamelCase
                 formatter.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
 
                 rpc = new JsonRpc(new HeaderDelimitedMessageHandler(pipe, formatter));
