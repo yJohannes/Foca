@@ -121,10 +121,10 @@
     <value>Dashboard</value>
   </data>
   <data name="GroupsCard.Description" xml:space="preserve">
-    <value>Create app groups.</value>
+    <value>Create app layers.</value>
   </data>
   <data name="GroupsCard.Header" xml:space="preserve">
-    <value>Groups</value>
+    <value>Layers</value>
   </data>
   <data name="LastCheckedText.Text" xml:space="preserve">
     <value>Last checked: 04/08/2026 18:50:46</value>

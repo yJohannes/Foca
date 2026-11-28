@@ -121,10 +121,10 @@
     <value>Dashboard</value>
   </data>
   <data name="GroupsCard.Description" xml:space="preserve">
-    <value>Luo sovellusryhmiä.</value>
+    <value>Luo sovelluskerroksia.</value>
   </data>
   <data name="GroupsCard.Header" xml:space="preserve">
-    <value>Ryhmät</value>
+    <value>Kerrokset</value>
   </data>
   <data name="LastCheckedText.Text" xml:space="preserve">
     <value>Viimeksi tarkistettu: 04/08/2026 18:50:46</value>
@@ -142,7 +142,7 @@
     <value>Ajan tasalla</value>
   </data>
   <data name="SystemCard.Description" xml:space="preserve">
-    <value>Konfiguroi.</value>
+    <value>Muuta asetuksia.</value>
   </data>
   <data name="SystemCard.Header" xml:space="preserve">
     <value>Järjestelmä</value>
