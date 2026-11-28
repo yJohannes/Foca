@@ -3,7 +3,6 @@
 #include "Core/Log.h"
 #include "Core/Paths.h"
 #include "Core/SingleInstance.h"
-#include "IPC/NamedPipeServer.h"
 #include "Overlay/OverlayWindow.h"
 
 #ifdef _DEBUG
