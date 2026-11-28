@@ -39,6 +39,7 @@ namespace Foca::Overlay
 
     OverlayWindow::~OverlayWindow()
     {
+        Services::Shutdown();
     }
 
     bool OverlayWindow::Create(HINSTANCE hInstance)
