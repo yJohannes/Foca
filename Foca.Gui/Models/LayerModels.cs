@@ -31,6 +31,7 @@ public sealed class WindowItem : ObservableBase
     public string Title { get; set; } = "";
 
     private ImageSource? _icon;
+    
     public ImageSource? Icon { get => _icon; set => Set(ref _icon, value); }
 }
 
@@ -42,8 +43,8 @@ public sealed class LayerItem : ObservableBase
         Windows.CollectionChanged += OnWindowsChanged;
     }
 
-    /// <summary>Identifier from your layering system (type is up to you).</summary>
-    public object? LayerId { get; set; }
+    /// <summary>Layer id as assigned by the overlay.</summary>
+    public uint LayerId { get; set; }
 
     public ObservableCollection<WindowItem> Windows { get; } = new();
 
