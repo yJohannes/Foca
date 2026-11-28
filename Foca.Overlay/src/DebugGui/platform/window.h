@@ -20,6 +20,7 @@ namespace Foca::Debug
 
         [[nodiscard]] bool ShouldClose() const;
         void PollEvents();
+        void Close();
 
         void BeginFrame();
         void EndFrame();

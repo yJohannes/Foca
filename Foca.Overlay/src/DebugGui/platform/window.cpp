@@ -150,6 +150,15 @@ namespace Foca::Debug
         glfwPollEvents();
     }
 
+    void Window::Close()
+    {
+        if (handle_)
+        {
+            glfwSetWindowShouldClose(handle_, GLFW_TRUE);
+            glfwPostEmptyEvent();
+        }
+    }
+
     void Window::BeginFrame()
     {
         ImGui_ImplOpenGL3_NewFrame();
