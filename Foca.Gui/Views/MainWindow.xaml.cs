@@ -14,13 +14,15 @@ using Microsoft.UI.Xaml.Navigation;
 using Windows.Graphics;
 using WinRT.Interop;
 
+using WinUI3Localizer;
+
 using Foca.Controls;
 using Foca.Helpers;
 using Foca.Pages;
 using Foca.Services;
 using Foca.Settings;
 using Foca.Core;
-using WinUI3Localizer;
+using Foca.IPC;
 
 
 namespace Foca
@@ -240,7 +242,7 @@ namespace Foca
             if (pageType != null)
                 PageHost.Navigate(pageType);
         }
-        
+
         public void SetTheme(ElementTheme theme)
         {
             Root.RequestedTheme = theme;
