@@ -87,7 +87,20 @@ namespace Foca
                 .AddStringResourcesFolderForLanguageDictionaries(stringsFolder.Path)
                 .SetOptions(options =>
                 {
-                    options.DefaultLanguage = ServiceLocator.Settings.System.Language;
+
+                    string savedLanguage = ServiceLocator.Settings.System.Language;
+
+                    if (savedLanguage != "en-US" && savedLanguage != "fi-FI")
+                    {
+                        savedLanguage = "en-US";
+                        ServiceLocator.Settings.System.Language = savedLanguage;
+
+                        // Save settings to persistent storage here.
+                        // It already happens on shutdown and if not then this happens again
+                        // NVM it happened anyway SOMEWHERE on app startup. Ok.
+                    }
+
+                    options.DefaultLanguage = savedLanguage;
                 })
                 .Build();
         }
