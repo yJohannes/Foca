@@ -1,5 +1,10 @@
 # BRILLIANT I HAVE TO USE ABSOLUTE PATHS BECAUSE WE CANT EVER HAVE NICE THINGS
+
+InlayHints:
+  Designators: false
+
 CompileFlags:
+
   Add:
     - -std=c++23
     - -x
@@ -13,6 +18,7 @@ CompileFlags:
     - -DNOMINMAX
     - -DUNICODE
     - -D_UNICODE
+    - -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
   Remove:
     - /MD
     - /MDd
