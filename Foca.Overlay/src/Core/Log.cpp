@@ -1,57 +1,77 @@
 #include "pch.h"
 #include "Log.h"
 
+#include <vector>
+
 namespace Foca::Core
 {
-    void Log::Initialize(const std::filesystem::path& logFilePath)
+    std::shared_ptr<spdlog::logger>& Log::GetCoreLogger()
     {
+        // Leaked on purpose: never destroyed, so it outlives every other static.
+        static auto* logger_holder = new std::shared_ptr<spdlog::logger>();
+        return *logger_holder;
+    }
+
+    void Log::Initialize(const std::filesystem::path& log_file_path)
+    {
+        if (GetCoreLogger())
+        {
+            return; // already initialized
+        }
+
         std::vector<spdlog::sink_ptr> sinks;
 
         sinks.push_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
-        //sinks.push_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>(logFolderPath.string(), true));
         sinks.push_back(
             std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
-                logFilePath.string(),
+                log_file_path.string(),
                 10 * 1024 * 1024, // 10 MB
-                1,                // keep 5 rotated files
-                false             // DON'T rotate on startup
+                1,                // rotated files to keep
+                false             // don't rotate on startup
             )
         );
         sinks.push_back(std::make_shared<spdlog::sinks::msvc_sink_mt>());
 
-        // CORE LOGGER (engine/internal)
-        s_Logger = std::make_shared<spdlog::logger>(
-            "OL", sinks.begin(), sinks.end());
-        s_Logger->set_level(spdlog::level::trace);
-        s_Logger->flush_on(spdlog::level::debug);
+        auto logger = std::make_shared<spdlog::logger>("OL", sinks.begin(), sinks.end());
+        logger->set_level(spdlog::level::trace);
+        logger->flush_on(spdlog::level::debug);
+
+        // Registers by name and makes it the default logger.
+        spdlog::set_default_logger(logger);
+
+        GetCoreLogger() = std::move(logger);
 
         FOCA_LOG_INFO("Logger created and configured (level=trace, flush_on=debug)");
-
-        spdlog::register_logger(s_Logger);
-
-        FOCA_LOG_INFO("Registered logger.");
-
-        spdlog::set_default_logger(s_Logger);
     }
 
     void Log::Shutdown()
     {
-        FOCA_LOG_INFO("Shutting down logging subsystem (spdlog::shutdown)");
-        spdlog::shutdown();
-	}
+        auto& logger = GetCoreLogger();
+        if (!logger)
+        {
+            return;
+        }
+
+        FOCA_LOG_INFO("Shutting down logging subsystem");
+        logger->flush();
+
+        // Unregister from spdlog only. Don't call spdlog::shutdown() and don't
+        // reset the logger: destructors that run later can still log safely.
+        spdlog::drop_all();
+    }
 
     std::string Log::HrToString(HRESULT hr)
     {
         char* msg = nullptr;
 
-        DWORD size = ::FormatMessageA(
+        const DWORD size = ::FormatMessageA(
             FORMAT_MESSAGE_ALLOCATE_BUFFER |
-            FORMAT_MESSAGE_FROM_SYSTEM |    
+            FORMAT_MESSAGE_FROM_SYSTEM |
             FORMAT_MESSAGE_IGNORE_INSERTS,
             nullptr,
-            hr,
+            static_cast<DWORD>(hr),
             MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-            (LPSTR)&msg,
+            reinterpret_cast<LPSTR>(&msg),
             0,
             nullptr
         );
@@ -60,21 +80,22 @@ namespace Foca::Core
 
         if (size && msg)
         {
-            result = msg;
+            result.assign(msg, size);
             ::LocalFree(msg);
 
-            //FOCA_LOG_DEBUG("Translated HRESULT {:#010x} to message: {}", static_cast<uint32_t>(hr), result);
-
+            // FormatMessage appends "\r\n"
+            while (!result.empty() && (result.back() == '\r' || result.back() == '\n' || result.back() == ' '))
+            {
+                result.pop_back();
+            }
         }
         else
         {
             result = "Unknown HRESULT";
-
-            FOCA_LOG_WARN("Failed to translate HRESULT {:#010x}, returning placeholder message", static_cast<uint32_t>(hr));
+            FOCA_LOG_WARN("Failed to translate HRESULT {:#010x}, returning placeholder message",
+                          static_cast<uint32_t>(hr));
         }
 
         return result;
     }
-
-    std::shared_ptr<spdlog::logger> Log::s_Logger;
 }
