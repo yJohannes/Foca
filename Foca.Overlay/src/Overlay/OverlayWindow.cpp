@@ -123,9 +123,6 @@ namespace Foca::Overlay
             FOCA_LOG_ERROR("Failed to load sounds/deselect.mp3 ({}).", deselect_path.string());
         }
 
-        if (!CreateTrayIcon())
-            FOCA_LOG_ERROR("Failed to create system tray icon.");
-
         ApplySettings();
         Show(); // Must be applied after applying settings.
 
@@ -307,45 +304,6 @@ namespace Foca::Overlay
         case WM_ERASEBKGND:
             return 1; // // Let the accent policy paint the background instead of GDI.
 
-        case WM_TRAYICON:
-
-            if (lParam == WM_RBUTTONUP)
-            {
-                ShowTrayMenu();
-            }
-
-            if (lParam == WM_LBUTTONUP)
-            {
-                // optional:
-                // toggle overlay visibility
-            }
-
-            break;
-
-        // System tray
-        case WM_COMMAND:
-
-            switch (LOWORD(wParam))
-            {
-            case 100:
-                // Settings
-                break;
-
-            case 101:
-                Foca::Core::Paths::OpenInExplorer(
-                    Foca::Core::Paths::GetLogDirectory());
-
-                break;
-
-            case 102:
-                if (!::PostMessage(hwnd_, WM_CLOSE, 0, 0))
-                    FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
-
-                break;
-            }
-
-            break;
-
         }
 
         return ::DefWindowProcW(hwnd, msg, wParam, lParam);
@@ -362,100 +320,6 @@ namespace Foca::Overlay
         rect.right = ::GetSystemMetrics(SM_CXSCREEN);
         rect.bottom = ::GetSystemMetrics(SM_CYSCREEN);
         return rect;
-    }
-
-    bool OverlayWindow::CreateTrayIcon()
-    {
-        nid_ = {};
-
-        nid_.cbSize = sizeof(NOTIFYICONDATA);
-        nid_.hWnd = hwnd_;
-        nid_.uID = 1;
-        nid_.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
-
-        nid_.uCallbackMessage = WM_TRAYICON;
-
-        nid_.hIcon = ::LoadIconW(
-            nullptr,
-            IDI_APPLICATION
-        );
-
-        ::wcscpy_s(
-            nid_.szTip,
-            L"Foca"
-        );
-
-        return ::Shell_NotifyIconW(
-            NIM_ADD,
-            &nid_
-        );
-    }
-
-    void OverlayWindow::RemoveTrayIcon()
-    {
-        ::Shell_NotifyIconW(
-            NIM_DELETE,
-            &nid_
-        );
-    }
-
-    void OverlayWindow::ShowTrayMenu()
-    {
-        POINT pt;
-        ::GetCursorPos(&pt);
-
-
-        HMENU menu = ::CreatePopupMenu();
-
-        ::AppendMenuW(
-            menu,
-            MF_STRING,
-            100,
-            L"Settings"
-        );
-
-        ::AppendMenuW(
-            menu,
-            MF_SEPARATOR,
-            0,
-            nullptr
-        );
-
-        ::AppendMenuW(
-            menu,
-            MF_STRING,
-            101,
-            L"View logs"
-        );
-
-        ::AppendMenuW(
-            menu,
-            MF_SEPARATOR,
-            0,
-            nullptr
-        );
-
-        ::AppendMenuW(
-            menu,
-            MF_STRING,
-            102,
-            L"Quit Foca"
-        );
-
-
-        ::SetForegroundWindow(hwnd_); // Required so the menu closes correctly
-
-        ::TrackPopupMenu(
-            menu,
-            TPM_RIGHTBUTTON,
-            pt.x,
-            pt.y,
-            0,
-            hwnd_,
-            nullptr
-        );
-
-        ::DestroyMenu(menu);
     }
 
     void OverlayWindow::Show() const

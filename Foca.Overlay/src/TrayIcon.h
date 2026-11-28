@@ -1,0 +1,79 @@
+#pragma once
+
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#include <shellapi.h>
+
+#include <atomic>
+#include <functional>
+#include <string>
+#include <thread>
+#include <vector>
+
+
+namespace Foca
+{
+    // System tray icon + context menu, fully owned by the overlay process.
+    //
+    // Usage:
+    //   TrayIcon tray;
+    //   tray.SetIcon(hIcon);
+    //   tray.SetTooltip(L"Foca");
+    //   tray.AddItem(L"Settings",  [] { ... });
+    //   tray.AddSeparator();
+    //   tray.AddItem(L"Quit Foca", [] { ... });
+    //   tray.Start();            // spawns its own thread with a message loop
+    //   ...
+    //   tray.Stop();             // (also called by the destructor)
+    //
+    // Configure everything BEFORE Start(). Callbacks run on the tray thread,
+    // so keep them short and thread-safe (set an atomic flag, signal an event,
+    // PostThreadMessage to your main thread, ShellExecute, etc.).
+    class TrayIcon {
+    public:
+        using Action = std::function<void()>;
+
+        TrayIcon();
+        ~TrayIcon();
+
+        TrayIcon(const TrayIcon&)            = delete;
+        TrayIcon& operator=(const TrayIcon&) = delete;
+
+        // Configuration (call before Start)
+        TrayIcon& SetIcon(HICON icon);                 // not owned; must outlive the tray
+        TrayIcon& SetTooltip(std::wstring tooltip);
+        TrayIcon& SetDefaultAction(Action action);     // left click / Enter on the icon
+        TrayIcon& AddItem(std::wstring text, Action action);
+        TrayIcon& AddSeparator();
+
+        bool Start();   // returns false if the window/icon could not be created
+        void Stop();    // don't join from inside a callback; this is handled safely
+
+    private:
+        struct Item {
+            std::wstring text;
+            Action       action;
+            bool         separator = false;
+        };
+
+        static LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
+        LRESULT HandleMessage(HWND, UINT, WPARAM, LPARAM);
+
+        void ThreadMain(void* readyPromise);
+        bool AddIcon();
+        void RemoveIcon();
+        void ShowMenu(POINT anchor);
+
+        HWND                hwnd_ = nullptr;
+        HICON               icon_ = nullptr;
+        std::wstring        tooltip_;
+        Action              defaultAction_;
+        std::vector<Item>   items_;
+        UINT                taskbarCreatedMsg_ = 0;
+        bool                menuOpen_ = false;
+        std::thread         thread_;
+        std::atomic<bool>   running_{false};
+    };
+}

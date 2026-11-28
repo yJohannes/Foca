@@ -1,5 +1,6 @@
 #include "pch.h"
 
+#include "TrayIcon.h"
 #include "Core/Log.h"
 #include "Core/Paths.h"
 #include "Core/SingleInstance.h"
@@ -13,7 +14,26 @@
 
 #endif // _DEBUG
 
-int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
+static std::atomic<bool> g_quitRequested{false};
+static DWORD g_mainThreadId = GetCurrentThreadId();
+
+static void OpenSettings()
+{
+    // Option A: launch the GUI exe (unpackaged WinUI3)
+    // ::ShellExecuteW(nullptr, L"open", L"C:\\Path\\To\\Foca.exe", L"--settings",
+                //   nullptr, SW_SHOWNORMAL);
+
+    // Option B: custom protocol registered by the GUI (also works if packaged)
+    // ShellExecuteW(nullptr, L"open", L"foca://settings", nullptr, nullptr, SW_SHOWNORMAL);
+}
+
+static void QuitFoca()
+{
+    g_quitRequested = true;
+    ::PostThreadMessageW(g_mainThreadId, WM_QUIT, 0, 0); // or SetEvent(...) etc.
+}
+
+int WINAPI wWinMain(HINSTANCE hinstance, HINSTANCE, LPWSTR, int)
 {
     Foca::Core::Log::Initialize(Foca::Core::Paths::GetLogFile());
 
@@ -35,10 +55,25 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
 
     Foca::Overlay::OverlayWindow window{};
 
-    if (!window.Create(hInstance))
+    if (!window.Create(hinstance))
     {
         FOCA_LOG_CRITICAL("Failed to create overlay window.");
         return EXIT_FAILURE;
+    }
+
+
+    Foca::TrayIcon tray;
+    // tray.SetIcon(::LoadIconW(hinstance, MAKEINTRESOURCEW(IDI_FOCA)))
+    tray
+        .SetTooltip(L"Foca")
+        .SetDefaultAction(OpenSettings)               // optional: left click
+        .AddItem(L"Settings", OpenSettings)
+        .AddSeparator()
+        .AddItem(L"Quit Foca", QuitFoca);
+
+    if (!tray.Start())
+    {
+        // log; overlay can still run without a tray icon
     }
 
  #ifdef _DEBUG
@@ -58,11 +93,15 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE, LPWSTR, int)
  #endif
 
 #ifdef _DEBUG
-    return window.RunMessageLoop();
+    int exit_code = window.RunMessageLoop();
+    tray.Stop();
+    return exit_code;
 #else
     try
     {
-        return window.RunMessageLoop();
+        int exit_code = window.RunMessageLoop();
+        tray.Stop();
+        return exit_code;
     }
     catch (const std::exception& e)
     {
