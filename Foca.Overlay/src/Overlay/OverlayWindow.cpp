@@ -632,7 +632,6 @@ namespace Foca::Overlay
 
             Foca::Services::WindowManager().MoveWindowToExistingLayer(hwnd, layer_id);
             Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
-            Foca::Services::WindowManager().NotifyLayersChanged();
             return true;
         });
         rpc_.Register("layers.new_layer",   [](const Json& p)
@@ -649,7 +648,6 @@ namespace Foca::Overlay
 
             Foca::Services::WindowManager().MoveWindowToNewLayer(hwnd);
             Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
-            Foca::Services::WindowManager().NotifyLayersChanged();
             return true;
         });
         rpc_.Register("layers.break_layer", [](const Json& p)
@@ -666,7 +664,6 @@ namespace Foca::Overlay
             const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());   // use your real LayerId type
 
             Foca::Services::WindowManager().BreakLayer(hwnd, layer_id);
-            Foca::Services::WindowManager().NotifyLayersChanged();
             return true;
         });
     }
