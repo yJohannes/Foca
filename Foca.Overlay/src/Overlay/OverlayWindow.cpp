@@ -12,6 +12,8 @@
 #include "Theme/SystemTheme.h"
 #include "Settings/SettingsManager.h"
 #include "Settings/SettingsSync.h"
+#include "Windowing/Types.h"
+#include "Windowing/ZOrderPlanner.h"
 
 #pragma comment(lib, "Shell32.lib")
 
@@ -36,7 +38,8 @@ namespace Foca::Overlay
     }
 
     OverlayWindow::~OverlayWindow()
-    {}
+    {
+    }
 
     bool OverlayWindow::Create(HINSTANCE hInstance)
     {
@@ -89,6 +92,13 @@ namespace Foca::Overlay
         }
 
         Services::Initialize(hwnd_);
+
+        Services::WindowManager().SetLayersChangedCallback(
+            [this]()
+            {
+                PublishLayers();
+            }
+        );
 
         const auto select_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/select.mp3");
         const auto deselect_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/deselect.mp3");
@@ -607,13 +617,143 @@ namespace Foca::Overlay
         // Layers: stubs until the layering system is hooked in, so the GUI's Layers page works (empty) already.
         rpc_.Register("layers.get", [](const Json&)
         {
-            return Json{ {"rev", 0}, {"focusedLayerId", 0}, {"layers", Json::array()} };
+            return Json{ {"rev", 0}, {"focused_layer_id", 0}, {"layers", Json::array()} };
         });
-        rpc_.Register("layers.moveWindow", [](const Json&) { /* TODO */ return false; });
-        rpc_.Register("layers.newLayer",   [](const Json&) { /* TODO */ return false; });
-        rpc_.Register("layers.breakLayer", [](const Json&) { /* TODO */ return false; });
+        rpc_.Register("layers.move_window", [](const Json& p)
+        {
+            // HWND
+            if (p.at(0).is_null())
+            {
+                return false;
+            }
+
+            const auto hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(p.at(0).get<int64_t>()));
+            const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());   // use your real LayerId type
+
+            Foca::Services::WindowManager().MoveWindowToExistingLayer(hwnd, layer_id);
+            Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
+            Foca::Services::WindowManager().NotifyLayersChanged();
+            return true;
+        });
+        rpc_.Register("layers.new_layer",   [](const Json& p)
+        {
+            // HWND
+            if (p.at(0).is_null())
+            {
+                return false;
+            }
+
+            HWND hwnd = reinterpret_cast<HWND>(
+                static_cast<intptr_t>(p.at(0).get<int64_t>())
+            );
+
+            Foca::Services::WindowManager().MoveWindowToNewLayer(hwnd);
+            Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
+            Foca::Services::WindowManager().NotifyLayersChanged();
+            return true;
+        });
+        rpc_.Register("layers.break_layer", [](const Json& p)
+        {
+            HWND hwnd = nullptr;
+
+            if (!p.at(0).is_null())
+            {
+                hwnd = reinterpret_cast<HWND>(
+                    static_cast<intptr_t>(p.at(0).get<int64_t>())
+                );
+            }
+
+            const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());   // use your real LayerId type
+
+            Foca::Services::WindowManager().BreakLayer(hwnd, layer_id);
+            Foca::Services::WindowManager().NotifyLayersChanged();
+            return true;
+        });
     }
 
+
+    void OverlayWindow::PublishLayers()
+    {
+        const auto& window_manager = Foca::Services::WindowManager();
+        const auto snapshot = window_manager.GetLayersSnapshot();
+
+        Json layers = Json::array();
+        for (const Windowing::LayerView& layer_view : snapshot.layers_top_to_bottom)
+        {
+            Json windows = Json::array();
+            for (HWND h : layer_view.windows_top_to_bottom)
+            {
+                windows.push_back(static_cast<int64_t>(reinterpret_cast<intptr_t>(h)));
+            }
+
+            Json layer = Json::object();
+            layer["id"] = layer_view.id;
+            layer["windows"] = std::move(windows);
+            layers.push_back(std::move(layer));
+        }
+
+        const auto focused_layer_id = window_manager.GetFocusedLayerId();
+        const uint64_t focused_window_hwnd =
+            static_cast<int64_t>(reinterpret_cast<intptr_t>(window_manager.GetFocusedWindow()));
+
+        Json snapshot_json = Json::object();
+        snapshot_json["rev"] = ++snapshot_rev_;
+        snapshot_json["focused_window_hwnd"] = focused_window_hwnd;
+        snapshot_json["focused_layer_id"] =
+            focused_layer_id
+                ? nlohmann::json(*focused_layer_id)
+                : nlohmann::json(nullptr);
+        snapshot_json["layers"] = std::move(layers);
+
+        {
+            std::lock_guard lock(snapshot_mutex_);
+            latest_snapshot_ = snapshot_json;
+        }
+
+        Json params = Json::array();
+        params.push_back(snapshot_json);                       // exactly ONE element: the snapshot object
+        FOCA_LOG_INFO("layers.changed params: {}", params.dump());
+        rpc_.Notify("layers.changed", params);
+    }
+
+    // void OverlayWindow::PublishLayers()
+    // {
+    //     const Windowing::LayersSnapshot snapshot = Foca::Services::WindowManager().GetLayersSnapshot();   // atomic copy, takes the lock briefly
+
+    //     FOCA_LOG_INFO(
+    //         "PublishLayers: {} layers, gui connected = {}",
+    //         snapshot.layers_top_to_bottom.size(),
+    //         rpc_.IsConnected());
+
+    //     Json layers = Json::array();
+    //     for (const Windowing::LayerView& layer_view : snapshot.layers_top_to_bottom)
+    //     {
+    //         Json windows = Json::array();
+    //         for (HWND h : layer_view.windows_top_to_bottom)
+    //             windows.push_back(reinterpret_cast<intptr_t>(h));
+
+    //         layers.push_back({ {"id", layer_view.id}, {"windows", windows} });
+    //     }
+
+    //     Json snapshot_json = {
+    //         {"rev", ++snapshot_rev},
+    //         {"focused_layer_id", /* focused layer id, or 0 */},
+    //         {"layers", layers}
+    //     };
+
+    //     {
+    //         std::lock_guard lock(snapshot_mutex_);
+    //         latest_snapshot_ = snapshot_json; // served by layers.get
+    //     }
+
+    //     bool sent =
+    //         rpc_.Notify("layers.changed", Json::array({ snapshot_json }));           // no-op if the GUI isn't connected
+
+    //     FOCA_LOG_INFO(
+    //         "PublishLayers: sent = {}, payload = {}",
+    //         sent,
+    //         snapshot_json.dump());
+    // }
 
 
     bool OverlayWindow::ApplySettingsPatch(const std::string& message)

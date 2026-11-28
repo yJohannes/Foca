@@ -35,10 +35,15 @@ namespace Foca::Windowing
     class WindowManager
     {
     public:
+        using LayersChangedCallback = std::function<void()>;
+
         WindowManager();
 
         /// @brief For tests: inject a fake window system.
         explicit WindowManager(std::unique_ptr<IWindowSystem> window_system);
+
+        /// Set once, before Initialize(). Called WITHOUT mutex_ held, on whichever thread caused the change.
+        void SetLayersChangedCallback(LayersChangedCallback callback);
 
         void Initialize(HWND overlay_hwnd);
 
@@ -99,6 +104,8 @@ namespace Foca::Windowing
         void OnWindowRemoved(HWND hwnd);
         void OnWindowForeground(const WindowInfo& window_info);
 
+        void NotifyLayersChanged() const;   // call only while NOT holding mutex_
+
         void ApplyLayerZOrder(HWND focused_hwnd);
 
         /// @brief Tracked windows in current OS z-order, topmost first.
@@ -114,8 +121,11 @@ namespace Foca::Windowing
         void DebugPrintWindowInfo(const WindowInfo& window_info) const;
 
     private:
+
         mutable std::mutex mutex_;
         HWND overlay_hwnd_ = nullptr;
+
+        LayersChangedCallback on_layers_changed_;
 
         std::vector<HWND> ignored_windows_;
         LayerModel layer_model_;

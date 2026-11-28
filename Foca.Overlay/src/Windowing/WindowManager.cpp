@@ -5,7 +5,7 @@
 
 #include "Core/Log.h"
 #include "Core/Assert.h"
-
+#include "Services.h"
 #include "Types.h"
 #include "Win32WindowSystem.h"
 #include "WindowMonitor.h"
@@ -22,6 +22,11 @@ namespace Foca::Windowing
         : window_system_(std::move(window_system))
     {
         FOCA_ASSERT(window_system_ != nullptr, "window_system is nullptr.");
+    }
+
+    void WindowManager::SetLayersChangedCallback(LayersChangedCallback callback)
+    {
+        on_layers_changed_ = std::move(callback);
     }
 
     void WindowManager::Initialize(HWND overlay_hwnd)
@@ -132,6 +137,8 @@ namespace Foca::Windowing
         }
 
         ApplyZOrderPlan(z_order_plan);
+
+        NotifyLayersChanged();
     }
 
     void WindowManager::MoveFocusedWindowToNewLayer()
@@ -152,6 +159,8 @@ namespace Foca::Windowing
         {
             MoveWindowToNewLayer(window);
         }
+
+        NotifyLayersChanged();
     }
 
     std::optional<LayerId> WindowManager::MoveWindowToNewLayer(HWND hwnd)
@@ -316,19 +325,23 @@ namespace Foca::Windowing
 
     void WindowManager::OnWindowAdded(const WindowInfo& window_info)
     {
-        std::lock_guard lock(mutex_);
-
-        FOCA_ASSERT(window_info.hwnd != overlay_hwnd_, "OnWindowAdded: Received the overlay HWND.");
-
-        if (layer_model_.ContainsWindow(window_info.hwnd))
         {
-            FOCA_LOG_WARN(
-                "OnWindowAdded: HWND is already in a layer, keeping it there. HWND={:#x}",
-                reinterpret_cast<std::uintptr_t>(window_info.hwnd));
-            return;
+            std::lock_guard lock(mutex_);
+
+            FOCA_ASSERT(window_info.hwnd != overlay_hwnd_, "OnWindowAdded: Received the overlay HWND.");
+
+            if (layer_model_.ContainsWindow(window_info.hwnd))
+            {
+                FOCA_LOG_WARN(
+                    "OnWindowAdded: HWND is already in a layer, keeping it there. HWND={:#x}",
+                    reinterpret_cast<std::uintptr_t>(window_info.hwnd));
+                return;
+            }
+
+            layer_model_.AssignToNewLayer(window_info.hwnd);
         }
 
-        layer_model_.AssignToNewLayer(window_info.hwnd);
+        NotifyLayersChanged();
 
         // Dont do this because not all newly opened windows should be brought to foreground.
         // ApplyFocusedLayerZOrder();
@@ -336,20 +349,27 @@ namespace Foca::Windowing
 
     void WindowManager::OnWindowRemoved(HWND hwnd)
     {
-        std::lock_guard lock(mutex_);
+        {
+            std::lock_guard lock(mutex_);
 
-        layer_model_.RemoveWindow(hwnd);
+            layer_model_.RemoveWindow(hwnd);
+        }
+
+        NotifyLayersChanged();
     }
 
     void WindowManager::OnWindowForeground(const WindowInfo& window_info)
     {
-        HWND overlay_hwnd = nullptr;
-        {
-            std::lock_guard lock(mutex_);
-            overlay_hwnd = overlay_hwnd_;
-        }
+        // HWND overlay_hwnd = nullptr;
+        // {
+        //     std::lock_guard lock(mutex_);
+        //     overlay_hwnd = overlay_hwnd_;
+        // }
 
-        if (window_info.hwnd == overlay_hwnd)
+        // if (window_info.hwnd == overlay_hwnd)
+        //     return;
+
+        if (window_info.hwnd == overlay_hwnd_)
             return;
 
         FOCA_LOG_DEBUG("OnWindowForeground: New window:");
@@ -372,7 +392,19 @@ namespace Foca::Windowing
         FOCA_LOG_DEBUG("");
 
         ApplyLayerZOrder(window_info.hwnd);
+
+        NotifyLayersChanged();
     }
+
+
+    void WindowManager::NotifyLayersChanged() const
+    {
+        FOCA_LOG_INFO("NotifyLayersChanged fired");
+
+        if (on_layers_changed_)
+            on_layers_changed_();
+    }
+
 
     /* ------------------------------------------------------------------ */
     /*  Plan -> apply                                                      */
