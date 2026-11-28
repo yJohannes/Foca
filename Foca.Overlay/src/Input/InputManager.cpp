@@ -52,10 +52,7 @@ namespace Foca::Input
 
         if (event.type == MouseEvent::Type::RightClick)
         {
-            window_manager.SeparateAllWindowsFromLayer(*clicked_layer_id);
-            window_manager.ApplyFocusedLayerZOrder();
-            window_manager.FocusWindow(event.hwnd); // TODO: maybe not use this
-
+            window_manager.BreakLayer(event.hwnd, *clicked_layer_id);
             return true;
         }
 

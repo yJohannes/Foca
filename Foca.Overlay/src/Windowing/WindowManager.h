@@ -45,6 +45,14 @@ namespace Foca::Windowing
         /// @brief Appends the given windows to the ignored windows list.
         void AddIgnoredWindows(const std::vector<HWND>& hwnds);
 
+        /**
+         * @brief Move all windows in a layer to their own layers.
+         *
+         * @param hwnd Window in the layer that gets focused. Can be `nulltpr`
+         * @param layer_id Layer ID to break.
+         */
+        void BreakLayer(HWND focused_hwnd, LayerId layer_id);
+
         void MergePreviousLayerIntoFocusedLayer();
         void MoveFocusedWindowToNewLayer();
         void SeparateAllWindowsFromLayer(LayerId layer_id);

@@ -59,6 +59,18 @@ namespace Foca::Windowing
         }
     }
 
+
+    void WindowManager::BreakLayer(HWND focused_hwnd, LayerId layer_id)
+    {
+        auto& window_manager = Foca::Services::WindowManager();
+
+        window_manager.SeparateAllWindowsFromLayer(layer_id);
+        window_manager.ApplyFocusedLayerZOrder();
+        window_manager.FocusWindow(focused_hwnd); // TODO: maybe not use this
+
+        NotifyLayersChanged();
+    }
+
     /* ------------------------------------------------------------------ */
     /*  Commands: edit the layer plan, then restack outside the lock       */
     /* ------------------------------------------------------------------ */
