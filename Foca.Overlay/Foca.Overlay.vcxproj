@@ -183,7 +183,6 @@
     <ClCompile Include="src\Overlay\OverlayWindow.cpp" />
     <ClCompile Include="src\Backdrop\Backdrop.cpp" />
     <ClCompile Include="src\Core\Log.cpp" />
-    <ClCompile Include="src\IPC\NamedPipeServer.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Theme\SystemTheme.cpp" />
     <ClCompile Include="src\Win32\CompositionAPI.cpp" />
@@ -253,7 +252,6 @@
     <ClInclude Include="src\Backdrop\Backdrop.h" />
     <ClInclude Include="src\Backdrop\Material.h" />
     <ClInclude Include="src\Core\Log.h" />
-    <ClInclude Include="src\IPC\NamedPipeServer.h" />
     <ClInclude Include="src\Theme\SystemTheme.h" />
     <ClInclude Include="src\Theme\Mode.h" />
     <ClInclude Include="src\Core\Paths.h" />
