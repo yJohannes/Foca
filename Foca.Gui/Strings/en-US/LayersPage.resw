@@ -123,9 +123,6 @@
   <data name="AddRemoveTip.Header" xml:space="preserve">
     <value>Add or remove a window</value>
   </data>
-  <data name="IntroText.Text" xml:space="preserve">
-    <value>Each window starts in its own layer. When you focus a window, everything outside its layer is dimmed. Put windows in the same layer to keep them visible together.</value>
-  </data>
   <data name="KeyLeftClick.Text" xml:space="preserve">
     <value>Left click</value>
   </data>
@@ -152,5 +149,14 @@
   </data>
   <data name="TipsHeader.Text" xml:space="preserve">
     <value>Quick controls</value>
+  </data>
+  <data name="IntroText.Text" xml:space="preserve">
+    <value>Each window starts in its own layer. When you focus a window, everything outside its layer is dimmed. Put windows in the same layer to keep them visible together.</value>
+  </data>
+  <data name="OfflineBar.Title" xml:space="preserve">
+    <value>Overlay isn't running</value>
+  </data>
+  <data name="OfflineBar.Message" xml:space="preserve">
+    <value>Start the overlay to see and edit your layers.</value>
   </data>
 </root>

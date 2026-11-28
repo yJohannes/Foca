@@ -150,4 +150,10 @@
   <data name="TipsHeader.Text" xml:space="preserve">
     <value />
   </data>
+  <data name="OfflineBar.Title" xml:space="preserve">
+    <value />
+  </data>
+  <data name="OfflineBar.Message" xml:space="preserve">
+    <value />
+  </data>
 </root>
