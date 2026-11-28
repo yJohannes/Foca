@@ -130,13 +130,13 @@ public sealed class OverlayController : IAsyncDisposable
     // ------------------------------------------------------------------
 
     public Task<bool> MoveWindowToLayerAsync(long hwnd, uint layerId)
-        => _connection.TryCallAsync("layers.moveWindow", hwnd, layerId);
+        => _connection.TryCallAsync("layers.move_window", hwnd, layerId);
 
     public Task<bool> MoveWindowToNewLayerAsync(long hwnd)
-        => _connection.TryCallAsync("layers.newLayer", hwnd);
+        => _connection.TryCallAsync("layers.new_layer", hwnd);
 
     public Task<bool> BreakLayerAsync(uint layerId)
-        => _connection.TryCallAsync("layers.breakLayer", layerId);
+        => _connection.TryCallAsync("layers.break_layer", null, layerId);
 
     /// <summary>Pull the current layers. Normally you don't need this: LayerStateService does it on connect.</summary>
     public Task<LayerSnapshot> RequestLayersAsync()
