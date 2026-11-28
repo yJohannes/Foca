@@ -31,13 +31,17 @@ namespace Foca
         {
             FOCA_LOG_ERROR("Failed to initialize audio.");
         }
-        
+
         FOCA_LOG_INFO("Initialized services.");
     }
 
     void Services::Shutdown()
     {
         s_audio->Shutdown();
+
+        s_inputManager.reset();
+        s_audio.reset();
+        s_windowManager.reset();
     }
 
     Foca::Audio& Services::Audio()
