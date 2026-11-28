@@ -233,8 +233,7 @@ namespace Foca.Pages
                 json
             );
 
-            // Replace the in-memory settings using your application's
-            // actual settings update mechanism.
+            // Replace the in-memory settings
             ServiceLocator.Settings = importedSettings;
 
             Frame.Navigate(typeof(SystemPage));
@@ -288,6 +287,6 @@ namespace Foca.Pages
         }
 
 
-        
+
     }
 }
