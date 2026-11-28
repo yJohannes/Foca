@@ -12,6 +12,7 @@ namespace Foca.IPC;
 /// <summary>Layer snapshot as sent by the overlay. HWNDs are plain integers.</summary>
 public sealed record LayerSnapshot(
     long Rev,
+    long FocusedWindowHwnd,       // 0 = none
     uint? FocusedLayerId,
     IReadOnlyList<LayerDto> Layers);
 

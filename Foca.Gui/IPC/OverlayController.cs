@@ -132,8 +132,11 @@ public sealed class OverlayController : IAsyncDisposable
     public Task<bool> MoveWindowToLayerAsync(long hwnd, uint layerId)
         => _connection.TryCallAsync("layers.move_window", hwnd, layerId);
 
-    public Task<bool> MoveWindowToNewLayerAsync(long hwnd)
-        => _connection.TryCallAsync("layers.new_layer", hwnd);
+    public async Task<uint?> MoveWindowToNewLayerAsync(long hwnd)
+    {
+        try { return await _connection.InvokeAsync<uint?>("layers.new_layer", hwnd); }
+        catch (Exception ex) { Debug.WriteLine($"MoveWindowToNewLayerAsync failed: {ex.Message}"); return null; }
+    }
 
     public Task<bool> BreakLayerAsync(uint layerId)
         => _connection.TryCallAsync("layers.break_layer", null, layerId);
