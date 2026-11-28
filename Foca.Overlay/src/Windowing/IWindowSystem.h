@@ -22,6 +22,7 @@ namespace Foca::Windowing
 
         /// @brief Places hwnd directly below insert_after_hwnd in the Z-order,
         /// without moving, resizing or activating it.
+        ///
         /// @return false if the OS call failed.
         virtual bool PlaceWindowAfter(HWND hwnd, HWND insert_after_hwnd) = 0;
 
