@@ -29,6 +29,13 @@ namespace Foca::Windowing
         FOCA_ASSERT(hwnd != nullptr, "hwnd is nullptr.");
         FOCA_ASSERT(insert_after_hwnd != nullptr, "insert_after_hwnd is nullptr.");
 
+        // Restore the window if it is minimized.
+        // DON'T, because this makes minimizing impossible.
+        // if (::IsIconic(hwnd))
+        // {
+        //     ::ShowWindow(hwnd, SW_RESTORE);
+        // }
+
         BOOL succeeded = ::SetWindowPos(
             hwnd,
             insert_after_hwnd,
