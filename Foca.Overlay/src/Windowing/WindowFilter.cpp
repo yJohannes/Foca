@@ -33,7 +33,7 @@ namespace Foca::Windowing
     {
         wchar_t class_name[256]{};
 
-        GetClassNameW(hwnd, class_name, std::size(class_name));
+        ::GetClassNameW(hwnd, class_name, std::size(class_name));
 
         return wcscmp(class_name, L"ApplicationFrameWindow") == 0;
     }
