@@ -8,6 +8,8 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
+using Windows.Storage;
+using Windows.Storage.FileProperties;
 
 namespace Foca.Services;
 
@@ -94,26 +96,56 @@ public static class AppInfoService
     {
         if (IconCache.TryGetValue(path, out var cached)) return cached;
 
-        ImageSource? result = null;
-        try
-        {
-            using var icon = System.Drawing.Icon.ExtractAssociatedIcon(path);
-            if (icon != null)
-            {
-                using var bmp = icon.ToBitmap();
-                using var ms = new MemoryStream();
-                bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                ms.Position = 0;
+        ImageSource? result = await TryShellThumbnailAsync(path) ?? await TryAssociatedIconAsync(path);
 
-                var image = new BitmapImage { DecodePixelWidth = 48 };
-                await image.SetSourceAsync(ms.AsRandomAccessStream());
-                result = image;
-            }
-        }
-        catch { /* no icon; UI shows nothing */ }
+        if (result is null)
+            Debug.WriteLine($"AppInfoService: no icon for {path}");
 
         IconCache[path] = result;
         return result;
+    }
+
+    /// <summary>The icon Explorer shows for the exe. No System.Drawing involved.</summary>
+    private static async Task<ImageSource?> TryShellThumbnailAsync(string path)
+    {
+        try
+        {
+            var file = await StorageFile.GetFileFromPathAsync(path);
+            using StorageItemThumbnail thumbnail = await file.GetThumbnailAsync(ThumbnailMode.SingleItem, 64);
+            if (thumbnail is null || thumbnail.Size == 0) return null;
+
+            var image = new BitmapImage();
+            await image.SetSourceAsync(thumbnail);
+            return image;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"AppInfoService: thumbnail failed for {path}: {ex.Message}");
+            return null;
+        }
+    }
+
+    private static async Task<ImageSource?> TryAssociatedIconAsync(string path)
+    {
+        try
+        {
+            using var icon = System.Drawing.Icon.ExtractAssociatedIcon(path);
+            if (icon is null) return null;
+
+            using var bmp = icon.ToBitmap();
+            using var ms = new MemoryStream();
+            bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+            ms.Position = 0;
+
+            var image = new BitmapImage { DecodePixelWidth = 48 };
+            await image.SetSourceAsync(ms.AsRandomAccessStream());
+            return image;
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"AppInfoService: associated icon failed for {path}: {ex.Message}");
+            return null;
+        }
     }
 
     // ---------- Process helpers ----------
