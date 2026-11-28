@@ -713,45 +713,6 @@ namespace Foca::Overlay
         rpc_.Notify("layers.changed", params);
     }
 
-    // void OverlayWindow::PublishLayers()
-    // {
-    //     const Windowing::LayersSnapshot snapshot = Foca::Services::WindowManager().GetLayersSnapshot();   // atomic copy, takes the lock briefly
-
-    //     FOCA_LOG_INFO(
-    //         "PublishLayers: {} layers, gui connected = {}",
-    //         snapshot.layers_top_to_bottom.size(),
-    //         rpc_.IsConnected());
-
-    //     Json layers = Json::array();
-    //     for (const Windowing::LayerView& layer_view : snapshot.layers_top_to_bottom)
-    //     {
-    //         Json windows = Json::array();
-    //         for (HWND h : layer_view.windows_top_to_bottom)
-    //             windows.push_back(reinterpret_cast<intptr_t>(h));
-
-    //         layers.push_back({ {"id", layer_view.id}, {"windows", windows} });
-    //     }
-
-    //     Json snapshot_json = {
-    //         {"rev", ++snapshot_rev},
-    //         {"focused_layer_id", /* focused layer id, or 0 */},
-    //         {"layers", layers}
-    //     };
-
-    //     {
-    //         std::lock_guard lock(snapshot_mutex_);
-    //         latest_snapshot_ = snapshot_json; // served by layers.get
-    //     }
-
-    //     bool sent =
-    //         rpc_.Notify("layers.changed", Json::array({ snapshot_json }));           // no-op if the GUI isn't connected
-
-    //     FOCA_LOG_INFO(
-    //         "PublishLayers: sent = {}, payload = {}",
-    //         sent,
-    //         snapshot_json.dump());
-    // }
-
 
     bool OverlayWindow::ApplySettingsPatch(const std::string& message)
     {
