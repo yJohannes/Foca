@@ -74,7 +74,7 @@ namespace Foca::Windowing
         void AddIgnoredWindows(const std::vector<HWND>& hwnds);
 
         /* ------------------------------------------------------------------ */
-        /*  Level 3: operations (public interface)                             */
+        /*  Level 3: operations (public interface)                            */
         /* ------------------------------------------------------------------ */
 
         /**
