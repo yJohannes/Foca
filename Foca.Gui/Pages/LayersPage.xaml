@@ -210,7 +210,7 @@
                 <InfoBar
                     x:Name="OfflineBar"
                     l:Uids.Uid="/LayersPage/OfflineBar"
-                    Severity="Warning"
+                    Severity="Informational"
                     IsOpen="False"
                     IsClosable="False" />
 
