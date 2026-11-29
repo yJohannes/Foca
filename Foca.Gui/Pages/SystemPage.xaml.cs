@@ -102,7 +102,7 @@ namespace Foca.Pages
             }
         }
 
-        private void AppThemeButton_Click(object sender, RoutedEventArgs e)
+        private async void AppThemeButton_Click(object sender, RoutedEventArgs e)
         {
             var button = (ToggleButton)sender;
 
@@ -113,18 +113,19 @@ namespace Foca.Pages
             var window = (Foca.App.Current as Foca.App)?.MainWindow;
             var tb = window?.AppWindow.TitleBar;
 
-            if (button == AppSystemThemeButton)
-            {
-                window?.SetTheme(ElementTheme.Default);
-            }
-            else if (button == AppLightThemeButton)
-            {
-                window?.SetTheme(ElementTheme.Light);
-            }
-            else if (button == AppDarkThemeButton)
-            {
-                window?.SetTheme(ElementTheme.Dark);
-            }
+            var mode = button == AppSystemThemeButton ? Foca.Settings.Mode.System :
+                       button == AppLightThemeButton ? Foca.Settings.Mode.Light :
+                       button == AppDarkThemeButton ? Foca.Settings.Mode.Dark :
+                       Foca.Settings.Mode.System;
+
+            window?.SetTheme(mode);
+
+            await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
+                patch =>
+                {
+                    patch.Theme = mode;
+                }
+            );
         }
 
         private async void VisibilityHotkeyChanged(object sender, Foca.Controls.Hotkey hotkey)
