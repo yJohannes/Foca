@@ -1,7 +1,7 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
-
+using WinUI3Localizer;
 
 using Windows.System;
 
@@ -140,23 +140,15 @@ public static class HotkeyValidation
 
     public static string GetErrorMessage(HotkeyValidationResult result)
     {
+        var l = Localizer.Get();
+
         return result switch
         {
-            HotkeyValidationResult.ModifierOnly =>
-                "Press a non-modifier key.",
-
-            HotkeyValidationResult.MissingModifier =>
-                "Hotkeys must contain a modifier key.",
-
-            HotkeyValidationResult.Reserved =>
-                "This shortcut is reserved by Windows.",
-
-            HotkeyValidationResult.AlreadyRegistered =>
-                "That shortcut is already used by another application.",
-
-            HotkeyValidationResult.RegistrationFailed =>
-                "Windows could not register this shortcut.",
-
+            HotkeyValidationResult.ModifierOnly        => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultModifierOnly"),
+            HotkeyValidationResult.MissingModifier     => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultMissingModifier"),
+            HotkeyValidationResult.Reserved            => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultReserved"),
+            HotkeyValidationResult.AlreadyRegistered   => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultAlreadyRegistered"),
+            HotkeyValidationResult.RegistrationFailed  => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultRegistrationFailed"),
             _ => string.Empty
         };
     }

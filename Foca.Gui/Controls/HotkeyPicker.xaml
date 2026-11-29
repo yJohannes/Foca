@@ -6,14 +6,13 @@
     xmlns:local="using:Foca.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:l="using:WinUI3Localizer"
     mc:Ignorable="d">
 
     <StackPanel Spacing="8">
 
         <Grid>
 
-                x:Name="DisplayText"
-                Text="Set Hotkey"/>
             <Button
                 x:Name="CaptureButton"
                 Click="CaptureButton_Click"
@@ -25,6 +24,7 @@
 
                 <TextBlock
                     x:Name="DisplayText"
+                    l:Uids.Uid="/HotkeyPicker/DisplayText"/>
 
             </Button>
 
@@ -40,6 +40,7 @@
                 Padding="0"
                 Background="Transparent"
                 BorderThickness="0"
+                l:Uids.Uid="/HotkeyPicker/ClearButton">
 
                 <Button.Resources>
                     <SolidColorBrush x:Key="ButtonBackground" Color="Transparent"/>

@@ -83,6 +83,10 @@ namespace Foca
             await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
             await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
 
+            resourceFileName = "HotkeyPicker.resw";
+            await MakeSureStringResourceFileExists(stringsFolder, "en-US", resourceFileName);
+            await MakeSureStringResourceFileExists(stringsFolder, "fi-FI", resourceFileName);
+
             ILocalizer localizer = await new LocalizerBuilder()
                 .AddStringResourcesFolderForLanguageDictionaries(stringsFolder.Path)
                 .SetOptions(options =>

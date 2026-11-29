@@ -100,6 +100,9 @@ namespace Foca.Pages
                     }
                 );
             }
+
+            QuitHotkeyPicker.RefreshText();
+            VisibilityHotkeyPicker.RefreshText();
         }
 
         private async void AppThemeButton_Click(object sender, RoutedEventArgs e)

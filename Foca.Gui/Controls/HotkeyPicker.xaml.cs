@@ -221,6 +221,15 @@ public sealed partial class HotkeyPicker : UserControl
 
     private void UpdateText()
     {
-        DisplayText.Text = Hotkey?.ToString() ?? "Set Hotkey";
+        var l = Localizer.Get();
+
+        if (_listening)
+            DisplayText.Text = l.GetLocalizedString("/HotkeyPicker/DisplayTextListening");
+        else
+            DisplayText.Text = Hotkey?.ToString() ?? l.GetLocalizedString("/HotkeyPicker/DisplayTextSetHotkey");
+
+        ClearButton.Visibility = Hotkey is null
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 }
