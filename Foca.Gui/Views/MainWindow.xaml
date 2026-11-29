@@ -10,9 +10,10 @@
     mc:Ignorable="d"
     Title="Foca">
 
-   
+
     <Window.SystemBackdrop>
         <MicaBackdrop />
+        <!-- <MicaBackdrop Kind="BaseAlt" /> -->
     </Window.SystemBackdrop>
 
     <Grid x:Name="Root"
@@ -55,8 +56,8 @@
 
                     <TextBlock
                         x:Name="FocaRunToggleButtonText"
-                        
-                        
+
+
                         VerticalAlignment="Center"/>
                 </StackPanel>
 
@@ -110,7 +111,7 @@
                             <FontIcon Glyph="&#xE7C4;"/>
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
-                    
+
                     <NavigationViewItem
                         l:Uids.Uid="/MainWindow/NavItemLayers"
                         x:Name="LayersItem"
