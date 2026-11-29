@@ -10,20 +10,53 @@
 
     <StackPanel Spacing="8">
 
-        <Button
-            x:Name="CaptureButton"
-            Click="CaptureButton_Click"
-            KeyDown="CaptureButton_KeyDown"
-            LostFocus="CaptureButton_LostFocus"
-            HorizontalAlignment="Stretch"
-            HorizontalContentAlignment="Left"
-            Padding="12,8">
+        <Grid>
 
-            <TextBlock
                 x:Name="DisplayText"
                 Text="Set Hotkey"/>
+            <Button
+                x:Name="CaptureButton"
+                Click="CaptureButton_Click"
+                KeyDown="CaptureButton_KeyDown"
+                LostFocus="CaptureButton_LostFocus"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Left"
+                Padding="12,8,36,8">
 
-        </Button>
+                <TextBlock
+                    x:Name="DisplayText"
+
+            </Button>
+
+            <Button
+                x:Name="ClearButton"
+                Click="ClearButton_Click"
+                Visibility="Collapsed"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Width="28"
+                Height="28"
+                Margin="0,0,4,0"
+                Padding="0"
+                Background="Transparent"
+                BorderThickness="0"
+
+                <Button.Resources>
+                    <SolidColorBrush x:Key="ButtonBackground" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent"/>
+                    <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent"/>
+                </Button.Resources>
+
+                <FontIcon Glyph="&#xE711;" FontSize="12"/>
+
+            </Button>
+
+        </Grid>
 
         <InfoBar
             x:Name="ValidationBar"

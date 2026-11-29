@@ -2,13 +2,11 @@ using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using System;
 using Windows.System;
 using Windows.UI.Core;
-
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using WinUI3Localizer;
 
 namespace Foca.Controls;
 
@@ -17,29 +15,104 @@ public sealed partial class HotkeyPicker : UserControl
     public HotkeyPicker()
     {
         InitializeComponent();
-        UpdateText();
+        Loaded += (_, _) => RefreshText();
+        Unloaded += (_, _) => StopListening(); // don't leak the root handler
     }
 
     public bool AllowSingleKey { get; set; } = false;
 
-    public string InvalidHotkeyText { get; set; } =
-        "Hotkey must include at least one modifier key.";
-
-    public string PlaceholderText { get; set; } =
-        "Set Hotkey";
     public Hotkey? Hotkey { get; private set; }
 
-    public event EventHandler<Hotkey>? HotkeyChanged;
+    public event EventHandler<Hotkey?>? HotkeyChanged;
 
     private bool _listening;
+
+    // Root element we attached the click-outside handler to, so we can detach it later.
+    private UIElement? _rootElement;
+
+    // Cached so the error message can be re-translated when the language changes.
+    // Valid = no error is being shown.
+    private HotkeyValidationResult _lastValidation = HotkeyValidationResult.Valid;
+
+    /// <summary>
+    /// Reloads every piece of text this control sets from code. Call it after the app language changes.
+    /// </summary>
+    public void RefreshText()
+    {
+        UpdateText();
+
+        if (_lastValidation != HotkeyValidationResult.Valid)
+            ValidationBar.Message = HotkeyValidation.GetErrorMessage(_lastValidation);
+    }
+
+    private void StartListening()
+    {
+        _listening = true;
+
+        // Avoid double subscription if the button is clicked while already listening.
+        DetachRootHandler();
+
+        if (XamlRoot?.Content is UIElement root)
+        {
+            _rootElement = root;
+
+            // handledEventsToo: buttons and other controls mark pointer events as handled,
+            // and we still want to know about those clicks.
+            root.AddHandler(
+                UIElement.PointerPressedEvent,
+                new PointerEventHandler(Root_PointerPressed),
+                handledEventsToo: true);
+        }
+    }
+
+    private void StopListening()
+    {
+        _listening = false;
+        DetachRootHandler();
+    }
+
+    private void DetachRootHandler()
+    {
+        _rootElement?.RemoveHandler(
+            UIElement.PointerPressedEvent,
+            new PointerEventHandler(Root_PointerPressed));
+
+        _rootElement = null;
+    }
+
+    private void Root_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (!_listening)
+            return;
+
+        // Clicking the capture button itself shouldn't cancel.
+        if (e.OriginalSource is DependencyObject source && IsInside(source, CaptureButton))
+            return;
+
+        StopListening();
+        UpdateText();
+    }
+
+    private static bool IsInside(DependencyObject? node, DependencyObject ancestor)
+    {
+        while (node is not null)
+        {
+            if (ReferenceEquals(node, ancestor))
+                return true;
+
+            node = VisualTreeHelper.GetParent(node);
+        }
+
+        return false;
+    }
 
     private void CaptureButton_Click(object sender, RoutedEventArgs e)
     {
         ClearValidation();
 
-        _listening = true;
+        StartListening();
+        UpdateText();
 
-        DisplayText.Text = "Listening... (Esc)";
         CaptureButton.Focus(FocusState.Programmatic);
     }
 
@@ -47,16 +120,14 @@ public sealed partial class HotkeyPicker : UserControl
     {
         if (_listening)
         {
-            _listening = false;
+            StopListening();
             UpdateText();
         }
     }
 
-    public void SetHotkey(Hotkey hk)
+    public void SetHotkey(Hotkey? hk)
     {
-        ArgumentNullException.ThrowIfNull(hk);
-
-        _listening = false;
+        StopListening();
         ClearValidation();
 
         Hotkey = hk;
@@ -76,12 +147,11 @@ public sealed partial class HotkeyPicker : UserControl
         // ESC cancels picking without changing the current hotkey.
         if (e.Key == VirtualKey.Escape)
         {
-            _listening = false;
+            StopListening();
             ClearValidation();
             UpdateText();
             return;
         }
-
 
         var state = InputKeyboardSource.GetKeyStateForCurrentThread;
 
@@ -113,7 +183,7 @@ public sealed partial class HotkeyPicker : UserControl
                 ClearValidation();
 
                 Hotkey = candidate;
-                _listening = false;
+                StopListening();
 
                 UpdateText();
 
@@ -121,15 +191,23 @@ public sealed partial class HotkeyPicker : UserControl
                 return;
 
             default:
-                _listening = false;
+                StopListening();
 
-                ShowError(HotkeyValidation.GetErrorMessage(result));
+                ShowError(result);
                 return;
         }
     }
-    private void ShowError(string message)
+
+    private void ClearButton_Click(object sender, RoutedEventArgs e)
     {
-        ValidationBar.Message = message;
+        SetHotkey(null);
+    }
+
+    private void ShowError(HotkeyValidationResult result)
+    {
+        _lastValidation = result;
+
+        ValidationBar.Message = HotkeyValidation.GetErrorMessage(result);
         ValidationBar.IsOpen = true;
 
         UpdateText(); // Keeps showing the previous valid hotkey
@@ -137,6 +215,7 @@ public sealed partial class HotkeyPicker : UserControl
 
     private void ClearValidation()
     {
+        _lastValidation = HotkeyValidationResult.Valid;
         ValidationBar.IsOpen = false;
     }
 
