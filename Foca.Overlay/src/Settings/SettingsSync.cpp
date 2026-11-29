@@ -46,7 +46,7 @@ namespace Foca::Settings
 
                 ApplyHotkeyChange(target.quit, hotkeys.quit);
                 ApplyHotkeyChange(target.toggle_overlay, hotkeys.toggle_overlay);
-                ApplyHotkeyChange(target.toggle_click_through, hotkeys.toggle_click_through);
+                // ApplyHotkeyChange(target.toggle_click_through, hotkeys.toggle_click_through);
             }
 
             ApplyIfPresent(settings.system.language, system.language);

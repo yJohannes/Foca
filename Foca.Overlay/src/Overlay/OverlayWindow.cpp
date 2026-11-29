@@ -193,7 +193,6 @@ namespace Foca::Overlay
                 const auto& hotkeys = *system.hotkeys;
 
                 if (hotkeys.quit ||
-                    hotkeys.toggle_click_through ||
                     hotkeys.toggle_overlay)
                 {
                     ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
@@ -631,7 +630,7 @@ namespace Foca::Overlay
             if (system.hotkeys)
             {
                 const auto& hotkeys = *system.hotkeys;
-                if (hotkeys.quit || hotkeys.toggle_click_through || hotkeys.toggle_overlay)
+                if (hotkeys.quit || hotkeys.toggle_overlay)
                     ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
             }
         }

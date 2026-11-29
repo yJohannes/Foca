@@ -120,7 +120,7 @@ namespace Foca::Settings
         j = {
             {"quit", hotkey_to_json(h.quit)},
             {"toggle_overlay", hotkey_to_json(h.toggle_overlay)},
-            {"toggle_click_through", hotkey_to_json(h.toggle_click_through)}
+            // {"toggle_click_through", hotkey_to_json(h.toggle_click_through)}
         };
     }
 
@@ -130,7 +130,7 @@ namespace Foca::Settings
 
         h.quit = hotkey_from_json(j, "quit", defaults.quit);
         h.toggle_overlay = hotkey_from_json(j, "toggle_overlay", defaults.toggle_overlay);
-        h.toggle_click_through = hotkey_from_json(j, "toggle_click_through", defaults.toggle_click_through);
+        // h.toggle_click_through = hotkey_from_json(j, "toggle_click_through", defaults.toggle_click_through);
     }
 
     //-------------------------------------------------

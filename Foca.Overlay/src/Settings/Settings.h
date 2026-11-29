@@ -70,7 +70,7 @@ namespace Foca::Settings
         // std::nullopt = no hotkey assigned.
         std::optional<Hotkey> quit = Hotkey{ true, false, true, false, 81 };
         std::optional<Hotkey> toggle_overlay = Hotkey{ true, false, true, false, 84 };
-        std::optional<Hotkey> toggle_click_through = Hotkey{ true, false, true, false, 75 };
+        // std::optional<Hotkey> toggle_click_through = Hotkey{ true, false, true, false, 75 };
     };
 
     struct SystemSettings

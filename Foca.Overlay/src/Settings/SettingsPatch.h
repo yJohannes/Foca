@@ -38,7 +38,7 @@ namespace Foca::Settings
         // Empty optional = key absent from the patch = leave unchanged.
         std::optional<HotkeyChange> quit;
         std::optional<HotkeyChange> toggle_overlay;
-        std::optional<HotkeyChange> toggle_click_through;
+        // std::optional<HotkeyChange> toggle_click_through;
     };
 
     struct SystemSettingsPatch

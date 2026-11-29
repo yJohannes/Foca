@@ -24,13 +24,6 @@
         "alt": true,
         "win": false,
         "key": "O"
-      },
-      "toggle_click_through": {
-        "ctrl": true,
-        "shift": true,
-        "alt": false,
-        "win": false,
-        "key": "C"
       }
     },
     "language": "en-US",

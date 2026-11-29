@@ -53,7 +53,7 @@ namespace Foca::Settings
     {
         read_hotkey_change(j, "quit", p.quit);
         read_hotkey_change(j, "toggle_overlay", p.toggle_overlay);
-        read_hotkey_change(j, "toggle_click_through", p.toggle_click_through);
+        // read_hotkey_change(j, "toggle_click_through", p.toggle_click_through);
     }
 
     void from_json(const json& j, SystemSettingsPatch& p)
