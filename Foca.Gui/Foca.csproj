@@ -139,4 +139,10 @@
   <ItemGroup>
     <PRIResource Remove="Strings\fi-FI\SystemPage.resw" />
   </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\fi-FI\HotkeyPicker.resw" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Remove="Strings\en-US\HotkeyPicker.resw" />
+  </ItemGroup>
 </Project>
