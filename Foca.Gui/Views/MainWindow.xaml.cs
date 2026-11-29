@@ -243,9 +243,20 @@ namespace Foca
                 PageHost.Navigate(pageType);
         }
 
-        public void SetTheme(ElementTheme theme)
+        public void SetTheme(Mode theme)
         {
-            Root.RequestedTheme = theme;
+            Root.RequestedTheme = theme switch
+            {
+                Mode.System => ElementTheme.Default,
+                Mode.Light => ElementTheme.Light,
+                Mode.Dark => ElementTheme.Dark,
+                _ => ElementTheme.Default
+            };
+        }
+
+        public void ApplyTheme()
+        {
+            SetTheme(ServiceLocator.Settings.System.Theme);
         }
 
         private void SetFocaRunToggleButtonState(bool isRunning)
