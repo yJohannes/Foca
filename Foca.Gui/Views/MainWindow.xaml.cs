@@ -33,6 +33,10 @@ namespace Foca
 
         private CancellationTokenSource? _saveCts;
 
+        private bool _isAppWindowClosing;
+
+        private readonly CancellationTokenSource _pingCts = new();
+
         public MainWindow()
         {
             this.InitializeComponent();
@@ -62,7 +66,7 @@ namespace Foca
             // Cheap hack to update the FocaRunToggleButton state every second,
             // since we don't have a way to know when the overlay is
             // started/stopped from outside the app.
-            StartPipePingLoop();
+            StartPipePingLoop(_pingCts.Token);
 
         }
 
@@ -98,6 +102,8 @@ namespace Foca
                     s.Window.Y
                 ));
             }
+
+            ApplyTheme();
         }
 
         private void ConfigureEvents()
@@ -120,12 +126,23 @@ namespace Foca
             AppWindow.Closing += AppWindow_Closing;
         }
 
-        private async void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
+        private async void AppWindow_Closing(
+            AppWindow sender,
+            AppWindowClosingEventArgs args)
         {
-            await SettingsManager.SaveAsync(ServiceLocator.Settings, Foca.Core.Paths.GetSettingsFile());
+            _pingCts.Cancel();
+            _isAppWindowClosing = true;
+
+            ServiceLocator.OverlayController.ConnectionChanged -= OnOverlayConnectionChanged;
+
+            await SettingsManager.SaveAsync(
+                ServiceLocator.Settings,
+                Foca.Core.Paths.GetSettingsFile());
         }
 
-        private void AppWindow_Changed(AppWindow sender, AppWindowChangedEventArgs args)
+        private void AppWindow_Changed(
+            AppWindow sender,
+            AppWindowChangedEventArgs args)
         {
             if (!(args.DidPositionChange || args.DidSizeChange))
                 return;
@@ -198,24 +215,6 @@ namespace Foca
             MainNavigationView.IsBackEnabled = PageHost.CanGoBack;
         }
 
-        //private async void FocaRunToggleButton_Tapped(object sender, RoutedEventArgs e)
-        //{
-        //    bool running = await ServiceLocator.OverlayController.TryConnectAsync();
-
-        //    SetFocaRunToggleButtonState(!running);
-
-        //    if (running)
-        //    {
-        //        var result = await ServiceLocator.OverlayController.TryStopOverlay();
-        //        Debug.WriteLine($"TryStopOverlay result: {result}");
-        //    }
-        //    else
-        //    {
-        //        var result = await ServiceLocator.OverlayController.TryLaunchOverlay();
-        //        Debug.WriteLine($"TryLaunchOverlay result: {result}");
-        //    }
-        //}
-
         private void OnOverlayConnectionChanged(bool connected)
             => DispatcherQueue.TryEnqueue(() => SetFocaRunToggleButtonState(connected));
 
@@ -261,6 +260,9 @@ namespace Foca
 
         private void SetFocaRunToggleButtonState(bool isRunning)
         {
+            if (_isAppWindowClosing)
+                return;
+
             var l = Localizer.Get();
 
             if (isRunning)
@@ -280,18 +282,26 @@ namespace Foca
         }
         public async void StartPipePingLoop(CancellationToken cancellationToken = default)
         {
-            while (true)
+            try
             {
-                if (cancellationToken.IsCancellationRequested)
-                    break;
+                while (!cancellationToken.IsCancellationRequested)
+                {
+                    bool running = await ServiceLocator.OverlayController
+                        .TryPingAsync(cancellationToken);
 
-                bool running = await ServiceLocator.OverlayController.TryPingAsync(cancellationToken);
+                    if (cancellationToken.IsCancellationRequested)
+                        break;
 
-                Log.Trace("Pinging overlay: pong = " + running);
+                    Log.Trace("Pinging overlay: pong = " + running);
 
-                SetFocaRunToggleButtonState(running);
+                    SetFocaRunToggleButtonState(running);
 
-                await Task.Delay(1000, cancellationToken);
+                    await Task.Delay(1000, cancellationToken);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Expected during shutdown.
             }
         }
 
