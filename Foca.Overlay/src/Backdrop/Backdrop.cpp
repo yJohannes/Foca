@@ -1,5 +1,4 @@
 #include "pch.h"
-//#include <dwmapi.h>
 #include "Backdrop.h"
 
 
@@ -35,12 +34,12 @@ namespace Foca::Backdrop
         DwmExtendFrameIntoClientArea(hwnd, &margins);
 
         COLORREF tint = dark
-            ? Foca::Settings::ParseHexColor(settings.overlay.darkModeColor)
-            : Foca::Settings::ParseHexColor(settings.overlay.lightModeColor);
+            ? Foca::Settings::ParseHexColor(settings.overlay.dark_mode_color)
+            : Foca::Settings::ParseHexColor(settings.overlay.light_mode_color);
 
         auto state = Win32::AccentState::Disabled;
 
-        switch (settings.overlay.backdropMaterial)
+        switch (settings.overlay.backdrop_material)
         {
         case Material::DwmBlur:
             state = Foca::Win32::AccentState::EnableBlurBehind;
@@ -55,7 +54,7 @@ namespace Foca::Backdrop
             break;
         }
 
-        Foca::Win32::CompositionApi::SetAccentPolicy(hwnd, state, tint, settings.overlay.acrylicOpacity);
+        Foca::Win32::CompositionApi::SetAccentPolicy(hwnd, state, tint, settings.overlay.acrylic_opacity);
 		InvalidateRect(hwnd, nullptr, FALSE); // Force a redraw so the overlay color is added.
     }
 }

@@ -7,6 +7,32 @@
 
 namespace Foca::Settings
 {
+    namespace
+    {
+        // Assigned hotkey -> object, no hotkey -> explicit null.
+        json hotkey_to_json(const std::optional<Hotkey>& hotkey)
+        {
+            return hotkey ? json(*hotkey) : json(nullptr);
+        }
+
+        // Key missing -> fallback (default), explicit null -> no hotkey.
+        std::optional<Hotkey> hotkey_from_json(
+            const json& j,
+            const char* key,
+            const std::optional<Hotkey>& fallback)
+        {
+            auto it = j.find(key);
+
+            if (it == j.end())
+                return fallback;
+
+            if (it->is_null())
+                return std::nullopt;
+
+            return it->get<Hotkey>();
+        }
+    }
+
     std::string GetHotkeyString(const Hotkey& hotkey)
     {
         std::string s = "";
@@ -60,10 +86,10 @@ namespace Foca::Settings
         return RGB(r, g, b);
     }
 
+
     //-------------------------------------------------
     // Hotkey
     //-------------------------------------------------
-
 
     void to_json(json& j, const Hotkey& h)
     {
@@ -82,7 +108,7 @@ namespace Foca::Settings
         h.shift = j.value("shift", false);
         h.alt = j.value("alt", false);
         h.win = j.value("win", false);
-        h.key = j.value("key", 0); // no key, 
+        h.key = j.value("key", 0);
     }
 
     //-------------------------------------------------
@@ -92,17 +118,19 @@ namespace Foca::Settings
     void to_json(json& j, const HotkeySettings& h)
     {
         j = {
-            {"quit", h.quit},
-            {"toggleOverlay", h.toggleOverlay},
-            {"toggleClickThrough", h.toggleClickThrough}
+            {"quit", hotkey_to_json(h.quit)},
+            {"toggle_overlay", hotkey_to_json(h.toggle_overlay)},
+            {"toggle_click_through", hotkey_to_json(h.toggle_click_through)}
         };
     }
 
     void from_json(const json& j, HotkeySettings& h)
     {
-        h.quit = j.value("quit", Hotkey{});
-        h.toggleOverlay = j.value("toggleOverlay", Hotkey{});
-        h.toggleClickThrough = j.value("toggleClickThrough", Hotkey{});
+        const HotkeySettings defaults{};
+
+        h.quit = hotkey_from_json(j, "quit", defaults.quit);
+        h.toggle_overlay = hotkey_from_json(j, "toggle_overlay", defaults.toggle_overlay);
+        h.toggle_click_through = hotkey_from_json(j, "toggle_click_through", defaults.toggle_click_through);
     }
 
     //-------------------------------------------------
@@ -115,9 +143,9 @@ namespace Foca::Settings
             {"hotkeys", s.hotkeys},
             {"language", s.language},
             {"theme", s.theme},
-            {"launchOnStartup", s.launchOnStartup},
-            {"autoCheckForUpdates", s.autoCheckForUpdates},
-            {"autoUpdate", s.autoUpdate}
+            {"launch_on_startup", s.launch_on_startup},
+            {"auto_check_for_updates", s.auto_check_for_updates},
+            {"auto_update", s.auto_update}
         };
     }
 
@@ -126,9 +154,9 @@ namespace Foca::Settings
         s.hotkeys = j.value("hotkeys", HotkeySettings{});
         s.language = j.value("language", std::string("en-US"));
         s.theme = j.value("theme", Foca::Theme::Mode::System);
-        s.launchOnStartup = j.value("launchOnStartup", false);
-        s.autoCheckForUpdates = j.value("autoCheckForUpdates", true);
-        s.autoUpdate = j.value("autoUpdate", true);
+        s.launch_on_startup = j.value("launch_on_startup", false);
+        s.auto_check_for_updates = j.value("auto_check_for_updates", true);
+        s.auto_update = j.value("auto_update", true);
     }
 
     //-------------------------------------------------
@@ -160,25 +188,25 @@ namespace Foca::Settings
     void to_json(json& j, const OverlaySettings& s)
     {
         j = {
-            {"backdropMaterial", s.backdropMaterial},
-            {"acrylicOpacity", s.acrylicOpacity},
-            {"overlayOpacity", s.overlayOpacity},
+            {"backdrop_material", s.backdrop_material},
+            {"acrylic_opacity", s.acrylic_opacity},
+            {"overlay_opacity", s.overlay_opacity},
             {"theme", s.theme},
-            {"darkModeColor", s.darkModeColor},
-            {"lightModeColor", s.lightModeColor},
-            {"clickThrough", s.clickThrough}
+            {"dark_mode_color", s.dark_mode_color},
+            {"light_mode_color", s.light_mode_color},
+            {"click_through", s.click_through}
         };
     }
 
     void from_json(const json& j, OverlaySettings& s)
     {
-        s.backdropMaterial = j.value("backdropMaterial", Foca::Backdrop::Material::Acrylic);
-        s.acrylicOpacity = j.value("acrylicOpacity", 50);
-        s.overlayOpacity = j.value("overlayOpacity", 50);
+        s.backdrop_material = j.value("backdrop_material", Foca::Backdrop::Material::Acrylic);
+        s.acrylic_opacity = j.value("acrylic_opacity", 50);
+        s.overlay_opacity = j.value("overlay_opacity", 50);
         s.theme = j.value("theme", Foca::Theme::Mode::System);
-        s.darkModeColor = j.value("darkModeColor", "#000000");
-        s.lightModeColor = j.value("lightModeColor", "#FFFFFF");
-        s.clickThrough = j.value("clickThrough", true);
+        s.dark_mode_color = j.value("dark_mode_color", "#000000");
+        s.light_mode_color = j.value("light_mode_color", "#FFFFFF");
+        s.click_through = j.value("click_through", true);
     }
 
     //-------------------------------------------------

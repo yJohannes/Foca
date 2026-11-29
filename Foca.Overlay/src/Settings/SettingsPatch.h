@@ -1,6 +1,7 @@
 #pragma once
 
 #include <optional>
+#include <string>
 
 #include "nlohmann/json.hpp"
 
@@ -16,29 +17,28 @@ namespace Foca::Settings
 
     struct OverlaySettingsPatch
     {
-        std::optional<Foca::Backdrop::Material> backdropMaterial;
-        std::optional<int> acrylicOpacity;
-        std::optional<int> overlayOpacity;
+        std::optional<Foca::Backdrop::Material> backdrop_material;
+        std::optional<int> acrylic_opacity;
+        std::optional<int> overlay_opacity;
         std::optional<Foca::Theme::Mode> theme;
-        std::optional<std::string> darkModeColor;
-        std::optional<std::string> lightModeColor;
-        std::optional<bool> clickThrough;
+        std::optional<std::string> dark_mode_color;
+        std::optional<std::string> light_mode_color;
+        std::optional<bool> click_through;
     };
 
-    struct HotkeyPatch
+    // A hotkey is replaced as a whole.
+    // hotkey has a value -> replace, empty -> remove the hotkey.
+    struct HotkeyChange
     {
-        std::optional<bool> ctrl;
-        std::optional<bool> shift;
-        std::optional<bool> alt;
-        std::optional<bool> win;
-        std::optional<int> key;
+        std::optional<Hotkey> hotkey;
     };
 
     struct HotkeySettingsPatch
     {
-        std::optional<HotkeyPatch> quit;
-        std::optional<HotkeyPatch> toggleOverlay;
-        std::optional<HotkeyPatch> toggleClickThrough;
+        // Empty optional = key absent from the patch = leave unchanged.
+        std::optional<HotkeyChange> quit;
+        std::optional<HotkeyChange> toggle_overlay;
+        std::optional<HotkeyChange> toggle_click_through;
     };
 
     struct SystemSettingsPatch
@@ -48,9 +48,9 @@ namespace Foca::Settings
         std::optional<std::string> language;
         std::optional<Foca::Theme::Mode> theme;
 
-        std::optional<bool> launchOnStartup;
-        std::optional<bool> autoCheckForUpdates;
-        std::optional<bool> autoUpdate;
+        std::optional<bool> launch_on_startup;
+        std::optional<bool> auto_check_for_updates;
+        std::optional<bool> auto_update;
     };
 
     struct WindowSettingsPatch
@@ -70,10 +70,8 @@ namespace Foca::Settings
 
 
     void from_json(const json& j, OverlaySettingsPatch& p);
-    void from_json(const json& j, HotkeyPatch& p);
     void from_json(const json& j, HotkeySettingsPatch& p);
     void from_json(const json& j, SystemSettingsPatch& p);
-    void from_json(const json& j, SettingsPatch& p);
     void from_json(const json& j, WindowSettingsPatch& p);
     void from_json(const json& j, SettingsPatch& p);
 }

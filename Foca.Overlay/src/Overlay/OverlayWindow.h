@@ -22,7 +22,7 @@ namespace Foca::Overlay
         OverlayWindow(const OverlayWindow&) = delete;
         OverlayWindow& operator=(const OverlayWindow&) = delete;
 
-        bool Create(HINSTANCE hInstance);
+        bool Create(HINSTANCE instance);
         int RunMessageLoop();
 
         bool StartRpc();                       // call once the window exists (replaces pipeServer.Start())

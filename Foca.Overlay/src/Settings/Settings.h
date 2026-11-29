@@ -1,8 +1,10 @@
 #pragma once
 
+#include <optional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
-#include <stdexcept>
+#include <utility>
 
 #include <windows.h>
 
@@ -14,112 +16,112 @@
 
 namespace Foca::Backdrop
 {
-	NLOHMANN_JSON_SERIALIZE_ENUM(
-		Material,
-		{
-			{Material::Acrylic, "acrylic"},
-			{Material::DwmBlur, "dwmBlur"},
-			{Material::Opaque,  "opaque"},
-		})
+    NLOHMANN_JSON_SERIALIZE_ENUM(
+        Material,
+        {
+            {Material::Acrylic, "acrylic"},
+            {Material::DwmBlur, "dwm_blur"},
+            {Material::Opaque,  "opaque"},
+        })
 }
 
 namespace Foca::Theme
 {
-	NLOHMANN_JSON_SERIALIZE_ENUM(
-		Mode,
-		{
-			{Mode::System, "system"},
-			{Mode::Light,  "light"},
-			{Mode::Dark,   "dark"},
-		})
+    NLOHMANN_JSON_SERIALIZE_ENUM(
+        Mode,
+        {
+            {Mode::System, "system"},
+            {Mode::Light,  "light"},
+            {Mode::Dark,   "dark"},
+        })
 }
 
 
 namespace Foca::Settings
 {
-	using json = nlohmann::json;
+    using json = nlohmann::json;
 
-	struct OverlaySettings
-	{
-		Foca::Backdrop::Material backdropMaterial = Foca::Backdrop::Material::Opaque;
+    struct OverlaySettings
+    {
+        Foca::Backdrop::Material backdrop_material = Foca::Backdrop::Material::Opaque;
 
-		int acrylicOpacity = 50;
-		int overlayOpacity = 30;
+        int acrylic_opacity = 50;
+        int overlay_opacity = 30;
 
-		Foca::Theme::Mode theme = Foca::Theme::Mode::System;
+        Foca::Theme::Mode theme = Foca::Theme::Mode::System;
 
-		std::string darkModeColor = "#333333";
-		std::string lightModeColor = "#000000";
+        std::string dark_mode_color = "#333333";
+        std::string light_mode_color = "#000000";
 
-		bool clickThrough = true;
-	};
+        bool click_through = true;
+    };
 
-	struct Hotkey
-	{
-		bool ctrl{};
-		bool shift{};
-		bool alt{};
-		bool win{};
-		int key;
-	};
+    struct Hotkey
+    {
+        bool ctrl{};
+        bool shift{};
+        bool alt{};
+        bool win{};
+        int key{};
+    };
 
-	struct HotkeySettings
-	{
-		Hotkey quit = { true, false, true, false, 81 };
-		Hotkey toggleOverlay = { true, false, true, false, 84 };
-		Hotkey toggleClickThrough = { true, false, true, false, 75 };
-	};
+    struct HotkeySettings
+    {
+        // std::nullopt = no hotkey assigned.
+        std::optional<Hotkey> quit = Hotkey{ true, false, true, false, 81 };
+        std::optional<Hotkey> toggle_overlay = Hotkey{ true, false, true, false, 84 };
+        std::optional<Hotkey> toggle_click_through = Hotkey{ true, false, true, false, 75 };
+    };
 
-	struct SystemSettings
-	{
-		HotkeySettings hotkeys;
+    struct SystemSettings
+    {
+        HotkeySettings hotkeys;
 
-		std::string language = "en-US";
+        std::string language = "en-US";
 
-		Foca::Theme::Mode theme = Foca::Theme::Mode::System;
+        Foca::Theme::Mode theme = Foca::Theme::Mode::System;
 
-		bool launchOnStartup = false;
-		bool autoCheckForUpdates = true;
-		bool autoUpdate = true;
-	};
+        bool launch_on_startup = false;
+        bool auto_check_for_updates = true;
+        bool auto_update = true;
+    };
 
-	struct WindowSettings
-	{
-		int x = -1;
-		int y = -1;
-		int width = 1040;
-		int height = 1280;
-	};
+    struct WindowSettings
+    {
+        int x = -1;
+        int y = -1;
+        int width = 1040;
+        int height = 1280;
+    };
 
-	struct Settings
-	{
-		std::string version = "1.0.0";
+    struct Settings
+    {
+        std::string version = "1.0.0";
 
-		OverlaySettings overlay;
-		SystemSettings system;
-		WindowSettings window;
-	};
+        OverlaySettings overlay;
+        SystemSettings system;
+        WindowSettings window;
+    };
 
-	std::pair<UINT, UINT> ParseHotkeyWin(const Hotkey& hotkey);
-	std::string GetHotkeyString(const Hotkey& hotkey);
-	COLORREF ParseHexColor(std::string_view hex);
+    std::pair<UINT, UINT> ParseHotkeyWin(const Hotkey& hotkey);
+    std::string GetHotkeyString(const Hotkey& hotkey);
+    COLORREF ParseHexColor(std::string_view hex);
 
-	void to_json(json& j, const Hotkey& h);
-	void from_json(const json& j, Hotkey& h);
+    void to_json(json& j, const Hotkey& h);
+    void from_json(const json& j, Hotkey& h);
 
-	void to_json(json& j, const HotkeySettings& h);
-	void from_json(const json& j, HotkeySettings& h);
+    void to_json(json& j, const HotkeySettings& h);
+    void from_json(const json& j, HotkeySettings& h);
 
-	void to_json(json& j, const SystemSettings& s);
-	void from_json(const json& j, SystemSettings& s);
+    void to_json(json& j, const SystemSettings& s);
+    void from_json(const json& j, SystemSettings& s);
 
-	void to_json(json& j, const WindowSettings& w);
-	void from_json(const json& j, WindowSettings& w);
+    void to_json(json& j, const WindowSettings& w);
+    void from_json(const json& j, WindowSettings& w);
 
-	void to_json(json& j, const OverlaySettings& s);
-	void from_json(const json& j, OverlaySettings& s);
+    void to_json(json& j, const OverlaySettings& s);
+    void from_json(const json& j, OverlaySettings& s);
 
-	void to_json(json& j, const Settings& s);
-	void from_json(const json& j, Settings& s);
-
+    void to_json(json& j, const Settings& s);
+    void from_json(const json& j, Settings& s);
 }

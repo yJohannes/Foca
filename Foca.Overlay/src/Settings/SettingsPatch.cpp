@@ -4,58 +4,56 @@
 
 namespace Foca::Settings
 {
+    namespace
+    {
+        void read_hotkey_change(
+            const json& j,
+            const char* key,
+            std::optional<HotkeyChange>& destination)
+        {
+            auto it = j.find(key);
+
+            if (it == j.end())
+                return; // absent: unchanged
+
+            HotkeyChange change;
+
+            if (!it->is_null())
+                change.hotkey = it->get<Hotkey>(); // object: replace; null: stays empty = remove
+
+            destination = change;
+        }
+    }
+
     void from_json(const json& j, OverlaySettingsPatch& p)
     {
-        if (j.contains("backdropMaterial"))
-            p.backdropMaterial = j["backdropMaterial"].get<Foca::Backdrop::Material>();
+        if (j.contains("backdrop_material"))
+            p.backdrop_material = j["backdrop_material"].get<Foca::Backdrop::Material>();
 
-        if (j.contains("overlayOpacity"))
-            p.overlayOpacity = j["overlayOpacity"].get<int>();
+        if (j.contains("overlay_opacity"))
+            p.overlay_opacity = j["overlay_opacity"].get<int>();
 
-        if (j.contains("acrylicOpacity"))
-            p.acrylicOpacity = j["acrylicOpacity"].get<int>();
+        if (j.contains("acrylic_opacity"))
+            p.acrylic_opacity = j["acrylic_opacity"].get<int>();
 
         if (j.contains("theme"))
             p.theme = j["theme"].get<Foca::Theme::Mode>();
 
-        if (j.contains("darkModeColor"))
-            p.darkModeColor = j["darkModeColor"].get<std::string>();
+        if (j.contains("dark_mode_color"))
+            p.dark_mode_color = j["dark_mode_color"].get<std::string>();
 
-        if (j.contains("lightModeColor"))
-            p.lightModeColor = j["lightModeColor"].get<std::string>();
+        if (j.contains("light_mode_color"))
+            p.light_mode_color = j["light_mode_color"].get<std::string>();
 
-        if (j.contains("clickThrough"))
-            p.clickThrough = j["clickThrough"].get<bool>();
-    }
-
-    void from_json(const json& j, HotkeyPatch& p)
-    {
-        if (j.contains("ctrl"))
-            p.ctrl = j["ctrl"].get<bool>();
-
-        if (j.contains("shift"))
-            p.shift = j["shift"].get<bool>();
-
-        if (j.contains("alt"))
-            p.alt = j["alt"].get<bool>();
-
-        if (j.contains("win"))
-            p.win = j["win"].get<bool>();
-
-        if (j.contains("key"))
-            p.key = j["key"].get<int>();
+        if (j.contains("click_through"))
+            p.click_through = j["click_through"].get<bool>();
     }
 
     void from_json(const json& j, HotkeySettingsPatch& p)
     {
-        if (j.contains("quit"))
-            p.quit = j["quit"].get<HotkeyPatch>();
-
-        if (j.contains("toggleOverlay"))
-            p.toggleOverlay = j["toggleOverlay"].get<HotkeyPatch>();
-
-        if (j.contains("toggleClickThrough"))
-            p.toggleClickThrough = j["toggleClickThrough"].get<HotkeyPatch>();
+        read_hotkey_change(j, "quit", p.quit);
+        read_hotkey_change(j, "toggle_overlay", p.toggle_overlay);
+        read_hotkey_change(j, "toggle_click_through", p.toggle_click_through);
     }
 
     void from_json(const json& j, SystemSettingsPatch& p)
@@ -69,14 +67,14 @@ namespace Foca::Settings
         if (j.contains("theme"))
             p.theme = j["theme"].get<Foca::Theme::Mode>();
 
-        if (j.contains("launchOnStartup"))
-            p.launchOnStartup = j["launchOnStartup"].get<bool>();
+        if (j.contains("launch_on_startup"))
+            p.launch_on_startup = j["launch_on_startup"].get<bool>();
 
-        if (j.contains("autoCheckForUpdates"))
-            p.autoCheckForUpdates = j["autoCheckForUpdates"].get<bool>();
+        if (j.contains("auto_check_for_updates"))
+            p.auto_check_for_updates = j["auto_check_for_updates"].get<bool>();
 
-        if (j.contains("autoUpdate"))
-            p.autoUpdate = j["autoUpdate"].get<bool>();
+        if (j.contains("auto_update"))
+            p.auto_update = j["auto_update"].get<bool>();
     }
 
     void from_json(const json& j, WindowSettingsPatch& p)

@@ -7,22 +7,32 @@
 
 namespace Foca::Settings
 {
+    namespace
+    {
+        void ApplyHotkeyChange(
+            std::optional<Hotkey>& destination,
+            const std::optional<HotkeyChange>& change)
+        {
+            if (change)
+                destination = change->hotkey; // empty = hotkey removed
+        }
+    }
+
     void SettingsSync::Apply(
         Settings& settings,
         const SettingsPatch& patch
     )
     {
-
         if (patch.overlay)
         {
-            const auto& p = *patch.overlay;
-            ApplyIfPresent(settings.overlay.overlayOpacity, p.overlayOpacity);
-            ApplyIfPresent(settings.overlay.backdropMaterial, p.backdropMaterial);
-            ApplyIfPresent(settings.overlay.acrylicOpacity, p.acrylicOpacity);
-            ApplyIfPresent(settings.overlay.theme, p.theme);
-            ApplyIfPresent(settings.overlay.darkModeColor, p.darkModeColor);
-            ApplyIfPresent(settings.overlay.lightModeColor, p.lightModeColor);
-            ApplyIfPresent(settings.overlay.clickThrough, p.clickThrough);
+            const auto& overlay = *patch.overlay;
+            ApplyIfPresent(settings.overlay.overlay_opacity, overlay.overlay_opacity);
+            ApplyIfPresent(settings.overlay.backdrop_material, overlay.backdrop_material);
+            ApplyIfPresent(settings.overlay.acrylic_opacity, overlay.acrylic_opacity);
+            ApplyIfPresent(settings.overlay.theme, overlay.theme);
+            ApplyIfPresent(settings.overlay.dark_mode_color, overlay.dark_mode_color);
+            ApplyIfPresent(settings.overlay.light_mode_color, overlay.light_mode_color);
+            ApplyIfPresent(settings.overlay.click_through, overlay.click_through);
         }
 
         if (patch.system)
@@ -32,35 +42,18 @@ namespace Foca::Settings
             if (system.hotkeys)
             {
                 const auto& hotkeys = *system.hotkeys;
+                auto& target = settings.system.hotkeys;
 
-                if (hotkeys.quit)
-                {
-                    const auto& quit = *hotkeys.quit;
-
-                    ApplyIfPresent(settings.system.hotkeys.quit.win, quit.win);
-                    ApplyIfPresent(settings.system.hotkeys.quit.ctrl, quit.ctrl);
-                    ApplyIfPresent(settings.system.hotkeys.quit.shift, quit.shift);
-                    ApplyIfPresent(settings.system.hotkeys.quit.alt, quit.alt);
-                    ApplyIfPresent(settings.system.hotkeys.quit.key, quit.key);
-                }
-
-                if (hotkeys.toggleOverlay)
-                {
-                    const auto& toggle = *hotkeys.toggleOverlay;
-
-                    ApplyIfPresent(settings.system.hotkeys.toggleOverlay.win, toggle.win);
-                    ApplyIfPresent(settings.system.hotkeys.toggleOverlay.ctrl, toggle.ctrl);
-                    ApplyIfPresent(settings.system.hotkeys.toggleOverlay.shift, toggle.shift);
-                    ApplyIfPresent(settings.system.hotkeys.toggleOverlay.alt, toggle.alt);
-                    ApplyIfPresent(settings.system.hotkeys.toggleOverlay.key, toggle.key);
-                }
+                ApplyHotkeyChange(target.quit, hotkeys.quit);
+                ApplyHotkeyChange(target.toggle_overlay, hotkeys.toggle_overlay);
+                ApplyHotkeyChange(target.toggle_click_through, hotkeys.toggle_click_through);
             }
 
             ApplyIfPresent(settings.system.language, system.language);
             ApplyIfPresent(settings.system.theme, system.theme);
-            ApplyIfPresent(settings.system.launchOnStartup, system.launchOnStartup);
-            ApplyIfPresent(settings.system.autoCheckForUpdates, system.autoCheckForUpdates);
-            ApplyIfPresent(settings.system.autoUpdate, system.autoUpdate);
+            ApplyIfPresent(settings.system.launch_on_startup, system.launch_on_startup);
+            ApplyIfPresent(settings.system.auto_check_for_updates, system.auto_check_for_updates);
+            ApplyIfPresent(settings.system.auto_update, system.auto_update);
         }
     }
 

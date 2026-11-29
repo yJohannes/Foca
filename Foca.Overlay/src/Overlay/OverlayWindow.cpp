@@ -42,16 +42,16 @@ namespace Foca::Overlay
         Services::Shutdown();
     }
 
-    bool OverlayWindow::Create(HINSTANCE hInstance)
+    bool OverlayWindow::Create(HINSTANCE instance)
     {
 
-        hinstance_ = hInstance;
+        hinstance_ = instance;
 
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
         wc.style = CS_HREDRAW | CS_VREDRAW;
         wc.lpfnWndProc = &OverlayWindow::WindowProc;
-        wc.hInstance = hInstance;
+        wc.hInstance = instance;
         wc.hCursor = ::LoadCursorW(nullptr, IDC_ARROW);
         wc.hbrBackground = nullptr; // no opaque brush — would hide the acrylic
         wc.lpszClassName = class_name_;
@@ -69,7 +69,7 @@ namespace Foca::Overlay
         // WS_EX_LAYERED: required for SetLayeredWindowAttributes
         DWORD exStyle = WS_EX_LAYERED
             | WS_EX_NOACTIVATE; //
-        if (settings_.overlay.clickThrough)
+        if (settings_.overlay.click_through)
             exStyle |= WS_EX_TRANSPARENT;
 
         RECT rect = ComputeOverlayRect();
@@ -81,7 +81,7 @@ namespace Foca::Overlay
             WS_POPUP, // borderless: this is a fullscreen overlay, not a normal app window
             rect.left, rect.top,
             rect.right - rect.left, rect.bottom - rect.top,
-            nullptr, nullptr, hInstance,
+            nullptr, nullptr, instance,
             this); // recovered in WindowProc via WM_NCCREATE's CREATESTRUCT
 
         if (!hwnd_)
@@ -165,23 +165,23 @@ namespace Foca::Overlay
         {
             const auto& overlay = *patch.overlay;
 
-            if (overlay.overlayOpacity)
+            if (overlay.overlay_opacity)
                 ApplyLayeredAttributes();
 
-            if (overlay.backdropMaterial ||
+            if (overlay.backdrop_material ||
                 overlay.theme ||
-                overlay.acrylicOpacity)
+                overlay.acrylic_opacity)
                 Backdrop::Apply(hwnd_, settings_);
 
-            if (overlay.darkModeColor ||
-                overlay.lightModeColor)
+            if (overlay.dark_mode_color ||
+                overlay.light_mode_color)
             {
                 Backdrop::Apply(hwnd_, settings_); // test this hasnt applied
                 TriggerRedraw();
             }
 
-            if (overlay.clickThrough)
-                SetClickThrough(settings_.overlay.clickThrough);
+            if (overlay.click_through)
+                SetClickThrough(settings_.overlay.click_through);
         }
 
         if (patch.system)
@@ -193,8 +193,8 @@ namespace Foca::Overlay
                 const auto& hotkeys = *system.hotkeys;
 
                 if (hotkeys.quit ||
-                    hotkeys.toggleClickThrough ||
-                    hotkeys.toggleOverlay)
+                    hotkeys.toggle_click_through ||
+                    hotkeys.toggle_overlay)
                 {
                     ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
                 }
@@ -273,9 +273,9 @@ namespace Foca::Overlay
 
         case WM_PAINT:
         {
-            FOCA_LOG_INFO("WM_PAINT received. Backdrop material: {}", static_cast<int>(settings_.overlay.backdropMaterial));
+            FOCA_LOG_INFO("WM_PAINT received. Backdrop material: {}", static_cast<int>(settings_.overlay.backdrop_material));
 
-            if (settings_.overlay.backdropMaterial == Foca::Backdrop::Material::Acrylic)
+            if (settings_.overlay.backdrop_material == Foca::Backdrop::Material::Acrylic)
             {
                 PAINTSTRUCT ps; // Acrylic is drawn by the accent policy; no GDI painting needed.
                 ::BeginPaint(hwnd, &ps);
@@ -288,8 +288,8 @@ namespace Foca::Overlay
                 settings_.overlay.theme == Foca::Theme::Mode::System && Foca::Theme::SystemTheme::PrefersDarkMode();
 
             COLORREF tint = darkMode
-                ? Foca::Settings::ParseHexColor(settings_.overlay.darkModeColor)
-                : Foca::Settings::ParseHexColor(settings_.overlay.lightModeColor);
+                ? Foca::Settings::ParseHexColor(settings_.overlay.dark_mode_color)
+                : Foca::Settings::ParseHexColor(settings_.overlay.light_mode_color);
 
             PAINTSTRUCT ps;
             HDC hdc = ::BeginPaint(hwnd, &ps);
@@ -347,7 +347,7 @@ namespace Foca::Overlay
 
     void OverlayWindow::ApplySettings() const
     {
-        SetClickThrough(settings_.overlay.clickThrough); // clickThrough
+        SetClickThrough(settings_.overlay.click_through); // clickThrough
 
         Backdrop::Apply(hwnd_, settings_); // backdropMaterial, acrylicOpacity, overlayTheme, darkModeColor, lightModeColor,
 
@@ -392,25 +392,42 @@ namespace Foca::Overlay
     {
         UnregisterHotkeys();
 
-        RegisterHotkey(
-            close_hotkey_id_,
-            settings_.system.hotkeys.quit,
-            "quit");
+        const auto& quit_hotkey = settings_.system.hotkeys.quit;
+        const auto& toggle_hotkey = settings_.system.hotkeys.toggle_overlay;
 
-        RegisterHotkey(
-            toggle_overlay_hotkey_id_,
-            settings_.system.hotkeys.toggleOverlay,
-            "toggle overlay");
+        if (quit_hotkey)
+        {
+            RegisterHotkey(
+                close_hotkey_id_,
+                *quit_hotkey,
+                "quit");
+        }
+
+        if (toggle_hotkey)
+        {
+            RegisterHotkey(
+                toggle_overlay_hotkey_id_,
+                *toggle_hotkey,
+                "toggle overlay");
+        }
     }
 
     void OverlayWindow::UnregisterHotkeys() const
     {
-        if (!::UnregisterHotKey(hwnd_, close_hotkey_id_))
-            FOCA_LOG_WARN("Failed to unregister quit hotkey.");
+        const auto unregister = [this](int id, const char* name)
+        {
+            if (::UnregisterHotKey(hwnd_, id))
+                return;
 
-        if (!::UnregisterHotKey(hwnd_, toggle_overlay_hotkey_id_))
-            FOCA_LOG_WARN("Failed to unregister toggle overlay hotkey.");
+            // Expected when the hotkey was cleared or never registered.
+            if (const auto error = ::GetLastError(); error != ERROR_HOTKEY_NOT_REGISTERED)
+                FOCA_LOG_WARN("Failed to unregister {} hotkey. Error: {}", name, error);
+        };
+
+        unregister(close_hotkey_id_, "quit");
+        unregister(toggle_overlay_hotkey_id_, "toggle overlay");
     }
+
 
     void OverlayWindow::SetClickThrough(bool enabled) const
     {
@@ -430,7 +447,7 @@ namespace Foca::Overlay
         if (!hwnd_)
             return;
 
-        BYTE alpha = static_cast<BYTE>((settings_.overlay.overlayOpacity * 255 + 50) / 100); // Round to nearest integer
+        BYTE alpha = static_cast<BYTE>((settings_.overlay.overlay_opacity * 255 + 50) / 100); // Round to nearest integer
 
         if (!::SetLayeredWindowAttributes(hwnd_, 0, alpha, LWA_ALPHA))
         {
@@ -591,20 +608,20 @@ namespace Foca::Overlay
         {
             const auto& overlay = *patch.overlay;
 
-            if (overlay.overlayOpacity)
+            if (overlay.overlay_opacity)
                 ApplyLayeredAttributes();
 
-            if (overlay.backdropMaterial || overlay.theme || overlay.acrylicOpacity)
+            if (overlay.backdrop_material || overlay.theme || overlay.acrylic_opacity)
                 Backdrop::Apply(hwnd_, settings_);
 
-            if (overlay.darkModeColor || overlay.lightModeColor)
+            if (overlay.dark_mode_color || overlay.light_mode_color)
             {
                 Backdrop::Apply(hwnd_, settings_);
                 TriggerRedraw();
             }
 
-            if (overlay.clickThrough)
-                SetClickThrough(settings_.overlay.clickThrough);
+            if (overlay.click_through)
+                SetClickThrough(settings_.overlay.click_through);
         }
 
         if (patch.system)
@@ -614,7 +631,7 @@ namespace Foca::Overlay
             if (system.hotkeys)
             {
                 const auto& hotkeys = *system.hotkeys;
-                if (hotkeys.quit || hotkeys.toggleClickThrough || hotkeys.toggleOverlay)
+                if (hotkeys.quit || hotkeys.toggle_click_through || hotkeys.toggle_overlay)
                     ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
             }
         }
