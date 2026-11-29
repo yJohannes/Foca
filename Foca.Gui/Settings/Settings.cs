@@ -39,12 +39,12 @@ public static class JsonOptions
 {
     public static readonly JsonSerializerOptions Options = new()
     {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
         WriteIndented = true,
         Converters =
         {
-            new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)
+            new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)
         }
     };
 }
@@ -92,18 +92,6 @@ public sealed class Hotkey
 
     public int Key { get; set; }
 
-    public HotkeyPatch ToPatch()
-    {
-        return new HotkeyPatch
-        {
-            Ctrl = Ctrl,
-            Shift = Shift,
-            Alt = Alt,
-            Win = Win,
-            Key = Key
-        };
-    }
-
     public Foca.Controls.Hotkey ToControlHotkey()
     {
         var virtualKey = (VirtualKey)Key;
@@ -127,24 +115,41 @@ public sealed class Hotkey
             Win = hotkey.Win
         };
     }
+
+    /// <summary>
+    /// Builds a patch entry from the picker's HotkeyChanged value.
+    /// null (hotkey removed) becomes an explicit "clear".
+    /// </summary>
+    public static Optional<Hotkey?> ChangeTo(Foca.Controls.Hotkey? hotkey)
+    {
+        return new Optional<Hotkey?>(
+            hotkey is null ? null : FromControlHotkey(hotkey));
+    }
 }
 
 public sealed class HotkeySettings
 {
-    public Hotkey Quit { get; set; } = new()
+    // null = no hotkey assigned. Always written so a cleared hotkey
+    // isn't replaced by the default on the next load.
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public Hotkey? Quit { get; set; } = new()
     {
         Ctrl = true,
         Alt = true,
         Key = 81
     };
-    public Hotkey ToggleOverlay { get; set; } = new()
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public Hotkey? ToggleOverlay { get; set; } = new()
     {
         Ctrl = true,
         Alt = true,
         Key = 84
     };
 
-    public Hotkey ToggleClickThrough { get; set; } = new()
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public Hotkey? ToggleClickThrough { get; set; } = new()
     {
         Ctrl = true,
         Alt = true,

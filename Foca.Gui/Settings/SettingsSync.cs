@@ -49,23 +49,14 @@ public static class SettingsSync
 
     private static void Apply(HotkeySettings settings, HotkeySettingsPatch patch)
     {
-        if (patch.Quit is not null)
-            Apply(settings.Quit, patch.Quit);
+        if (patch.Quit is { } quit)
+            settings.Quit = quit.Value;
 
-        if (patch.ToggleOverlay is not null)
-            Apply(settings.ToggleOverlay, patch.ToggleOverlay);
+        if (patch.ToggleOverlay is { } toggleOverlay)
+            settings.ToggleOverlay = toggleOverlay.Value;
 
-        if (patch.ToggleClickThrough is not null)
-            Apply(settings.ToggleClickThrough, patch.ToggleClickThrough);
-    }
-
-    private static void Apply(Hotkey settings, HotkeyPatch patch)
-    {
-        ApplyIfPresent(patch.Ctrl, v => settings.Ctrl = v);
-        ApplyIfPresent(patch.Shift, v => settings.Shift = v);
-        ApplyIfPresent(patch.Alt, v => settings.Alt = v);
-        ApplyIfPresent(patch.Win, v => settings.Win = v);
-        ApplyIfPresent(patch.Key, v => settings.Key = v);
+        if (patch.ToggleClickThrough is { } toggleClickThrough)
+            settings.ToggleClickThrough = toggleClickThrough.Value;
     }
 
     private static void ApplyIfPresent<T>(T? value, Action<T> apply) where T : struct

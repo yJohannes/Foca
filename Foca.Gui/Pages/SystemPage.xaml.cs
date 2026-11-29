@@ -1,7 +1,4 @@
-using Foca.Controls;
-using Foca.Core;
-using Foca.Services;
-using Foca.Settings;
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -10,7 +7,6 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
 using Windows.Globalization;
@@ -18,8 +14,13 @@ using Windows.Storage;
 using Windows.Storage.Pickers;
 using Windows.System;
 using WinRT.Interop;
+
 using WinUI3Localizer;
 
+using Foca.Controls;
+using Foca.Core;
+using Foca.Services;
+using Foca.Settings;
 
 namespace Foca.Pages
 {
@@ -37,9 +38,8 @@ namespace Foca.Pages
 
             var s = ServiceLocator.Settings;
 
-
-            QuitHotkeyPicker.SetHotkey(s.System.Hotkeys.Quit.ToControlHotkey());
-            VisibilityHotkeyPicker.SetHotkey(s.System.Hotkeys.ToggleOverlay.ToControlHotkey());
+            QuitHotkeyPicker.SetHotkey(s.System.Hotkeys.Quit?.ToControlHotkey());
+            VisibilityHotkeyPicker.SetHotkey(s.System.Hotkeys.ToggleOverlay?.ToControlHotkey());
 
             foreach (ComboBoxItem item in LanguageComboBox.Items)
             {
@@ -128,33 +128,27 @@ namespace Foca.Pages
             );
         }
 
-        private async void VisibilityHotkeyChanged(object sender, Foca.Controls.Hotkey hotkey)
+        private async void VisibilityHotkeyChanged(object sender, Foca.Controls.Hotkey? hotkey)
         {
-            var hk = Foca.Settings.Hotkey.FromControlHotkey(
-                    hotkey);
-
             await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
                 patch =>
                 {
                     patch.Hotkeys = new HotkeySettingsPatch
                     {
-                        ToggleOverlay = hk.ToPatch()
+                        ToggleOverlay = Foca.Settings.Hotkey.ChangeTo(hotkey)
                     };
                 }
             );
         }
 
-        private async void QuitHotkeyChanged(object sender, Foca.Controls.Hotkey hotkey)
+        private async void QuitHotkeyChanged(object sender, Foca.Controls.Hotkey? hotkey)
         {
-            var hk = Foca.Settings.Hotkey.FromControlHotkey(
-                    hotkey);
-
             await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
                 patch =>
                 {
                     patch.Hotkeys = new HotkeySettingsPatch
                     {
-                        Quit = hk.ToPatch()
+                        Quit = Foca.Settings.Hotkey.ChangeTo(hotkey)
                     };
                 }
             );
