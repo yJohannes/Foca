@@ -11,7 +11,7 @@
 
   <Identity
     Name="b8b5f6e3-31a5-42d7-8a11-fe627c62e338"
-    Publisher="CN=johan"
+    Publisher="CN=Foca, C=FI"
     Version="1.0.0.0" />
 
   <mp:PhoneIdentity PhoneProductId="b8b5f6e3-31a5-42d7-8a11-fe627c62e338" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
@@ -40,7 +40,7 @@
         Description="Foca"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
-        Square44x44Logo="Assets\Square44x44Logo.png">
+        Square44x44Logo="Assets\templogo256.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
         <uap:SplashScreen Image="Assets\SplashScreen.png" />
         <uap:InitialRotationPreference>

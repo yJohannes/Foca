@@ -48,6 +48,9 @@
     <PackageReference Include="WinUI3Localizer" Version="2.3.0" />
   </ItemGroup>
   <ItemGroup>
+    <Content Update="Assets\templogo256.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
     <Content Update="Assets\templogo256.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
