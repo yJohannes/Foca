@@ -33,9 +33,6 @@
     <ClCompile Include="src\Overlay\OverlayWindow.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\IPC\NamedPipeServer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\Settings\SettingsManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
