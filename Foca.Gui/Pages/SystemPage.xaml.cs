@@ -54,19 +54,19 @@ namespace Foca.Pages
             AppLightThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Light;
             AppDarkThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Dark;
 
-            Loaded += async (_, _) => await InitializeStartupSwitch();
+            //Loaded += async (_, _) => await InitializeStartupSwitch();
 
             AutoCheckUpdates.IsEnabled = s.System.AutoCheckForUpdates;
             AutoInstallUpdates.IsEnabled = s.System.AutoUpdate;
         }
 
-        private async Task InitializeStartupSwitch()
-        {
-            _startupTask = await StartupTask.GetAsync("FocaStartup");
+        //private async Task InitializeStartupSwitch()
+        //{
+        //    _startupTask = await StartupTask.GetAsync("FocaStartup");
 
-            LaunchOnStartupSwitch.IsOn =
-                _startupTask.State == StartupTaskState.Enabled;
-        }
+        //    LaunchOnStartupSwitch.IsOn =
+        //        _startupTask.State == StartupTaskState.Enabled;
+        //}
 
         private async void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -162,12 +162,12 @@ namespace Foca.Pages
         }
         private async void LaunchOnStartupSwitch_Toggled(object sender, RoutedEventArgs e)
         {
-            _startupTask ??= await StartupTask.GetAsync("FocaStartup");
+            //    _startupTask ??= await StartupTask.GetAsync("FocaStartup");
 
-            if (LaunchOnStartupSwitch.IsOn)
-                await _startupTask.RequestEnableAsync();
-            else
-                _startupTask.Disable();
+            //    if (LaunchOnStartupSwitch.IsOn)
+            //        await _startupTask.RequestEnableAsync();
+            //    else
+            //        _startupTask.Disable();
         }
 
 

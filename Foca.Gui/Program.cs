@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
+using Microsoft.Windows.ApplicationModel.DynamicDependency;
 
 using Foca;
 
@@ -15,24 +16,42 @@ public class Program
     [STAThread]
     static int Main(string[] args)
     {
-        WinRT.ComWrappersSupport.InitializeComWrappers();
-        bool isRedirect = DecideRedirection();
+        // If the app is not packaged, we need to bootstrap the WinRT environment.
+        // The value 0x00020000 is the version of the Windows SDK that we are targeting
+        bool bootstrapped = false;
 
-        if (!isRedirect)
+        if (!RuntimeHelper.IsPackaged)
         {
-            Application.Start((p) =>
+            Bootstrap.Initialize(0x00020000); // see note below
+            bootstrapped = true;
+        }
+
+        try
+        {
+            WinRT.ComWrappersSupport.InitializeComWrappers();
+            bool isRedirect = DecideRedirection();
+
+            if (!isRedirect)
             {
-                var context = new DispatcherQueueSynchronizationContext(
-                    DispatcherQueue.GetForCurrentThread());
-                SynchronizationContext.SetSynchronizationContext(context);
-                _ = new App();
-            });
+                Application.Start((p) =>
+                {
+                    var context = new DispatcherQueueSynchronizationContext(
+                        DispatcherQueue.GetForCurrentThread());
+                    SynchronizationContext.SetSynchronizationContext(context);
+                    _ = new App();
+                });
+            }
+        }
+        finally
+        {
+            if (bootstrapped)
+                Bootstrap.Shutdown();
         }
 
         return 0;
     }
 
-    private static bool DecideRedirection()
+private static bool DecideRedirection()
     {
         bool isRedirect = false;
         AppActivationArguments args = AppInstance.GetCurrent().GetActivatedEventArgs();

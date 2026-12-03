@@ -1,8 +1,5 @@
 {
   "profiles": {
-    "Foca (Package)": {
-      "commandName": "MsixPackage"
-    },
     "Foca (Unpackaged)": {
       "commandName": "Project"
     }
