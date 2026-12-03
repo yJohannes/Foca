@@ -1,6 +1,6 @@
 #include "pch.h"
-
 #include "App.h"
+#include "resource.h" // IDI_FOCA
 
 #include "Core/Log.h"
 #include "Core/Paths.h"
@@ -85,8 +85,7 @@ namespace Foca
 
     void App::SetupTray()
     {
-        // tray_.SetIcon(::LoadIconW(hinstance_, MAKEINTRESOURCEW(IDI_FOCA)));
-        tray_
+        tray_.SetIcon(::LoadIconW(hinstance_, MAKEINTRESOURCEW(IDI_FOCA)))
             .SetTooltip(L"Foca")
             .SetDefaultAction([this] { OpenSettings(); })
             .AddItem(L"Settings", [this] { OpenSettings(); })
