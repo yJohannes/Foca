@@ -1,0 +1,6 @@
+[submodule "Foca.Gui"]
+	path = Foca.Gui
+	url = https://github.com/yJohannes/Foca.Gui.git
+[submodule "Foca.Overlay"]
+	path = Foca.Overlay
+	url = https://github.com/yJohannes/Foca.Overlay.git
