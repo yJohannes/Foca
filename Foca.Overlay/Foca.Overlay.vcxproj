@@ -111,7 +111,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions); WIN32_LEAN_AND_MEAN; _CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)vendor;$(SolutionDir)vendor/glad/include;$(SolutionDir)vendor/imgui;$(SolutionDir)vendor/imgui/backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;$(ProjectDir)vendor;$(ProjectDir)vendor/glad/include;$(ProjectDir)vendor/imgui;$(ProjectDir)vendor/imgui/backends</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 /external:I"$(ProjectDir)vendor"
  %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
@@ -140,7 +140,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions); WIN32_LEAN_AND_MEAN; _CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(SolutionDir)src;$(SolutionDir)vendor;$(SolutionDir)vendor/glad/include;$(SolutionDir)vendor/imgui;$(SolutionDir)vendor/imgui/backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;$(ProjectDir)vendor;$(ProjectDir)vendor/glad/include;$(ProjectDir)vendor/imgui;$(ProjectDir)vendor/imgui/backends</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 /external:I"$(ProjectDir)vendor"
  %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
