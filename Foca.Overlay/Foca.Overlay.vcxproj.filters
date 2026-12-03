@@ -161,9 +161,6 @@
     <ClInclude Include="src\Overlay\OverlayWindow.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\IPC\NamedPipeServer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="src\Backdrop\Material.h">
       <Filter>Header Files</Filter>
     </ClInclude>
