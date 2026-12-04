@@ -151,16 +151,62 @@ public sealed class OverlayController : IAsyncDisposable
 
     public Task<bool> TryLaunchOverlay(CancellationToken ct = default)
     {
+        string? exe = FindSiblingExe("Foca.Overlay", "Foca.Overlay.exe");
+        if (exe is null)
+        {
+            Log.Error("Overlay exe not found.");
+            return Task.FromResult(false);
+        }
+
         var process = Process.Start(new ProcessStartInfo
         {
-            FileName = @"C:\Dev\Foca\Foca.Overlay\x64\Debug\Foca.Overlay.exe",
-            WorkingDirectory = @"C:\Dev\Foca\Foca.Overlay\x64\Debug",
-            Arguments = "",
+            FileName = exe,
+            WorkingDirectory = Path.GetDirectoryName(exe)!,
             UseShellExecute = false
         });
 
         return Task.FromResult(process != null);
     }
+
+    private static string? FindSiblingExe(string folderName, string exeName)
+    {
+        if (RuntimeHelper.IsPackaged)
+        {
+            // Package layout: AppX\Foca.Gui\ and AppX\Foca.Overlay\ are siblings.
+            string packaged = Path.GetFullPath(
+                Path.Combine(AppContext.BaseDirectory, "..", folderName, exeName));
+            return File.Exists(packaged) ? packaged : null;
+        }
+
+        // Dev: walk up to the solution root, then into the sibling project's output.
+#if DEBUG
+        const string config = "Debug";
+#else
+    const string config = "Release";
+#endif
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Foca.slnx")))
+            {
+                string dev = Path.Combine(dir.FullName, folderName, "x64", config, exeName);
+                return File.Exists(dev) ? dev : null;
+            }
+        }
+        return null;
+    }
+
+    //public Task<bool> TryLaunchOverlay(CancellationToken ct = default)
+    //{
+    //    var process = Process.Start(new ProcessStartInfo
+    //    {
+    //        FileName = @"C:\Dev\Foca\Foca.Overlay\x64\Debug\Foca.Overlay.exe",
+    //        WorkingDirectory = @"C:\Dev\Foca\Foca.Overlay\x64\Debug",
+    //        Arguments = "",
+    //        UseShellExecute = false
+    //    });
+
+    //    return Task.FromResult(process != null);
+    //}
 
     /// <summary>Asks the overlay to close, the same way the Ctrl+Alt+Q hotkey does.</summary>
     public Task<bool> TryStopOverlay(CancellationToken ct = default)
