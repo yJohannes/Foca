@@ -251,6 +251,7 @@
     <ClInclude Include="src\DebugGui\platform\window.h" />
     <ClInclude Include="src\DebugGui\ui\main_view.h" />
     <ClInclude Include="src\DebugGui\DebugWindowManager.h" />
+    <ClInclude Include="src\GuiLauncher.h" />
     <ClInclude Include="src\Input\InputEvent.h" />
     <ClInclude Include="src\Input\InputManager.h" />
     <ClInclude Include="src\Input\MouseHook.h" />

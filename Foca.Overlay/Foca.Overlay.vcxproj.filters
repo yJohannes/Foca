@@ -326,6 +326,9 @@
     <ClInclude Include="src\TrayIcon.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\GuiLauncher.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="src\DebugGui\platform\imgui.ini" />

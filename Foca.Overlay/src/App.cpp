@@ -4,6 +4,8 @@
 
 #include "Core/Log.h"
 #include "Core/Paths.h"
+#include "GuiLauncher.h"
+
 
 namespace Foca
 {
@@ -121,9 +123,7 @@ namespace Foca
 
     void App::OpenSettings()
     {
-        // Option A: launch the GUI exe (unpackaged WinUI3)
-        // ::ShellExecuteW(nullptr, L"open", L"C:\\Path\\To\\Foca.exe", L"--settings",
-        //                 nullptr, SW_SHOWNORMAL);
+        Foca::LaunchGui();
 
         // Option B: custom protocol registered by the GUI (also works if packaged)
         // ::ShellExecuteW(nullptr, L"open", L"foca://settings", nullptr, nullptr, SW_SHOWNORMAL);
