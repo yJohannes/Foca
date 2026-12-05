@@ -331,10 +331,6 @@
   <ItemGroup>
     <ResourceCompile Include="Foca.Overlay.rc" />
   </ItemGroup>
-  <ItemGroup>
-    <Image Include="..\Foca\Assets\templogo256.png" />
-    <Image Include="icon1.ico" />
-  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
