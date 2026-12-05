@@ -128,4 +128,9 @@
   <ItemGroup>
     <Compile Remove="C:\Users\Johannes\.nuget\packages\microsoft.windowsappsdk.foundation\2.0.20\buildTransitive\..\include\MddBootstrapAutoInitializer.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Update="Assets\foca-logo-black-white.ico">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
 </Project>

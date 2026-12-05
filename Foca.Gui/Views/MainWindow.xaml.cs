@@ -76,6 +76,7 @@ namespace Foca
             SetTitleBar(AppTitleBar);
 
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
+            AppWindow.SetIcon("Assets/foca-logo-black-white.ico");
 
             var s = ServiceLocator.Settings;
 
