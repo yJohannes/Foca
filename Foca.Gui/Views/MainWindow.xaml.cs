@@ -76,7 +76,6 @@ namespace Foca
             SetTitleBar(AppTitleBar);
 
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
-            AppWindow.SetIcon("Assets/templogo256.ico");
 
             var s = ServiceLocator.Settings;
 
