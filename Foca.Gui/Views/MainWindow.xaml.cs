@@ -103,7 +103,7 @@ namespace Foca
                 ));
             }
 
-            ApplyTheme();
+            SetTheme(ServiceLocator.Settings.System.Theme);
         }
 
         private void ConfigureEvents()
@@ -251,11 +251,6 @@ namespace Foca
                 Mode.Dark => ElementTheme.Dark,
                 _ => ElementTheme.Default
             };
-        }
-
-        public void ApplyTheme()
-        {
-            SetTheme(ServiceLocator.Settings.System.Theme);
         }
 
         private void SetFocaRunToggleButtonState(bool isRunning)
