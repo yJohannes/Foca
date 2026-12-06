@@ -55,7 +55,7 @@ namespace Foca
             GlobalHotkeyService.WindowHandle = WindowNative.GetWindowHandle(this);
 
             ConfigureEvents();
-            ConfigureWindow();
+            ConfigureAppWindow();
 
             ServiceLocator.InitOverlayIpc();
 
@@ -70,7 +70,7 @@ namespace Foca
 
         }
 
-        private async void ConfigureWindow()
+        private async void ConfigureAppWindow()
         {
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
