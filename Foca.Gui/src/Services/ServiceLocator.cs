@@ -1,12 +1,12 @@
 ﻿using Foca.IPC;
-using Foca.Views.Controls;
+using Foca.Settings;
+
 
 namespace Foca.Services;
 
 public static class ServiceLocator
 {
-    //public static OverlayController OverlayController { get; } = new("Foca");
-    public static Foca.Settings.AppSettings Settings { get; set; } = new();
+    public static AppSettings Settings { get; set; } = new();
 
     public static OverlayController OverlayController { get; private set; } = null!;
     public static LayerStateService LayerState { get; private set; } = null!;
