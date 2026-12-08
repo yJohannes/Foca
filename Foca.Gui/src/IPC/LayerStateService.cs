@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Threading;
-using System.Text.Json;
 
 using StreamJsonRpc;
 
@@ -32,12 +29,6 @@ public sealed class LayerNotifications
 
     [JsonRpcMethod("layers.changed")]
     public void OnLayersChanged(LayerSnapshot snapshot) => _owner.OnLayersChanged(snapshot);
-
-    //public void OnLayersChanged(LayerSnapshot snapshot)
-    //{
-    //    _owner.OnLayersChanged(snapshot);
-    //}
-
 }
 
 /// <summary>
