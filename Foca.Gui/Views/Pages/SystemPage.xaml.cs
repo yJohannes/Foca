@@ -16,13 +16,11 @@ using Windows.System;
 using WinRT.Interop;
 
 using WinUI3Localizer;
-
-using Foca.Controls;
 using Foca.Core;
 using Foca.Services;
 using Foca.Settings;
 
-namespace Foca.Pages
+namespace Foca.Views.Pages
 {
     /// <summary>
     /// An empty page that can be used on its own or navigated to within a Frame.
@@ -131,7 +129,7 @@ namespace Foca.Pages
             );
         }
 
-        private async void VisibilityHotkeyChanged(object sender, Foca.Controls.Hotkey? hotkey)
+        private async void VisibilityHotkeyChanged(object sender, Controls.Hotkey? hotkey)
         {
             await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
                 patch =>
@@ -144,7 +142,7 @@ namespace Foca.Pages
             );
         }
 
-        private async void QuitHotkeyChanged(object sender, Foca.Controls.Hotkey? hotkey)
+        private async void QuitHotkeyChanged(object sender, Controls.Hotkey? hotkey)
         {
             await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
                 patch =>

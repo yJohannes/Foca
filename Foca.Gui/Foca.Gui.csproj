@@ -48,39 +48,14 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Controls\HotkeyPicker.xaml" />
-    <None Remove="Pages\AboutPage.xaml" />
-    <None Remove="Pages\HomePage.xaml" />
-    <None Remove="Pages\SystemPage.xaml" />
+    <None Remove="Views\Controls\HotkeyPicker.xaml" />
+    <None Remove="Views\Pages\AboutPage.xaml" />
+    <None Remove="Views\Pages\HomePage.xaml" />
+    <None Remove="Views\Pages\SystemPage.xaml" />
     <None Remove="Themes\ThemeResources.xaml" />
   </ItemGroup>
   <ItemGroup>
-    <Page Update="Pages\AboutPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-  </ItemGroup>
-  <ItemGroup>
-    <Page Update="Pages\SystemPage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-  </ItemGroup>
-  <ItemGroup>
-    <Page Update="Pages\LayersPage.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Pages\OverlayPage.xaml">
-      <SubType>Designer</SubType>
-    </Page>
-    <Page Update="Pages\HomePage.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-  </ItemGroup>
-  <ItemGroup>
     <Page Update="Themes\ThemeResources.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
-  </ItemGroup>
-  <ItemGroup>
-    <Page Update="Controls\HotkeyPicker.xaml">
       <Generator>MSBuild:Compile</Generator>
     </Page>
   </ItemGroup>
@@ -132,5 +107,8 @@
     <Content Update="Assets\foca-logo-black-white.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="src\" />
   </ItemGroup>
 </Project>

@@ -15,7 +15,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
 using WinUI3Localizer;
 
-namespace Foca.Pages;
+namespace Foca.Views.Pages;
 
 /// <summary>Picks the accent-filled card for the focused window.</summary>
 public sealed class WindowChipTemplateSelector : DataTemplateSelector

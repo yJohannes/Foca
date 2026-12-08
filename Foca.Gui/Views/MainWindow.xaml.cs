@@ -18,12 +18,11 @@ using WinRT.Interop;
 using WinUI3Localizer;
 
 using Foca.Controls;
+using Foca.Core;
 using Foca.Helpers;
-using Foca.Pages;
 using Foca.Services;
 using Foca.Settings;
-using Foca.Core;
-using Foca.IPC;
+using Foca.Views.Pages;
 
 
 namespace Foca

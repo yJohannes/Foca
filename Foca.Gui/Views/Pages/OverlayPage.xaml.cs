@@ -8,7 +8,7 @@ using Foca.Services;
 using Foca.Settings;
 
 
-namespace Foca.Pages;
+namespace Foca.Views.Pages;
 
 
 public sealed partial class OverlayPage : Page

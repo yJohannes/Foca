@@ -97,7 +97,7 @@
                     <NavigationViewItem
                         l:Uids.Uid="/MainWindow/NavItemHome"
                         x:Name="HomeItem"
-                        Tag="Foca.Pages.HomePage">
+                        Tag="Foca.Views.Pages.HomePage">
                         <NavigationViewItem.Icon>
                             <FontIcon Glyph="&#xE80F;"/>
                         </NavigationViewItem.Icon>
@@ -106,7 +106,7 @@
                     <NavigationViewItem
                         l:Uids.Uid="/MainWindow/NavItemOverlay"
                         x:Name="OverlayItem"
-                        Tag="Foca.Pages.OverlayPage">
+                        Tag="Foca.Views.Pages.OverlayPage">
                         <NavigationViewItem.Icon>
                             <FontIcon Glyph="&#xE7C4;"/>
                         </NavigationViewItem.Icon>
@@ -115,7 +115,7 @@
                     <NavigationViewItem
                         l:Uids.Uid="/MainWindow/NavItemLayers"
                         x:Name="LayersItem"
-                        Tag="Foca.Pages.LayersPage">
+                        Tag="Foca.Views.Pages.LayersPage">
                         <NavigationViewItem.Icon>
                             <FontIcon Glyph="&#xF156;"/>
                         </NavigationViewItem.Icon>
@@ -124,7 +124,7 @@
                     <NavigationViewItem
                         l:Uids.Uid="/MainWindow/NavItemSystem"
                         x:Name="SystemItem"
-                        Tag="Foca.Pages.SystemPage">
+                        Tag="Foca.Views.Pages.SystemPage">
                         <NavigationViewItem.Icon>
                             <SymbolIcon Symbol="Setting"/>
                         </NavigationViewItem.Icon>
