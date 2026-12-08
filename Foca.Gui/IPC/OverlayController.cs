@@ -1,14 +1,14 @@
-﻿using Foca.Core;
-using Foca.Helpers;
-using Foca.Pages;
-using Foca.Services;
-using Foca.Settings;
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Foca.Core;
+using Foca.Helpers;
+using Foca.Services;
+using Foca.Settings;
 
 namespace Foca.IPC;
 

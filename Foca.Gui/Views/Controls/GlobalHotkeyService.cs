@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace Foca.Controls;
+namespace Foca.Views.Controls;
 
 [Flags]
 public enum HotkeyModifiers : uint

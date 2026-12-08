@@ -5,7 +5,7 @@ using WinUI3Localizer;
 
 using Windows.System;
 
-namespace Foca.Controls;
+namespace Foca.Views.Controls;
 
 /// <summary>
 /// Result of validating a hotkey.

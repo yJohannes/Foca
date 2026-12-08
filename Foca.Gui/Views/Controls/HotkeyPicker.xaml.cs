@@ -8,7 +8,7 @@ using Windows.System;
 using Windows.UI.Core;
 using WinUI3Localizer;
 
-namespace Foca.Controls;
+namespace Foca.Views.Controls;
 
 public sealed partial class HotkeyPicker : UserControl
 {

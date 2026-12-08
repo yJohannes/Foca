@@ -92,11 +92,11 @@ public sealed class Hotkey
 
     public int Key { get; set; }
 
-    public Foca.Controls.Hotkey ToControlHotkey()
+    public Views.Controls.Hotkey ToControlHotkey()
     {
         var virtualKey = (VirtualKey)Key;
-
-        return new Foca.Controls.Hotkey(
+        
+        return new Views.Controls.Hotkey(
             virtualKey,
             Ctrl,
             Shift,
@@ -104,7 +104,7 @@ public sealed class Hotkey
             Win);
     }
 
-    public static Hotkey FromControlHotkey(Foca.Controls.Hotkey hotkey)
+    public static Hotkey FromControlHotkey(Views.Controls.Hotkey hotkey)
     {
         return new Hotkey
         {
@@ -120,7 +120,7 @@ public sealed class Hotkey
     /// Builds a patch entry from the picker's HotkeyChanged value.
     /// null (hotkey removed) becomes an explicit "clear".
     /// </summary>
-    public static Optional<Hotkey?> ChangeTo(Foca.Controls.Hotkey? hotkey)
+    public static Optional<Hotkey?> ChangeTo(Views.Controls.Hotkey? hotkey)
     {
         return new Optional<Hotkey?>(
             hotkey is null ? null : FromControlHotkey(hotkey));

@@ -1,5 +1,5 @@
 ﻿using Foca.IPC;
-using Foca.Controls;
+using Foca.Views.Controls;
 
 namespace Foca.Services;
 

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Windows.System;
 
-namespace Foca.Controls;
+namespace Foca.Views.Controls;
 
 public sealed record Hotkey(
     VirtualKey Key,
