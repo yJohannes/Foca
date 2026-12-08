@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Text.Json;
 
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -32,10 +33,16 @@ namespace Foca
         private readonly Dictionary<Type, NavigationViewItem> _navItems;
 
         private CancellationTokenSource? _saveCts;
+        private Task _saveTask = Task.CompletedTask;
 
+        // Set as soon as shutdown starts. Stops all background work from touching UI/IPC.
         private bool _isAppWindowClosing;
 
+        // Set once shutdown work is done and the window may really close.
+        private bool _isShutdownComplete;
+
         private readonly CancellationTokenSource _pingCts = new();
+        private Task _pingTask = Task.CompletedTask;
 
         public MainWindow()
         {
@@ -66,11 +73,11 @@ namespace Foca
             // Cheap hack to update the FocaRunToggleButton state every second,
             // since we don't have a way to know when the overlay is
             // started/stopped from outside the app.
-            StartPipePingLoop(_pingCts.Token);
+            _pingTask = StartPipePingLoop(_pingCts.Token);
 
         }
 
-        private async void ConfigureAppWindow()
+        private void ConfigureAppWindow()
         {
             ExtendsContentIntoTitleBar = true;
             SetTitleBar(AppTitleBar);
@@ -124,33 +131,119 @@ namespace Foca
 
             AppWindow.Changed += AppWindow_Changed;
             AppWindow.Closing += AppWindow_Closing;
+            this.Closed += MainWindow_Closed;
         }
 
         private async void AppWindow_Closing(
             AppWindow sender,
             AppWindowClosingEventArgs args)
         {
-            _pingCts.Cancel();
+            // Second pass: shutdown work is finished, let the window close.
+            if (_isShutdownComplete)
+                return;
+
+            // Hold the window open until the async shutdown work is done,
+            // otherwise the process can exit mid-save.
+            args.Cancel = true;
+
+            // Ignore repeated close requests while shutdown is already running.
+            if (_isAppWindowClosing)
+                return;
+
             _isAppWindowClosing = true;
 
-            ServiceLocator.OverlayController.ConnectionChanged -= OnOverlayConnectionChanged;
+            // Always leave the Closing event before doing anything else. If every
+            // await below completes synchronously, the code would otherwise run
+            // (and call Close()) re-entrantly inside the event, which makes WinUI
+            // fail fast with 0xC000027B.
+            await Task.Yield();
 
-            await SettingsManager.SaveAsync(
-                ServiceLocator.Settings,
-                Foca.Core.Paths.GetSettingsFile());
+            try
+            {
+                _pingCts.Cancel();
+
+                ServiceLocator.OverlayController.ConnectionChanged -= OnOverlayConnectionChanged;
+                AppWindow.Changed -= AppWindow_Changed;
+
+                // Prevent any pending debounced saves from executing.
+                _saveCts?.Cancel();
+
+                // Let in-flight background work finish (bounded, in case an
+                // IPC call ignores cancellation) so it can't race the final save.
+                using (var timeoutCts = new CancellationTokenSource())
+                {
+                    var timeoutTask = Task.Delay(2000, timeoutCts.Token);
+
+                    await Task.WhenAny(
+                        Task.WhenAll(_pingTask, _saveTask),
+                        timeoutTask);
+
+                    timeoutCts.Cancel();
+                }
+
+                await SettingsManager.SaveAsync(
+                    ServiceLocator.Settings,
+                    Foca.Core.Paths.GetSettingsFile());
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Error during shutdown: {ex}");
+            }
+            finally
+            {
+                _isShutdownComplete = true;
+                CloseWindowDeferred();
+            }
+        }
+
+        // Closes the window from a fresh dispatcher callback, never from inside
+        // a window event handler.
+        private void CloseWindowDeferred()
+        {
+            bool queued = DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+            {
+                try
+                {
+                    Close();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"Failed to close window: {ex}");
+                    Application.Current.Exit();
+                }
+            });
+
+            // Dispatcher is already shut down: nothing left to do but exit.
+            if (!queued)
+                Application.Current.Exit();
+        }
+
+        private void MainWindow_Closed(object sender, WindowEventArgs args)
+        {
+            // Only dispose when nothing can still be using the sources.
+            if (_pingTask.IsCompleted)
+                _pingCts.Dispose();
+
+            _saveCts?.Dispose();
+            _saveCts = null;
         }
 
         private void AppWindow_Changed(
             AppWindow sender,
             AppWindowChangedEventArgs args)
         {
+            if (_isAppWindowClosing)
+                return;
+
             if (!(args.DidPositionChange || args.DidSizeChange))
                 return;
 
             _saveCts?.Cancel();
+            _saveCts?.Dispose();
+
             _saveCts = new CancellationTokenSource();
 
-            _ = SaveWindowSettingsAsync(_saveCts.Token);
+            _saveTask = SaveWindowSettingsAsync(_saveCts.Token);
         }
 
         private async Task SaveWindowSettingsAsync(CancellationToken token)
@@ -159,10 +252,13 @@ namespace Foca
             {
                 await Task.Delay(1000, token);
 
+                if (_isAppWindowClosing || token.IsCancellationRequested)
+                    return;
+
                 var position = AppWindow.Position;
                 var size = AppWindow.ClientSize;
 
-                // Weird ass bug
+                // Weird ass bug / what?
                 if (position.X < -1000 || position.Y < -1000)
                     return;
 
@@ -180,6 +276,9 @@ namespace Foca
                     }
                 };
 
+                if (_isAppWindowClosing || token.IsCancellationRequested)
+                    return;
+
                 if (!await ServiceLocator.OverlayController.SaveAndSendPatch(patch))
                 {
                     Log.Error("Failed to save settings patch");
@@ -188,6 +287,10 @@ namespace Foca
             catch (OperationCanceledException)
             {
                 // Another move/resize occurred.
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to save window settings: {ex}");
             }
         }
 
@@ -220,14 +323,21 @@ namespace Foca
 
         private async void FocaRunToggleButton_Tapped(object sender, RoutedEventArgs e)
         {
-            var overlay = ServiceLocator.OverlayController;
+            try
+            {
+                var overlay = ServiceLocator.OverlayController;
 
-            bool result = overlay.IsConnected
-                ? await overlay.TryStopOverlay()
-                : await overlay.TryLaunchOverlay();
+                bool result = overlay.IsConnected
+                    ? await overlay.TryStopOverlay()
+                    : await overlay.TryLaunchOverlay();
 
-            Debug.WriteLine($"Toggle result: {result}");
-            // No manual state update: the ConnectionChanged event does it.
+                Debug.WriteLine($"Toggle result: {result}");
+                // No manual state update: the ConnectionChanged event does it.
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Failed to toggle overlay: {ex}");
+            }
         }
 
         public void NavigateTo(Type pageType)
@@ -275,7 +385,8 @@ namespace Foca
                 FocaRunToggleButtonIcon.Foreground = new SolidColorBrush(Colors.LimeGreen);
             }
         }
-        public async void StartPipePingLoop(CancellationToken cancellationToken = default)
+
+        public async Task StartPipePingLoop(CancellationToken cancellationToken = default)
         {
             try
             {
@@ -297,6 +408,10 @@ namespace Foca
             catch (OperationCanceledException)
             {
                 // Expected during shutdown.
+            }
+            catch (Exception ex)
+            {
+                Log.Error($"Ping loop failed: {ex}");
             }
         }
 

@@ -1,17 +1,16 @@
-﻿    using Microsoft.UI.Xaml;
-    using System;
-    using System.IO;
-    using System.Runtime.CompilerServices;
-    using System.Threading.Tasks;
-    using Windows.Storage;
-    using WinUI3Localizer;
+﻿using Microsoft.UI.Xaml;
+using System;
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Threading.Tasks;
+using Windows.Storage;
+using WinUI3Localizer;
+using Foca.Core;
+using Foca.Services;
+using Foca.Helpers;
 
-    using Foca;
-    using Foca.Core;
-    using Foca.Services;
 
-
-    namespace Foca
+namespace Foca
     {
         /// <summary>
         /// Provides application-specific behavior to supplement the default Application class.
