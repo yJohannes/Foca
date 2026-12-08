@@ -1,7 +1,6 @@
 ﻿using Microsoft.UI.Xaml;
 using System;
 using System.IO;
-using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
 using Windows.Storage;
 using WinUI3Localizer;
@@ -53,8 +52,7 @@ namespace Foca
 
                 AppDomain.CurrentDomain.ProcessExit += (_, _) =>
                 {
-                    Log.Info("Process exiting.");
-                    Cleanup();
+                    Log.Info("Foca.Gui process exiting.");
                 };
             }
 
@@ -199,10 +197,6 @@ namespace Foca
             private static async Task<DateTimeOffset> GetModifiedDate(IStorageItem file)
             {
                 return (await file.GetBasicPropertiesAsync()).DateModified;
-            }
-
-            private void Cleanup()
-            {
             }
         }
     }

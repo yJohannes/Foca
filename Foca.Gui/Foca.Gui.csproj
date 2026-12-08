@@ -29,6 +29,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Explicitly tell the location of App.xaml; drop the default root-level definition. -->
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Remove="src\App.xaml" />
+    <ApplicationDefinition Include="src\App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.2.251219" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
     <PackageReference Include="CommunityToolkit.WinUI.Media" Version="8.2.251219" />
@@ -47,16 +54,11 @@
     <PublishTrimmed Condition="'$(Configuration)' != 'Debug'">True</PublishTrimmed>
   </PropertyGroup>
   <ItemGroup>
-    <None Remove="Views\Controls\HotkeyPicker.xaml" />
-    <None Remove="Views\Pages\AboutPage.xaml" />
-    <None Remove="Views\Pages\HomePage.xaml" />
-    <None Remove="Views\Pages\SystemPage.xaml" />
-    <None Remove="Themes\ThemeResources.xaml" />
-  </ItemGroup>
-  <ItemGroup>
-    <Page Update="Themes\ThemeResources.xaml">
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
+    <None Remove="src\Views\Controls\HotkeyPicker.xaml" />
+    <None Remove="src\Views\Pages\AboutPage.xaml" />
+    <None Remove="src\Views\Pages\HomePage.xaml" />
+    <None Remove="src\Views\Pages\SystemPage.xaml" />
+    <None Remove="src\Themes\ThemeResources.xaml" />
   </ItemGroup>
   <ItemGroup>
       <Content Include="Strings\**\*.resw">
@@ -102,12 +104,10 @@
   <ItemGroup>
     <Compile Remove="C:\Users\Johannes\.nuget\packages\microsoft.windowsappsdk.foundation\2.0.20\buildTransitive\..\include\MddBootstrapAutoInitializer.cs" />
   </ItemGroup>
+
   <ItemGroup>
     <Content Update="Assets\foca-logo-black-white.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="src\" />
   </ItemGroup>
 </Project>

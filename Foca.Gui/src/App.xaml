@@ -12,7 +12,7 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <!-- Other merged dictionaries here -->
 
-                <ResourceDictionary Source="ms-appx:///Themes/ThemeResources.xaml"/>
+                <ResourceDictionary Source="ms-appx:///src/Themes/ThemeResources.xaml"/>
                 
             </ResourceDictionary.MergedDictionaries>
             <!-- Other app resources here -->
