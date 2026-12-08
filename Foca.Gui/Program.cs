@@ -9,6 +9,7 @@ using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.ApplicationModel.DynamicDependency;
 
 using Foca;
+using Foca.Helpers;
 
 
 public class Program

@@ -1,7 +1,7 @@
 ﻿using System.Runtime.InteropServices;
 using System.Text;
 
-namespace Foca
+namespace Foca.Helpers
 {
     internal static class RuntimeHelper
     {
