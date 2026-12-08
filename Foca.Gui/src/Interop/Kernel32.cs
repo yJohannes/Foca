@@ -1,6 +1,6 @@
 ﻿using System.Runtime.InteropServices;
 
-namespace Foca.Helpers;
+namespace Foca.Interop;
 
 internal static partial class Kernel32
 {

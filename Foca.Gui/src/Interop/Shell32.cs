@@ -2,7 +2,7 @@
 using System.Runtime.InteropServices;
 
 
-namespace Foca.Helpers
+namespace Foca.Interop
 {
     public static class Shell32
     {

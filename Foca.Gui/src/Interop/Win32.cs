@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 
 
-namespace Foca.Helpers
+namespace Foca.Interop
 {
     public static class Win32
     {
