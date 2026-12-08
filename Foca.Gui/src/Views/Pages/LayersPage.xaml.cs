@@ -5,7 +5,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Foca.Core;
-using Foca.IPC;
+using Foca.Ipc;
 using Foca.Models;
 using Foca.Services;
 using Microsoft.UI.Xaml;

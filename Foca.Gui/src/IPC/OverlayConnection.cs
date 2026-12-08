@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using StreamJsonRpc;
 
-namespace Foca.IPC;
+namespace Foca.Ipc;
 
 /// <summary>
 /// The single connection to the overlay: one duplex named pipe speaking JSON-RPC 2.0

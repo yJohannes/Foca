@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using StreamJsonRpc;
 
+using Foca.Ipc;
 
 namespace Foca.Services;
 

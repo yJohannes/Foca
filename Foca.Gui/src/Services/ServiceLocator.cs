@@ -1,4 +1,4 @@
-﻿using Foca.IPC;
+﻿using Foca.Ipc;
 using Foca.Settings;
 
 

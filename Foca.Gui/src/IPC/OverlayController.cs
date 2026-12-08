@@ -10,7 +10,7 @@ using Foca.Helpers;
 using Foca.Services;
 using Foca.Settings;
 
-namespace Foca.IPC;
+namespace Foca.Ipc;
 
 /// <summary>
 /// What the rest of the GUI calls. Thin typed wrappers around JSON-RPC methods on <see cref="OverlayConnection"/>.
