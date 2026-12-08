@@ -221,7 +221,7 @@ namespace Foca.Views.Pages
 
             string json = await File.ReadAllTextAsync(source.Path);
 
-            Settings.Settings importedSettings =
+            Settings.AppSettings importedSettings =
                 SettingsManager.LoadFromJson(json);
 
             await File.WriteAllTextAsync(
@@ -247,7 +247,7 @@ namespace Foca.Views.Pages
                 File.Delete(settingsPath);
             }
 
-            ServiceLocator.Settings = new Settings.Settings();
+            ServiceLocator.Settings = new Settings.AppSettings();
 
             Frame.Navigate(typeof(SystemPage));
 

@@ -4,7 +4,7 @@ namespace Foca.Settings;
 
 public static class SettingsSync
 {
-    public static void Apply(Settings settings, SettingsPatch patch)
+    public static void Apply(AppSettings settings, SettingsPatch patch)
     {
         if (patch.Overlay is not null)
             Apply(settings.Overlay, patch.Overlay);

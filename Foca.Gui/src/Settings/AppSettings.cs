@@ -183,7 +183,7 @@ public sealed class WindowSettings
     public int Height { get; set; } = 1280;
 }
 
-public sealed class Settings
+public sealed class AppSettings
 {
     public string Version { get; set; } = "1.0.0";
 

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 public static class SettingsManager
 {
-    public static async Task SaveAsync(Settings settings, string path)
+    public static async Task SaveAsync(AppSettings settings, string path)
     {
         Log.Info($"Saving settings to '{path}'.");
 
@@ -34,7 +34,7 @@ public static class SettingsManager
     }
 
 
-    public static async Task<Settings> LoadAsync(string path)
+    public static async Task<AppSettings> LoadAsync(string path)
     {
         Log.Info($"Loading settings from '{path}'.");
 
@@ -50,17 +50,17 @@ public static class SettingsManager
                 $"Settings file couldn't be read from '{path}'. Using default settings.",
                 ex);
 
-            return new Settings();
+            return new AppSettings();
         }
 
         return LoadFromJson(json);
     }
 
-    public static Settings LoadFromJson(string json)
+    public static AppSettings LoadFromJson(string json)
     {
         try
         {
-            var settings = JsonSerializer.Deserialize<Settings>(
+            var settings = JsonSerializer.Deserialize<AppSettings>(
                 json,
                 JsonOptions.Options);
 
@@ -80,7 +80,7 @@ public static class SettingsManager
                 "Invalid JSON in settings. Using default settings.",
                 ex);
 
-            return new Settings();
+            return new AppSettings();
         }
     }
 }
