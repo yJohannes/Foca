@@ -197,6 +197,7 @@
     <ClCompile Include="src\Windowing\Layer.cpp" />
     <ClCompile Include="src\Windowing\LayerModel.cpp" />
     <ClCompile Include="src\Windowing\Win32WindowSystem.cpp" />
+    <ClCompile Include="src\Windowing\WindowBlacklist.cpp" />
     <ClCompile Include="src\Windowing\WindowInfo.cpp" />
     <ClCompile Include="src\Windowing\WindowMonitor.cpp" />
     <ClCompile Include="src\Windowing\WindowManager.cpp" />
@@ -239,6 +240,7 @@
     <ClInclude Include="src\Windowing\Utils.h" />
     <ClInclude Include="src\Windowing\Layer.h" />
     <ClInclude Include="src\Windowing\Win32WindowSystem.h" />
+    <ClInclude Include="src\Windowing\WindowBlacklist.h" />
     <ClInclude Include="src\Windowing\WindowInfo.h" />
     <ClInclude Include="src\Windowing\WindowMonitor.h" />
     <ClInclude Include="src\Windowing\Window.h" />
