@@ -39,6 +39,7 @@
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.2.251219" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
     <PackageReference Include="CommunityToolkit.WinUI.Media" Version="8.2.251219" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.1839" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.0.1" />
     <PackageReference Include="StreamJsonRpc" Version="2.26.150" />
@@ -58,7 +59,7 @@
     <None Remove="src\Views\Pages\AboutPage.xaml" />
     <None Remove="src\Views\Pages\HomePage.xaml" />
     <None Remove="src\Views\Pages\SystemPage.xaml" />
-    <None Remove="src\Themes\ThemeResources.xaml" />
+    <None Remove="src\Styles\ThemeResources.xaml" />
   </ItemGroup>
   <ItemGroup>
       <Content Include="Strings\**\*.resw">
