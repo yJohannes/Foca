@@ -41,70 +41,75 @@ namespace Foca::Windowing
     bool WindowFilter::IsUserFacingWindow(HWND hwnd)
     {
         auto reject = [&](std::string_view reason)
-        {
-            FOCA_LOG_TRACE(
-                "Rejected foreground HWND={:#x} for the reason: {}",
-                reinterpret_cast<std::uintptr_t>(hwnd),
-                reason);
+            {
+                FOCA_LOG_TRACE(
+                    "Rejected foreground HWND={:#x} for the reason: {}",
+                    reinterpret_cast<std::uintptr_t>(hwnd),
+                    reason);
 
-            LogWindowInfo(QueryWindowInfo(hwnd));
+                LogWindowInfo(QueryWindowInfo(hwnd));
 
-            FOCA_LOG_TRACE("");
+                FOCA_LOG_TRACE("");
 
-            return false;
-        };
+                return false;
+            };
 
         if (!hwnd || !::IsWindow(hwnd))
-            return reject("Rejected: invalid HWND");
+            return reject("invalid HWND");
+
+        /*
+         * Never accept the desktop or the shell's desktop window (Progman).
+         * WorkerW and friends are handled by the blacklist.
+         */
+        if (hwnd == ::GetDesktopWindow() || hwnd == ::GetShellWindow())
+            return reject("shell/desktop window");
 
         /*
          * Only visible windows are considered user-facing.
          */
         if (!::IsWindowVisible(hwnd))
-            return reject("Rejected: not visible");
+            return reject("not visible");
 
         /*
          * Don't include child windows.
          */
         const auto style = ::GetWindowLongPtrW(hwnd, GWL_STYLE);
         if (style & WS_CHILD)
-            return reject("Rejected: WS_CHILD");
+            return reject("WS_CHILD");
 
         /*
          * Don't include tool/helper windows.
          */
         const auto ex_style = ::GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
         if (ex_style & WS_EX_TOOLWINDOW)
-            return reject("Rejected: WS_EX_TOOLWINDOW");
+            return reject("WS_EX_TOOLWINDOW");
 
         /*
          * THIS COULD CAUSE PROBLEMS WITH CERTAIN APPS.
          * IT WAS ADDED DUE TO BROWSER TOOLTIPS STEALING FOCUS.
          */
         if (ex_style & WS_EX_NOACTIVATE)
-            return reject("Rejected: WS_EX_NOACTIVATE");
+            return reject("WS_EX_NOACTIVATE");
 
         /*
          * Don't include owned popup/helper windows.
          */
-        HWND owner_hwnd = ::GetWindow(hwnd, GW_OWNER);
-        if (owner_hwnd)
+        if (HWND owner_hwnd = ::GetWindow(hwnd, GW_OWNER))
         {
-            reject("");
-
             FOCA_LOG_DEBUG(
-                "Rejected: owner HWND={:#x}",
+                "Owner HWND={:#x}",
                 reinterpret_cast<std::uintptr_t>(owner_hwnd));
 
-            return false;
+            return reject("owned window");
         }
 
         /*
          * Don't include DWM-cloaked windows.
          *
-         * This is useful for windows belonging to applications that are
-         * currently hidden/suspended by the shell or virtual desktop
-         * infrastructure.
+         * This covers suspended UWP apps, windows on other virtual desktops,
+         * and empty ApplicationFrameWindow shells. A UWP app the user is
+         * actually looking at has an uncloaked frame, so frame windows get
+         * no exception here.
          */
         DWORD cloaked = 0;
 
@@ -116,11 +121,8 @@ namespace Foca::Windowing
 
         if (SUCCEEDED(hr) && cloaked)
         {
-            if (!IsApplicationFrameWindow(hwnd))
-            {
-                FOCA_LOG_DEBUG("Rejected: cloaked={} + not ApplicationFrameWindow", cloaked);
-                return reject("owned window");
-            }
+            FOCA_LOG_DEBUG("Cloaked flags={}", cloaked);
+            return reject("DWM-cloaked");
         }
 
         return true;
