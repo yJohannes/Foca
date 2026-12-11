@@ -78,10 +78,6 @@ namespace Foca
 
         SetupTray();
 
-#ifdef _DEBUG
-        debug_window_manager_.Start();
-#endif
-
         return true;
     }
 
@@ -115,9 +111,6 @@ namespace Foca
         }
         shut_down_ = true;
 
-#ifdef _DEBUG
-        debug_window_manager_.Stop();   // signals + joins the GLFW thread
-#endif
         tray_.Stop();
     }
 

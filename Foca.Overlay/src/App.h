@@ -6,9 +6,6 @@
 #include "Overlay/OverlayWindow.h"
 #include "TrayIcon.h"
 
-#ifdef _DEBUG
-#include "DebugGUI/DebugWindowManager.h"
-#endif
 
 namespace Foca
 {
@@ -50,10 +47,5 @@ namespace Foca
         Core::SingleInstance instance_;
         Overlay::OverlayWindow overlay_window_;
         TrayIcon tray_;
-
-#ifdef _DEBUG
-        // Declared last so it is destroyed first.
-        Debug::WindowManager debug_window_manager_;
-#endif
     };
 }

@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Target Name="InitializeSubmodules" BeforeTargets="PrepareForBuild">
+    <Exec Command="git submodule update --init --recursive" WorkingDirectory="$(SolutionDir)" />
+  </Target>
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -18,14 +21,12 @@
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
-
   <PropertyGroup Label="Globals">
     <VcpkgTriplet Condition="'$(Platform)'=='Win32'">x86-windows-static-md</VcpkgTriplet>
     <VcpkgTriplet Condition="'$(Platform)'=='x64'">x64-windows-static-md</VcpkgTriplet>
     <VcpkgTriplet Condition="'$(Platform)'=='ARM'">arm-windows-static-md</VcpkgTriplet>
     <VcpkgTriplet Condition="'$(Platform)'=='ARM64'">arm64-windows-static-md</VcpkgTriplet>
   </PropertyGroup>
-
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -119,7 +120,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions); WIN32_LEAN_AND_MEAN; _CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;$(ProjectDir)vendor;$(ProjectDir)vendor/glad/include;$(ProjectDir)vendor/imgui;$(ProjectDir)vendor/imgui/backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;$(ProjectDir)external;$(ProjectDir)external/spdlog/include</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 /external:I"$(ProjectDir)vendor"
  %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
@@ -148,7 +149,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions); WIN32_LEAN_AND_MEAN; _CRT_SECURE_NO_WARNINGS</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;$(ProjectDir)vendor;$(ProjectDir)vendor/glad/include;$(ProjectDir)vendor/imgui;$(ProjectDir)vendor/imgui/backends</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)src;$(ProjectDir)external;$(ProjectDir)external/spdlog/include</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 /external:I"$(ProjectDir)vendor"
  %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
@@ -174,10 +175,6 @@
     <ClCompile Include="src\Core\Assert.cpp" />
     <ClCompile Include="src\Core\SingleInstance.cpp" />
     <ClCompile Include="src\Core\Paths.cpp" />
-    <ClCompile Include="src\DebugGui\app\application.cpp" />
-    <ClCompile Include="src\DebugGui\platform\window.cpp" />
-    <ClCompile Include="src\DebugGui\ui\main_view.cpp" />
-    <ClCompile Include="src\DebugGui\DebugWindowManager.cpp" />
     <ClCompile Include="src\Input\InputManager.cpp" />
     <ClCompile Include="src\Input\MouseHook.cpp" />
     <ClCompile Include="src\IPC\RpcServer.cpp" />
@@ -207,36 +204,32 @@
     <ClCompile Include="src\Windowing\WindowRegistry.cpp" />
     <ClCompile Include="src\Windowing\WinEventSource.cpp" />
     <ClCompile Include="src\Windowing\ZOrderPlanner.cpp" />
-    <ClCompile Include="vendor\glad\src\gl.c">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="vendor\imgui\backends\imgui_impl_glfw.cpp">
+    <ClCompile Include="external\imgui\backends\imgui_impl_glfw.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Use</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Use</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="vendor\imgui\backends\imgui_impl_opengl3.cpp" />
-    <ClCompile Include="vendor\imgui\imgui.cpp">
+    <ClCompile Include="external\imgui\backends\imgui_impl_opengl3.cpp" />
+    <ClCompile Include="external\imgui\imgui.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="vendor\imgui\imgui_draw.cpp">
+    <ClCompile Include="external\imgui\imgui_draw.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="vendor\imgui\imgui_tables.cpp">
+    <ClCompile Include="external\imgui\imgui_tables.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="vendor\imgui\imgui_widgets.cpp">
+    <ClCompile Include="external\imgui\imgui_widgets.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="vendor\imgui\misc\cpp\imgui_stdlib.cpp">
+    <ClCompile Include="external\imgui\misc\cpp\imgui_stdlib.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="vendor\imgui\misc\fonts\binary_to_compressed_c.cpp">
+    <ClCompile Include="external\imgui\misc\fonts\binary_to_compressed_c.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">NotUsing</PrecompiledHeader>
     </ClCompile>
@@ -247,10 +240,6 @@
     <ClInclude Include="src\App.h" />
     <ClInclude Include="src\Audio.h" />
     <ClInclude Include="src\Core\Assert.h" />
-    <ClInclude Include="src\DebugGui\app\application.h" />
-    <ClInclude Include="src\DebugGui\platform\window.h" />
-    <ClInclude Include="src\DebugGui\ui\main_view.h" />
-    <ClInclude Include="src\DebugGui\DebugWindowManager.h" />
     <ClInclude Include="src\GuiLauncher.h" />
     <ClInclude Include="src\Input\InputEvent.h" />
     <ClInclude Include="src\Input\InputManager.h" />
@@ -288,23 +277,18 @@
     <ClInclude Include="src\Windowing\WindowRegistry.h" />
     <ClInclude Include="src\Windowing\WinEventSource.h" />
     <ClInclude Include="src\Windowing\ZOrderPlanner.h" />
-    <ClInclude Include="vendor\glad\include\glad\gl.h" />
-    <ClInclude Include="vendor\glad\include\KHR\khrplatform.h" />
-    <ClInclude Include="vendor\imgui\backends\imgui_impl_glfw.h" />
-    <ClInclude Include="vendor\imgui\backends\imgui_impl_opengl3.h" />
-    <ClInclude Include="vendor\imgui\imconfig.h" />
-    <ClInclude Include="vendor\imgui\imgui.h" />
-    <ClInclude Include="vendor\imgui\imgui_internal.h" />
-    <ClInclude Include="vendor\imgui\imstb_rectpack.h" />
-    <ClInclude Include="vendor\imgui\imstb_textedit.h" />
-    <ClInclude Include="vendor\imgui\imstb_truetype.h" />
-    <ClInclude Include="vendor\imgui\misc\cpp\imgui_stdlib.h" />
-    <ClInclude Include="vendor\imgui\misc\single_file\imgui_single_file.h" />
-    <ClInclude Include="vendor\nlohmann\json.hpp" />
+    <ClInclude Include="external\imgui\backends\imgui_impl_glfw.h" />
+    <ClInclude Include="external\imgui\backends\imgui_impl_opengl3.h" />
+    <ClInclude Include="external\imgui\imconfig.h" />
+    <ClInclude Include="external\imgui\imgui.h" />
+    <ClInclude Include="external\imgui\imgui_internal.h" />
+    <ClInclude Include="external\imgui\imstb_rectpack.h" />
+    <ClInclude Include="external\imgui\imstb_textedit.h" />
+    <ClInclude Include="external\imgui\imstb_truetype.h" />
+    <ClInclude Include="external\imgui\misc\cpp\imgui_stdlib.h" />
+    <ClInclude Include="external\imgui\misc\single_file\imgui_single_file.h" />
+    <ClInclude Include="external\nlohmann\json.hpp" />
     <ClInclude Include="src\Windowing\WindowFilter.h" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="src\DebugGui\platform\imgui.ini" />
   </ItemGroup>
   <ItemGroup>
     <Font Include="assets\fonts\Inter.ttf">
