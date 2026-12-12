@@ -217,6 +217,7 @@
     <ClInclude Include="src\Input\InputManager.h" />
     <ClInclude Include="src\Input\MouseHook.h" />
     <ClInclude Include="src\Ipc\RpcServer.h" />
+    <ClInclude Include="src\Overlay\Material.h" />
     <ClInclude Include="src\Paths.h" />
     <ClInclude Include="src\pch.h" />
     <ClInclude Include="src\Services.h" />
