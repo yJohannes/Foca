@@ -163,12 +163,10 @@ namespace Foca::Overlay
         {
             const auto& overlay = *patch.overlay;
 
-            if (overlay.overlay_opacity)
-                ApplyLayeredAttributes();
-
-            if (overlay.backdrop_material ||
-                overlay.theme ||
-                overlay.acrylic_opacity)
+            if (overlay.backdrop_material
+                || overlay.theme
+                || overlay.acrylic_opacity
+                || overlay.overlay_opacity)
                 Backdrop::Apply(hwnd_, settings_.overlay);
 
             if (overlay.dark_mode_color ||
@@ -346,9 +344,7 @@ namespace Foca::Overlay
     {
         SetClickThrough(settings_.overlay.click_through); // clickThrough
 
-        Backdrop::Apply(hwnd_, settings_.overlay); // backdropMaterial, acrylicOpacity, overlayTheme, darkModeColor, lightModeColor,
-
-        ApplyLayeredAttributes(); // overlayOpacity
+        Backdrop::Apply(hwnd_, settings_.overlay);
 
         ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
 
@@ -437,19 +433,6 @@ namespace Foca::Overlay
         else
             exStyle &= ~WS_EX_TRANSPARENT;
         ::SetWindowLongPtrW(hwnd_, GWL_EXSTYLE, exStyle);
-    }
-
-    void OverlayWindow::ApplyLayeredAttributes() const
-    {
-        if (!hwnd_)
-            return;
-
-        BYTE alpha = static_cast<BYTE>((settings_.overlay.overlay_opacity * 255 + 50) / 100); // Round to nearest integer
-
-        if (!::SetLayeredWindowAttributes(hwnd_, 0, alpha, LWA_ALPHA))
-        {
-            FOCA_LOG_ERROR("Failed to SetLayeredWindowAttributes.");
-        }
     }
 
 
@@ -605,10 +588,10 @@ namespace Foca::Overlay
         {
             const auto& overlay = *patch.overlay;
 
-            if (overlay.overlay_opacity)
-                ApplyLayeredAttributes();
-
-            if (overlay.backdrop_material || overlay.theme || overlay.acrylic_opacity)
+            if (overlay.backdrop_material
+                || overlay.theme
+                || overlay.acrylic_opacity
+                || overlay.overlay_opacity)
                 Backdrop::Apply(hwnd_, settings_.overlay);
 
             if (overlay.dark_mode_color || overlay.light_mode_color)

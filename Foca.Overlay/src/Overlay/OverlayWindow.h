@@ -46,7 +46,6 @@ namespace Foca::Overlay
         void RegisterHotkeys() const; // MUST BE CALLED INSIDE MESSAGE LOOP !!
         void UnregisterHotkeys() const; // MUST BE CALLED INSIDE MESSAGE LOOP !!
         void SetClickThrough(bool enabled) const;
-        void ApplyLayeredAttributes() const;
 
         void RegisterRpcMethods();
         void PublishLayers();
