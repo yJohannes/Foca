@@ -38,6 +38,5 @@ namespace Foca::Utils
 
         return result;
     }
-
 }
 
