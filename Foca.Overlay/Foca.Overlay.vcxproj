@@ -193,7 +193,7 @@
     <ClCompile Include="src\Core\Log.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Theme\SystemTheme.cpp" />
-    <ClCompile Include="src\TrayIcon.cpp" />
+    <ClCompile Include="src\App\TrayIcon.cpp" />
     <ClCompile Include="src\Win32\CompositionAPI.cpp" />
     <ClCompile Include="src\Windowing\Model\Layer.cpp" />
     <ClCompile Include="src\Windowing\Model\LayerModel.cpp" />
@@ -233,7 +233,7 @@
     <ClInclude Include="src\Theme\Mode.h" />
     <ClInclude Include="src\Core\Paths.h" />
     <ClInclude Include="src\Core\SingleInstance.h" />
-    <ClInclude Include="src\TrayIcon.h" />
+    <ClInclude Include="src\App\TrayIcon.h" />
     <ClInclude Include="src\Utils.h" />
     <ClInclude Include="src\Win32\CompositionAPI.h" />
     <ClInclude Include="src\Windowing\IWindowSystem.h" />
