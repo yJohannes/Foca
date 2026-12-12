@@ -194,7 +194,7 @@
     <ClInclude Include="src\Windowing\Utils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Utils.h">
+    <ClInclude Include="src\Core\Strings.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\Tracking\WindowRegistry.h">

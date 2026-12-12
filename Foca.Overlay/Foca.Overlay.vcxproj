@@ -234,7 +234,7 @@
     <ClInclude Include="src\Core\Paths.h" />
     <ClInclude Include="src\Core\SingleInstance.h" />
     <ClInclude Include="src\App\TrayIcon.h" />
-    <ClInclude Include="src\Utils.h" />
+    <ClInclude Include="src\Core\Strings.h" />
     <ClInclude Include="src\Win32\CompositionAPI.h" />
     <ClInclude Include="src\Windowing\IWindowSystem.h" />
     <ClInclude Include="src\Windowing\Model\LayerModel.h" />

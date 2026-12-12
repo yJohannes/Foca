@@ -4,7 +4,7 @@
 #include <string_view>
 
 
-namespace Foca::Utils
+namespace Foca::Core::Strings
 {
     inline std::string WideToUtf8(std::wstring_view input)
     {
