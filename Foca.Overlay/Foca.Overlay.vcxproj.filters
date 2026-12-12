@@ -239,6 +239,9 @@
     <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\Overlay\Material.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Font Include="assets\fonts\Inter.ttf" />
