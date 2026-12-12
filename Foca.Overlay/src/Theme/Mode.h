@@ -14,7 +14,7 @@ namespace Foca::Theme
 		System = 2
 	};
 
-	bool IsDark(Mode theme)
+	constexpr bool IsDark(Mode theme)
 	{
 		return theme == Foca::Theme::Mode::Dark
 			|| (theme == Foca::Theme::Mode::System
