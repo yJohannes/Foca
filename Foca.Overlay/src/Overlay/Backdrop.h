@@ -20,20 +20,20 @@ namespace Foca::Backdrop
     // Plain, fully-resolved description of how the backdrop should look.
     struct Options
     {
-        bool     use_dark_mode = false;
+		Foca::Theme::Mode theme = Foca::Theme::Mode::System;
         COLORREF light_color = RGB(255, 255, 255);
         COLORREF dark_color = RGB(32, 32, 32);
         Material material = Material::Acrylic;
         Opacity  acrylic_opacity = Opacity{};
 
-        COLORREF TintColor() const { return use_dark_mode ? dark_color : light_color; }
+        COLORREF TintColor() const;
     };
 
     // Fluent builder: chain setters, then Build() or Apply().
     class Builder
     {
     public:
-        Builder& UseDarkMode(bool value) { options_.use_dark_mode = value;   return *this; }
+        Builder& ThemeMode(Foca::Theme::Mode theme) { options_.theme = theme;   return *this; }
         Builder& LightColor(COLORREF color) { options_.light_color = color;     return *this; }
         Builder& DarkColor(COLORREF color) { options_.dark_color = color;      return *this; }
         Builder& BackdropMaterial(Material m) { options_.material = m;            return *this; }

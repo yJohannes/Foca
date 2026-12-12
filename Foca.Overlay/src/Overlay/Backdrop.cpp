@@ -32,14 +32,14 @@ namespace Foca::Backdrop
         }
     }
 
+    COLORREF Options::TintColor() const
+	{
+		return Foca::Theme::IsDark(theme) ? dark_color : light_color;
+	}
+
     Builder& Builder::FromSettings(const Foca::Settings::OverlaySettings& settings)
     {
-        const bool dark =
-            settings.theme == Foca::Theme::Mode::Dark
-            || (settings.theme == Foca::Theme::Mode::System
-                && Foca::Theme::SystemTheme::PrefersDarkMode());
-
-        options_.use_dark_mode = dark;
+        options_.theme = settings.theme;
         options_.light_color = Foca::Settings::ParseHexColor(settings.light_mode_color);
         options_.dark_color = Foca::Settings::ParseHexColor(settings.dark_mode_color);
         options_.material = settings.backdrop_material;
@@ -54,7 +54,7 @@ namespace Foca::Backdrop
 
     void Apply(HWND hwnd, const Options& options)
     {
-        const BOOL dark = options.use_dark_mode ? TRUE : FALSE;
+        const BOOL dark = Foca::Theme::IsDark(options.theme) ? TRUE : FALSE;
         DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
 
         // Extend the frame so the accent policy can paint behind the client area.
