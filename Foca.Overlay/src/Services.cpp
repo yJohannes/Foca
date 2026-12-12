@@ -1,14 +1,12 @@
 #include "pch.h"
-
 #include "Services.h"
 
-#include "pch.h"
 #include <memory>
 
+#include "Audio.h"
 #include "Core/Log.h"
 #include "Input/InputManager.h"
-#include "Windowing/WindowManager.h"
-#include "Audio.h"
+#include "Windowing/Tracking/WindowManager.h"
 
 namespace Foca
 {

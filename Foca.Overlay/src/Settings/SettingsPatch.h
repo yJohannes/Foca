@@ -7,7 +7,7 @@
 
 #include "Settings.h"
 #include "Theme/Mode.h"
-#include "Backdrop/Material.h"
+#include "Overlay/Material.h"
 
 
 namespace Foca::Settings

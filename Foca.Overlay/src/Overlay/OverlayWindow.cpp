@@ -6,12 +6,12 @@
 #include "Services.h"
 #include "Core/Log.h"
 #include "Core/Paths.h"
-#include "Backdrop/Backdrop.h"
 #include "Theme/SystemTheme.h"
 #include "Settings/SettingsManager.h"
 #include "Settings/SettingsSync.h"
-#include "Windowing/Types.h"
-#include "Windowing/ZOrderPlanner.h"
+#include "Windowing/Model/Types.h"
+#include "Windowing/Policy/ZOrderPlanner.h"
+#include "Backdrop.h"
 
 #pragma comment(lib, "Shell32.lib")
 
@@ -346,7 +346,7 @@ namespace Foca::Overlay
     {
         SetClickThrough(settings_.overlay.click_through); // clickThrough
 
-        Backdrop::Apply(hwnd_, settings_); // backdropMaterial, acrylicOpacity, overlayTheme, darkModeColor, lightModeColor,
+        Backdrop::Apply(hwnd_, settings_.overlay); // backdropMaterial, acrylicOpacity, overlayTheme, darkModeColor, lightModeColor,
 
         ApplyLayeredAttributes(); // overlayOpacity
 
@@ -609,11 +609,11 @@ namespace Foca::Overlay
                 ApplyLayeredAttributes();
 
             if (overlay.backdrop_material || overlay.theme || overlay.acrylic_opacity)
-                Backdrop::Apply(hwnd_, settings_);
+                Backdrop::Apply(hwnd_, settings_.overlay);
 
             if (overlay.dark_mode_color || overlay.light_mode_color)
             {
-                Backdrop::Apply(hwnd_, settings_);
+                Backdrop::Apply(hwnd_, settings_.overlay);
                 TriggerRedraw();
             }
 
