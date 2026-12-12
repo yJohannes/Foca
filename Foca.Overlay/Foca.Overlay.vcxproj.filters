@@ -69,7 +69,7 @@
     <ClCompile Include="src\Input\InputManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Services.cpp">
+    <ClCompile Include="src\App\Services.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Audio.cpp">
@@ -176,7 +176,7 @@
     <ClInclude Include="src\Input\InputManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Services.h">
+    <ClInclude Include="src\App\Services.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="external\nlohmann\json.hpp">
