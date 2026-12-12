@@ -6,6 +6,7 @@
 #include "Services.h"
 #include "Core/Log.h"
 #include "Core/Paths.h"
+#include "Core/Color.h"
 #include "Theme/SystemTheme.h"
 #include "Settings/SettingsManager.h"
 #include "Settings/SettingsSync.h"
@@ -283,8 +284,8 @@ namespace Foca::Overlay
                 settings_.overlay.theme == Foca::Theme::Mode::System && Foca::Theme::SystemTheme::PrefersDarkMode();
 
             COLORREF tint = darkMode
-                ? Foca::Settings::ParseHexColor(settings_.overlay.dark_mode_color)
-                : Foca::Settings::ParseHexColor(settings_.overlay.light_mode_color);
+                ? Foca::Core::ParseHexColor(settings_.overlay.dark_mode_color)
+                : Foca::Core::ParseHexColor(settings_.overlay.light_mode_color);
 
             PAINTSTRUCT ps;
             HDC hdc = ::BeginPaint(hwnd, &ps);

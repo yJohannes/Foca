@@ -173,6 +173,7 @@
     <ClCompile Include="src\App.cpp" />
     <ClCompile Include="src\Audio.cpp" />
     <ClCompile Include="src\Core\Assert.cpp" />
+    <ClCompile Include="src\Core\Color.cpp" />
     <ClCompile Include="src\Core\SingleInstance.cpp" />
     <ClCompile Include="src\Core\Paths.cpp" />
     <ClCompile Include="src\Input\InputManager.cpp" />
@@ -211,6 +212,7 @@
     <ClInclude Include="src\App.h" />
     <ClInclude Include="src\Audio.h" />
     <ClInclude Include="src\Core\Assert.h" />
+    <ClInclude Include="src\Core\Color.h" />
     <ClInclude Include="src\GuiLauncher.h" />
     <ClInclude Include="src\Input\InputEvent.h" />
     <ClInclude Include="src\Input\InputManager.h" />

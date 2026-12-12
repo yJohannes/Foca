@@ -111,6 +111,9 @@
     <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\Core\Color.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Theme\SystemTheme.h">
@@ -240,6 +243,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Overlay\Material.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Core\Color.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

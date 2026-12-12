@@ -4,6 +4,7 @@
 #include "Win32/CompositionApi.h"
 #include "Theme/SystemTheme.h"
 #include "Theme/Mode.h"
+#include "Core/Color.h"
 
 #pragma comment(lib, "dwmapi.lib")
 
@@ -40,8 +41,8 @@ namespace Foca::Backdrop
     Builder& Builder::FromSettings(const Foca::Settings::OverlaySettings& settings)
     {
         options_.theme = settings.theme;
-        options_.light_color = Foca::Settings::ParseHexColor(settings.light_mode_color);
-        options_.dark_color = Foca::Settings::ParseHexColor(settings.dark_mode_color);
+        options_.light_color = Foca::Core::ParseHexColor(settings.light_mode_color);
+        options_.dark_color = Foca::Core::ParseHexColor(settings.dark_mode_color);
         options_.material = settings.backdrop_material;
         options_.acrylic_opacity = settings.acrylic_opacity;
 		options_.backdrop_opacity = settings.overlay_opacity;
@@ -69,7 +70,7 @@ namespace Foca::Backdrop
             options.acrylic_opacity);
 
         ::InvalidateRect(hwnd, nullptr, FALSE); // Force a redraw so the overlay color is applied.
-    
+
         BYTE alpha = static_cast<BYTE>((options.backdrop_opacity * 255 + 50) / 100); // Round to nearest integer
 
         if (!::SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA))
