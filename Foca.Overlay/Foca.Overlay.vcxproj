@@ -198,7 +198,6 @@
     <ClCompile Include="src\Windowing\Model\LayerModel.cpp" />
     <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp" />
     <ClCompile Include="src\Windowing\Win32\Win32WindowSystem.cpp" />
-    <ClCompile Include="src\Windowing\WindowBlacklist.cpp" />
     <ClCompile Include="src\Windowing\Model\WindowInfo.cpp" />
     <ClCompile Include="src\Windowing\Tracking\WindowMonitor.cpp" />
     <ClCompile Include="src\Windowing\Tracking\WindowManager.cpp" />
