@@ -1,5 +1,7 @@
 #include "pch.h"
-#include "Windowing/WindowRegistry.h"
+#include "WindowRegistry.h"
+
+#include "Windowing/Model/WindowInfo.h"
 
 
 namespace Foca::Windowing

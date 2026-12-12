@@ -5,8 +5,8 @@
 
 #include <Windows.h>
 
-#include "LayerModel.h"
-#include "Types.h"
+#include "Windowing/Model/LayerModel.h"
+#include "Windowing/Model/Types.h"
 
 
 namespace Foca::Windowing

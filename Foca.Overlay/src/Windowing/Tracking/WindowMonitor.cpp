@@ -1,5 +1,7 @@
 #include "pch.h"
-#include "Windowing/WindowMonitor.h"
+#include "WindowMonitor.h"
+
+#include "Windowing/Policy/WindowFilter.h"
 
 #pragma comment(lib, "Shell32.lib")
 

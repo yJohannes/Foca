@@ -8,7 +8,7 @@
 
 #include <Windows.h>
 
-#include "Windowing/WindowInfo.h"
+#include "Windowing/Model/WindowInfo.h"
 
 
 namespace Foca::Windowing

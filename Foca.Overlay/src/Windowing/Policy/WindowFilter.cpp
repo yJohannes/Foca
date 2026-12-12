@@ -1,12 +1,12 @@
 #include "pch.h"
-#include "Windowing/WindowFilter.h"
+#include "WindowFilter.h"
 
 #include <string_view>
 
 #include <dwmapi.h>
 
 #include "Core/Log.h"
-#include "Windowing/WindowInfo.h"
+#include "Windowing/Model/WindowInfo.h"
 
 #pragma comment(lib, "user32.lib")
 #pragma comment(lib, "dwmapi.lib")

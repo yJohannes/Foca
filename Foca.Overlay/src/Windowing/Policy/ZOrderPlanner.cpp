@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "ZOrderPlanner.h"
 
+#include "Windowing/Model/LayerModel.h"
+
 
 namespace Foca::Windowing
 {

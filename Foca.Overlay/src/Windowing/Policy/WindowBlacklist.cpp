@@ -1,5 +1,6 @@
 #include "pch.h"
-#include "Windowing/WindowBlacklist.h"
+#include "WindowBlacklist.h"
+
 
 namespace Foca::Windowing
 {

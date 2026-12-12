@@ -8,11 +8,11 @@
 #include <unordered_set>
 #include <vector>
 
-#include "IWindowSystem.h"
-#include "LayerModel.h"
-#include "Types.h"
-#include "WindowMonitor.h"
-#include "ZOrderPlanner.h"
+#include "Windowing/IWindowSystem.h"
+#include "Windowing/Model/LayerModel.h"
+#include "Windowing/Model/Types.h"
+#include "Windowing/Tracking/WindowMonitor.h"
+#include "Windowing/Policy/ZOrderPlanner.h"
 
 
 namespace Foca::Windowing

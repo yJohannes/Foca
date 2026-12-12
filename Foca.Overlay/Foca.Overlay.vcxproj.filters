@@ -54,13 +54,13 @@
     <ClCompile Include="src\pch.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\WindowMonitor.cpp">
+    <ClCompile Include="src\Windowing\Tracking\WindowMonitor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\Layer.cpp">
+    <ClCompile Include="src\Windowing\Model\Layer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\WindowManager.cpp">
+    <ClCompile Include="src\Windowing\Tracking\WindowManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Core\Assert.cpp">
@@ -75,25 +75,25 @@
     <ClCompile Include="src\Audio.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\WindowFilter.cpp">
+    <ClCompile Include="src\Windowing\Policy\WindowFilter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\WindowRegistry.cpp">
+    <ClCompile Include="src\Windowing\Tracking\WindowRegistry.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\WinEventSource.cpp">
+    <ClCompile Include="src\Windowing\Win32\Win32EventSource.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\WindowInfo.cpp">
+    <ClCompile Include="src\Windowing\Model\WindowInfo.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\LayerModel.cpp">
+    <ClCompile Include="src\Windowing\Model\LayerModel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\Win32WindowSystem.cpp">
+    <ClCompile Include="src\Windowing\Win32\Win32WindowSystem.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\ZOrderPlanner.cpp">
+    <ClCompile Include="src\Windowing\Policy\ZOrderPlanner.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Input\MouseHook.cpp">
@@ -109,6 +109,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Windowing\WindowBlacklist.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -155,19 +158,19 @@
     <ClInclude Include="src\pch.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\Types.h">
+    <ClInclude Include="src\Windowing\Model\Types.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\WindowMonitor.h">
+    <ClInclude Include="src\Windowing\Tracking\WindowMonitor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\Layer.h">
+    <ClInclude Include="src\Windowing\Model\Layer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\Window.h">
+    <ClInclude Include="src\Windowing\Model\Window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\WindowManager.h">
+    <ClInclude Include="src\Windowing\Tracking\WindowManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Core\Assert.h">
@@ -188,7 +191,7 @@
     <ClInclude Include="src\Audio.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\WindowFilter.h">
+    <ClInclude Include="src\Windowing\Policy\WindowFilter.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\Utils.h">
@@ -197,25 +200,25 @@
     <ClInclude Include="src\Utils.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\WindowRegistry.h">
+    <ClInclude Include="src\Windowing\Tracking\WindowRegistry.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\WinEventSource.h">
+    <ClInclude Include="src\Windowing\Win32\Win32EventSource.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\WindowInfo.h">
+    <ClInclude Include="src\Windowing\Model\WindowInfo.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\IWindowSystem.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\LayerModel.h">
+    <ClInclude Include="src\Windowing\Model\LayerModel.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\Win32WindowSystem.h">
+    <ClInclude Include="src\Windowing\Win32\Win32WindowSystem.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\ZOrderPlanner.h">
+    <ClInclude Include="src\Windowing\Policy\ZOrderPlanner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Input\InputEvent.h">
@@ -239,7 +242,7 @@
     <ClInclude Include="src\GuiLauncher.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\WindowBlacklist.h">
+    <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>

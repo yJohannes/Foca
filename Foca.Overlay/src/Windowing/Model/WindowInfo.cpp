@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "Windowing/WindowInfo.h"
+#include "Windowing/Model/WindowInfo.h"
 
 #include "Core/Log.h"
 

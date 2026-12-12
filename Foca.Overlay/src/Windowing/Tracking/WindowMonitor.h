@@ -8,10 +8,10 @@
 
 #include <Windows.h>
 
-#include "Windowing/WinEventSource.h"
-#include "Windowing/WindowFilter.h"
-#include "Windowing/WindowInfo.h"
-#include "Windowing/WindowRegistry.h"
+#include "Windowing/Win32/Win32EventSource.h"
+#include "Windowing/Policy/WindowFilter.h"
+#include "Windowing/Model/WindowInfo.h"
+#include "Windowing/Tracking/WindowRegistry.h"
 
 
 namespace Foca::Windowing

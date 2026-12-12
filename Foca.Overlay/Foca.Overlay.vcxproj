@@ -194,17 +194,18 @@
     <ClCompile Include="src\Theme\SystemTheme.cpp" />
     <ClCompile Include="src\TrayIcon.cpp" />
     <ClCompile Include="src\Win32\CompositionAPI.cpp" />
-    <ClCompile Include="src\Windowing\Layer.cpp" />
-    <ClCompile Include="src\Windowing\LayerModel.cpp" />
-    <ClCompile Include="src\Windowing\Win32WindowSystem.cpp" />
+    <ClCompile Include="src\Windowing\Model\Layer.cpp" />
+    <ClCompile Include="src\Windowing\Model\LayerModel.cpp" />
+    <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp" />
+    <ClCompile Include="src\Windowing\Win32\Win32WindowSystem.cpp" />
     <ClCompile Include="src\Windowing\WindowBlacklist.cpp" />
-    <ClCompile Include="src\Windowing\WindowInfo.cpp" />
-    <ClCompile Include="src\Windowing\WindowMonitor.cpp" />
-    <ClCompile Include="src\Windowing\WindowManager.cpp" />
-    <ClCompile Include="src\Windowing\WindowRegistry.cpp" />
-    <ClCompile Include="src\Windowing\WinEventSource.cpp" />
-    <ClCompile Include="src\Windowing\ZOrderPlanner.cpp" />
-    <ClCompile Include="src\Windowing\WindowFilter.cpp" />
+    <ClCompile Include="src\Windowing\Model\WindowInfo.cpp" />
+    <ClCompile Include="src\Windowing\Tracking\WindowMonitor.cpp" />
+    <ClCompile Include="src\Windowing\Tracking\WindowManager.cpp" />
+    <ClCompile Include="src\Windowing\Tracking\WindowRegistry.cpp" />
+    <ClCompile Include="src\Windowing\Win32\Win32EventSource.cpp" />
+    <ClCompile Include="src\Windowing\Policy\ZOrderPlanner.cpp" />
+    <ClCompile Include="src\Windowing\Policy\WindowFilter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h" />
@@ -235,21 +236,21 @@
     <ClInclude Include="src\Utils.h" />
     <ClInclude Include="src\Win32\CompositionAPI.h" />
     <ClInclude Include="src\Windowing\IWindowSystem.h" />
-    <ClInclude Include="src\Windowing\LayerModel.h" />
-    <ClInclude Include="src\Windowing\Types.h" />
+    <ClInclude Include="src\Windowing\Model\LayerModel.h" />
+    <ClInclude Include="src\Windowing\Model\Types.h" />
     <ClInclude Include="src\Windowing\Utils.h" />
-    <ClInclude Include="src\Windowing\Layer.h" />
-    <ClInclude Include="src\Windowing\Win32WindowSystem.h" />
-    <ClInclude Include="src\Windowing\WindowBlacklist.h" />
-    <ClInclude Include="src\Windowing\WindowInfo.h" />
-    <ClInclude Include="src\Windowing\WindowMonitor.h" />
-    <ClInclude Include="src\Windowing\Window.h" />
-    <ClInclude Include="src\Windowing\WindowManager.h" />
-    <ClInclude Include="src\Windowing\WindowRegistry.h" />
-    <ClInclude Include="src\Windowing\WinEventSource.h" />
-    <ClInclude Include="src\Windowing\ZOrderPlanner.h" />
+    <ClInclude Include="src\Windowing\Model\Layer.h" />
+    <ClInclude Include="src\Windowing\Win32\Win32WindowSystem.h" />
+    <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h" />
+    <ClInclude Include="src\Windowing\Model\WindowInfo.h" />
+    <ClInclude Include="src\Windowing\Tracking\WindowMonitor.h" />
+    <ClInclude Include="src\Windowing\Model\Window.h" />
+    <ClInclude Include="src\Windowing\Tracking\WindowManager.h" />
+    <ClInclude Include="src\Windowing\Tracking\WindowRegistry.h" />
+    <ClInclude Include="src\Windowing\Win32\Win32EventSource.h" />
+    <ClInclude Include="src\Windowing\Policy\ZOrderPlanner.h" />
     <ClInclude Include="external\nlohmann\json.hpp" />
-    <ClInclude Include="src\Windowing\WindowFilter.h" />
+    <ClInclude Include="src\Windowing\Policy\WindowFilter.h" />
   </ItemGroup>
   <ItemGroup>
     <Font Include="assets\fonts\Inter.ttf">

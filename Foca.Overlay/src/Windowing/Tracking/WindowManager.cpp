@@ -6,9 +6,10 @@
 
 #include "Core/Log.h"
 #include "Core/Assert.h"
-#include "Types.h"
-#include "Win32WindowSystem.h"
-#include "WindowMonitor.h"
+
+#include "Windowing/Model/Types.h"
+#include "Windowing/Tracking/WindowMonitor.h"
+#include "Windowing/Win32/Win32WindowSystem.h"
 
 
 namespace Foca::Windowing
