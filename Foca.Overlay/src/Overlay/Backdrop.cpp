@@ -55,11 +55,11 @@ namespace Foca::Backdrop
     void Apply(HWND hwnd, const Options& options)
     {
         const BOOL dark = Foca::Theme::IsDark(options.theme) ? TRUE : FALSE;
-        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
+        ::DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
 
         // Extend the frame so the accent policy can paint behind the client area.
         MARGINS margins{ 0, 0, 0, 0 };
-        DwmExtendFrameIntoClientArea(hwnd, &margins);
+        ::DwmExtendFrameIntoClientArea(hwnd, &margins);
 
         Foca::Win32::CompositionApi::SetAccentPolicy(
             hwnd,
