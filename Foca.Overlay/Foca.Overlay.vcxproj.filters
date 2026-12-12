@@ -233,7 +233,7 @@
     <ClInclude Include="src\App\TrayIcon.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\GuiLauncher.h">
+    <ClInclude Include="src\App\GuiLauncher.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h">

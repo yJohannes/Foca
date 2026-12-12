@@ -213,7 +213,7 @@
     <ClInclude Include="src\Core\Audio.h" />
     <ClInclude Include="src\Core\Assert.h" />
     <ClInclude Include="src\Core\Color.h" />
-    <ClInclude Include="src\GuiLauncher.h" />
+    <ClInclude Include="src\App\GuiLauncher.h" />
     <ClInclude Include="src\Input\InputEvent.h" />
     <ClInclude Include="src\Input\InputManager.h" />
     <ClInclude Include="src\Input\MouseHook.h" />
