@@ -2,18 +2,12 @@
 
 #include <Windows.h>
 
-#include <Settings/Settings.h>
+#include "Settings/Settings.h"
+#include "Theme/Mode.h"
 
 
 namespace Foca::Backdrop
 {
-    enum class Material : std::uint8_t
-    {
-        DwmBlur = 0,
-        Acrylic = 1,
-        Opaque = 2
-    };
-
     // Same type as the settings field, so the builder never narrows/widens it.
     using Opacity = decltype(Foca::Settings::OverlaySettings::acrylic_opacity);
 
