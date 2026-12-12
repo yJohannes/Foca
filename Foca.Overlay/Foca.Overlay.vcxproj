@@ -226,7 +226,6 @@
     <ClInclude Include="src\Settings\SettingsManager.h" />
     <ClInclude Include="src\Overlay\OverlayWindow.h" />
     <ClInclude Include="src\Backdrop\Backdrop.h" />
-    <ClInclude Include="src\Backdrop\Material.h" />
     <ClInclude Include="src\Core\Log.h" />
     <ClInclude Include="src\Theme\SystemTheme.h" />
     <ClInclude Include="src\Theme\Mode.h" />

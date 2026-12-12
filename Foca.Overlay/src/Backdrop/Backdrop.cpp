@@ -1,13 +1,11 @@
 #include "pch.h"
 #include "Backdrop.h"
 
-
 #include "Win32/CompositionApi.h"
 #include "Theme/SystemTheme.h"
 #include "Theme/Mode.h"
 
 #pragma comment(lib, "dwmapi.lib")
-
 
 // DWM attributes not always present in older SDK headers.
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
@@ -20,41 +18,81 @@
 
 namespace Foca::Backdrop
 {
-    void Apply(HWND hwnd,const Foca::Settings::Settings& settings)
+    namespace
     {
-		BOOL dark =
-            settings.overlay.theme == Foca::Theme::Mode::Dark
-            || (settings.overlay.theme == Foca::Theme::Mode::System
+        Foca::Win32::AccentState ToAccentState(Material material)
+        {
+            switch (material)
+            {
+            case Material::DwmBlur: return Foca::Win32::AccentState::EnableBlurBehind;
+            case Material::Acrylic: return Foca::Win32::AccentState::EnableAcrylicBlurBehind;
+            case Material::Opaque:
+            default:                return Foca::Win32::AccentState::Disabled;
+            }
+        }
+    }
+
+    Builder& Builder::FromSettings(const Foca::Settings::OverlaySettings& settings)
+    {
+        const bool dark =
+            settings.theme == Foca::Theme::Mode::Dark
+            || (settings.theme == Foca::Theme::Mode::System
                 && Foca::Theme::SystemTheme::PrefersDarkMode());
 
+        options_.use_dark_mode = dark;
+        options_.light_color = Foca::Settings::ParseHexColor(settings.light_mode_color);
+        options_.dark_color = Foca::Settings::ParseHexColor(settings.dark_mode_color);
+        options_.material = settings.backdrop_material;
+        options_.acrylic_opacity = settings.acrylic_opacity;
+        return *this;
+    }
+
+    void Builder::Apply(HWND hwnd) const
+    {
+        Foca::Backdrop::Apply(hwnd, options_);
+    }
+
+    void Apply(HWND hwnd, const Options& options)
+    {
+        const BOOL dark = options.use_dark_mode ? TRUE : FALSE;
         DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, &dark, sizeof(dark));
 
-        // 3. Extend the frame so the accent policy can paint behind the client area.
+        // Extend the frame so the accent policy can paint behind the client area.
         MARGINS margins{ 0, 0, 0, 0 };
         DwmExtendFrameIntoClientArea(hwnd, &margins);
 
-        COLORREF tint = dark
-            ? Foca::Settings::ParseHexColor(settings.overlay.dark_mode_color)
-            : Foca::Settings::ParseHexColor(settings.overlay.light_mode_color);
+        Foca::Win32::CompositionApi::SetAccentPolicy(
+            hwnd,
+            ToAccentState(options.material),
+            options.TintColor(),
+            options.acrylic_opacity);
 
-        auto state = Win32::AccentState::Disabled;
+        InvalidateRect(hwnd, nullptr, FALSE); // Force a redraw so the overlay color is applied.
+    }
 
-        switch (settings.overlay.backdrop_material)
-        {
-        case Material::DwmBlur:
-            state = Foca::Win32::AccentState::EnableBlurBehind;
-            break;
-
-        case Material::Acrylic:
-            state = Foca::Win32::AccentState::EnableAcrylicBlurBehind;
-            break;
-
-        case Material::Opaque:
-            state = Foca::Win32::AccentState::Disabled;
-            break;
-        }
-
-        Foca::Win32::CompositionApi::SetAccentPolicy(hwnd, state, tint, settings.overlay.acrylic_opacity);
-		InvalidateRect(hwnd, nullptr, FALSE); // Force a redraw so the overlay color is added.
+    void Apply(HWND hwnd, const Foca::Settings::OverlaySettings& settings)
+    {
+        Builder().FromSettings(settings).Apply(hwnd);
     }
 }
+
+/* Usage examples:
+
+   // From settings (same behavior as before):
+   Foca::Backdrop::Apply(hwnd, settings);
+
+   // Fully manual:
+   Foca::Backdrop::Builder()
+       .UseDarkMode(true)
+       .LightColor(RGB(245, 245, 245))
+       .DarkColor(RGB(20, 20, 20))
+       .BackdropMaterial(Foca::Backdrop::Material::Acrylic)
+       .AcrylicOpacity(180)
+       .Apply(hwnd);
+
+   // Settings as a base, then override one thing:
+   Foca::Backdrop::Builder()
+       .FromSettings(settings)
+       .BackdropMaterial(Foca::Backdrop::Material::DwmBlur)
+       .Apply(hwnd);
+*/

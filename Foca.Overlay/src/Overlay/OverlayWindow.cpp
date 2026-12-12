@@ -169,12 +169,12 @@ namespace Foca::Overlay
             if (overlay.backdrop_material ||
                 overlay.theme ||
                 overlay.acrylic_opacity)
-                Backdrop::Apply(hwnd_, settings_);
+                Backdrop::Apply(hwnd_, settings_.overlay);
 
             if (overlay.dark_mode_color ||
                 overlay.light_mode_color)
             {
-                Backdrop::Apply(hwnd_, settings_); // test this hasnt applied
+                Backdrop::Apply(hwnd_, settings_.overlay); // test this hasnt applied
                 TriggerRedraw();
             }
 
@@ -262,7 +262,7 @@ namespace Foca::Overlay
                 && ::lstrcmpiW(setting, L"ImmersiveColorSet") == 0
                 && settings_.overlay.theme == Foca::Theme::Mode::System)
             {
-                Backdrop::Apply(hwnd, settings_);
+                Backdrop::Apply(hwnd, settings_.overlay);
             }
 
             return 0;
