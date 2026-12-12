@@ -82,7 +82,7 @@
                 <controls:SettingsCard
                     l:Uids.Uid="/HomePage/OverlayCard"
                     
-                    Tag="Foca.Pages.OverlayPage"
+                    Tag="Foca.Views.Pages.OverlayPage"
                     IsClickEnabled="True"
                     Click="DashboardItemClicked">
 
@@ -95,7 +95,7 @@
                 <controls:SettingsCard
                     l:Uids.Uid="/HomePage/GroupsCard"
                     
-                    Tag="Foca.Pages.LayersPage"
+                    Tag="Foca.Views.Pages.LayersPage"
                     IsClickEnabled="True"
                     Click="DashboardItemClicked">
 
@@ -104,11 +104,11 @@
                     </controls:SettingsCard.HeaderIcon>
 
                 </controls:SettingsCard>
-                
+
                 <controls:SettingsCard
                     l:Uids.Uid="/HomePage/SystemCard"
                     
-                    Tag="Foca.Pages.SystemPage"
+                    Tag="Foca.Views.Pages.SystemPage"
                     IsClickEnabled="True"
                     Click="DashboardItemClicked">
 
@@ -117,7 +117,6 @@
                     </controls:SettingsCard.HeaderIcon>
 
                 </controls:SettingsCard>
-
 
             </StackPanel>
             
