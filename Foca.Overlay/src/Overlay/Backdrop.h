@@ -8,10 +8,8 @@
 
 namespace Foca::Backdrop
 {
-    // Same type as the settings field, so the builder never narrows/widens it.
     using Opacity = decltype(Foca::Settings::OverlaySettings::acrylic_opacity);
 
-    // Plain, fully-resolved description of how the backdrop should look.
     struct Options
     {
 		Foca::Theme::Mode theme = Foca::Theme::Mode::System;
@@ -23,7 +21,6 @@ namespace Foca::Backdrop
         COLORREF TintColor() const;
     };
 
-    // Fluent builder: chain setters, then Build() or Apply().
     class Builder
     {
     public:
@@ -33,7 +30,6 @@ namespace Foca::Backdrop
         Builder& BackdropMaterial(Material m) { options_.material = m;            return *this; }
         Builder& AcrylicOpacity(Opacity value) { options_.acrylic_opacity = value; return *this; }
 
-        // Seeds every field from the app settings (resolves System theme too).
         Builder& FromSettings(const Foca::Settings::OverlaySettings& settings);
 
         Options Build() const { return options_; }
