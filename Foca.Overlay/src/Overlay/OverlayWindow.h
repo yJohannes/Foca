@@ -34,10 +34,6 @@ namespace Foca::Overlay
         LRESULT HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
         RECT ComputeOverlayRect() const;
 
-        bool CreateTrayIcon();
-        void RemoveTrayIcon();
-        void ShowTrayMenu();
-
         void Show() const;
         void Hide() const;
         void TriggerRedraw() const;
