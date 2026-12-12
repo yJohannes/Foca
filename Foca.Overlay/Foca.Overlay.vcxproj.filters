@@ -27,7 +27,7 @@
     <ClCompile Include="src\Core\Log.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Backdrop\Backdrop.cpp">
+    <ClCompile Include="src\Overlay\Backdrop.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Overlay\OverlayWindow.cpp">
@@ -125,7 +125,7 @@
     <ClInclude Include="src\Core\Log.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Backdrop\Backdrop.h">
+    <ClInclude Include="src\Overlay\Backdrop.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Overlay\OverlayWindow.h">
