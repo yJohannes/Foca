@@ -72,7 +72,7 @@
     <ClCompile Include="src\App\Services.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Audio.cpp">
+    <ClCompile Include="src\Audio\Audio.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Windowing\Policy\WindowFilter.cpp">
@@ -185,7 +185,7 @@
     <ClInclude Include="src\Paths.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Audio.h">
+    <ClInclude Include="src\Audio\Audio.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\Policy\WindowFilter.h">

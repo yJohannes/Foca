@@ -6,7 +6,7 @@
 
 #include "Input/InputManager.h"
 #include "Windowing/Tracking/WindowManager.h"
-#include "Audio.h"
+#include "Audio/Audio.h"
 
 namespace Foca
 {
