@@ -2,6 +2,8 @@
 
 #include <cstdint>
 
+#include "SystemTheme.h"
+
 
 namespace Foca::Theme
 {
@@ -11,4 +13,11 @@ namespace Foca::Theme
 		Dark   = 1,
 		System = 2
 	};
+
+	bool IsDark(Mode theme)
+	{
+		return theme == Foca::Theme::Mode::Dark
+			|| (theme == Foca::Theme::Mode::System
+				&& Foca::Theme::SystemTheme::PrefersDarkMode());
+	}
 }
