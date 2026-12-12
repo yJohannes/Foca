@@ -108,9 +108,6 @@
     <ClCompile Include="src\TrayIcon.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\WindowBlacklist.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
