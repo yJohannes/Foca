@@ -7,7 +7,7 @@
 #include <string>
 
 #include "Input/InputManager.h"
-#include "Settings/Settings.h"
+#include "Settings/AppSettings.h"
 #include "Ipc/RpcServer.h"
 
 
@@ -60,7 +60,7 @@ namespace Foca::Overlay
         static constexpr int toggle_overlay_hotkey_id_ = 2;
 
         std::filesystem::path settings_path_;
-        Foca::Settings::Settings settings_;
+        Foca::Settings::AppSettings settings_;
 
         Foca::Input::InputManager input_manager_;
 

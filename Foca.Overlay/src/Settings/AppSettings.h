@@ -94,7 +94,7 @@ namespace Foca::Settings
         int height = 1280;
     };
 
-    struct Settings
+    struct AppSettings
     {
         std::string version = "1.0.0";
 
@@ -122,6 +122,6 @@ namespace Foca::Settings
     void to_json(json& j, const OverlaySettings& s);
     void from_json(const json& j, OverlaySettings& s);
 
-    void to_json(json& j, const Settings& s);
-    void from_json(const json& j, Settings& s);
+    void to_json(json& j, const AppSettings& s);
+    void from_json(const json& j, AppSettings& s);
 }

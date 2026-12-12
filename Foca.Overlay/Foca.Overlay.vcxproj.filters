@@ -36,7 +36,7 @@
     <ClCompile Include="src\Settings\SettingsManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Settings\Settings.cpp">
+    <ClCompile Include="src\Settings\AppSettings.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Settings\SettingsPatch.cpp">
@@ -137,7 +137,7 @@
     <ClInclude Include="src\Settings\SettingsManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Settings\Settings.h">
+    <ClInclude Include="src\Settings\AppSettings.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Settings\SettingsPatch.h">

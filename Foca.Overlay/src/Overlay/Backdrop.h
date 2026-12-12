@@ -2,7 +2,7 @@
 
 #include <Windows.h>
 
-#include "Settings/Settings.h"
+#include "Settings/AppSettings.h"
 #include "Theme/Mode.h"
 
 

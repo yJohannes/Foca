@@ -6,12 +6,12 @@
 
 namespace Foca::Settings
 {
-    struct Settings;
+    struct AppSettings;
 
     class SettingsSync
     {
     public:
-        static void Apply(Settings& settings, const SettingsPatch& delta);
+        static void Apply(AppSettings& settings, const SettingsPatch& delta);
         static SettingsPatch Parse(std::string_view message);
     };
 

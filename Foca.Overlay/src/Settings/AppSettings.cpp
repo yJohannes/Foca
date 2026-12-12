@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "Settings.h"
+#include "AppSettings.h"
 
 #include "Overlay/Material.h"
 #include "Core/Log.h"
@@ -213,7 +213,7 @@ namespace Foca::Settings
     // Settings
     //-------------------------------------------------
 
-    void to_json(json& j, const Settings& s)
+    void to_json(json& j, const AppSettings& s)
     {
         j = {
             {"version", s.version},
@@ -223,7 +223,7 @@ namespace Foca::Settings
         };
     }
 
-    void from_json(const json& j, Settings& s)
+    void from_json(const json& j, AppSettings& s)
     {
         s.version = j.value("version", std::string("1.0.0"));
         s.overlay = j.value("overlay", OverlaySettings{});

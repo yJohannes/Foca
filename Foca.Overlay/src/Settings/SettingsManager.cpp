@@ -7,7 +7,7 @@
 
 namespace Foca::Settings
 {
-    Settings SettingsManager::Load(const std::filesystem::path& path)
+    AppSettings SettingsManager::Load(const std::filesystem::path& path)
     {
         if (!std::filesystem::exists(path))
             return {};
@@ -24,10 +24,10 @@ namespace Foca::Settings
         nlohmann::json j;
         file >> j;  // May throw
 
-        return j.get<Settings>();   // May throw
+        return j.get<AppSettings>();   // May throw
     }
 
-    void SettingsManager::Save(const std::filesystem::path& path, const Settings& settings)
+    void SettingsManager::Save(const std::filesystem::path& path, const AppSettings& settings)
     {
         std::filesystem::create_directories(path.parent_path());
 

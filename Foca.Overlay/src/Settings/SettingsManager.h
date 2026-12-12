@@ -2,7 +2,7 @@
 
 #include <filesystem>
 
-#include "Settings.h"
+#include "AppSettings.h"
 
 
 namespace Foca::Settings
@@ -10,7 +10,7 @@ namespace Foca::Settings
     class SettingsManager
     {
     public:
-        static Settings Load(const std::filesystem::path& path);
-        static void Save(const std::filesystem::path& path, const Settings& settings);
+        static AppSettings Load(const std::filesystem::path& path);
+        static void Save(const std::filesystem::path& path, const AppSettings& settings);
     };
 }

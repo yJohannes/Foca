@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "SettingsSync.h"
 
-#include "Settings.h"
+#include "AppSettings.h"
 #include "Core/Log.h"
 
 
@@ -19,7 +19,7 @@ namespace Foca::Settings
     }
 
     void SettingsSync::Apply(
-        Settings& settings,
+        AppSettings& settings,
         const SettingsPatch& patch
     )
     {

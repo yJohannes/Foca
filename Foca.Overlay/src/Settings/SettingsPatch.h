@@ -5,7 +5,7 @@
 
 #include "nlohmann/json.hpp"
 
-#include "Settings.h"
+#include "AppSettings.h"
 #include "Theme/Mode.h"
 #include "Overlay/Material.h"
 
