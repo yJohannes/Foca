@@ -7,7 +7,7 @@ namespace Foca::Theme::SystemTheme
     bool PrefersDarkMode()
     {
         HKEY hKey;
-        if (RegOpenKeyExW(HKEY_CURRENT_USER,
+        if (::RegOpenKeyExW(HKEY_CURRENT_USER,
                 L"SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
                 0, KEY_READ, &hKey) != ERROR_SUCCESS)
         {
@@ -16,9 +16,9 @@ namespace Foca::Theme::SystemTheme
 
         DWORD value = 1;
         DWORD size  = sizeof(value);
-        RegQueryValueExW(hKey, L"AppsUseLightTheme", nullptr, nullptr,
+        ::RegQueryValueExW(hKey, L"AppsUseLightTheme", nullptr, nullptr,
                           reinterpret_cast<LPBYTE>(&value), &size);
-        RegCloseKey(hKey);
+        ::RegCloseKey(hKey);
 
         return value == 0; // 0 = dark, 1 = light
     }
