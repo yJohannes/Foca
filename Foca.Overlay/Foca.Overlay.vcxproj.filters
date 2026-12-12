@@ -99,7 +99,7 @@
     <ClCompile Include="src\Input\MouseHook.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\IPC\RpcServer.cpp">
+    <ClCompile Include="src\Ipc\RpcServer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\App.cpp">
@@ -227,7 +227,7 @@
     <ClInclude Include="src\Input\MouseHook.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\IPC\RpcServer.h">
+    <ClInclude Include="src\Ipc\RpcServer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="resource.h">

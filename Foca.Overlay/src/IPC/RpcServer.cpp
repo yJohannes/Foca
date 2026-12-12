@@ -9,7 +9,7 @@
 
 #include "Core/Log.h"
 
-namespace Foca::IPC
+namespace Foca::Ipc
 {
     using Json = RpcServer::Json;
 

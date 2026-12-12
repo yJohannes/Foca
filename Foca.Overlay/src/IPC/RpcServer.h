@@ -10,7 +10,7 @@
 #include <windows.h>
 #include <nlohmann/json.hpp>
 
-namespace Foca::IPC
+namespace Foca::Ipc
 {
     /// Minimal JSON-RPC 2.0 server over ONE duplex named pipe (byte mode, "Content-Length: N\r\n\r\n" framing).
     /// Wire-compatible with StreamJsonRpc's HeaderDelimitedMessageHandler on the GUI side.

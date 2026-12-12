@@ -453,7 +453,7 @@ namespace Foca::Overlay
     }
 
 
-    using Json = Foca::IPC::RpcServer::Json;
+    using Json = Foca::Ipc::RpcServer::Json;
 
 
     bool OverlayWindow::StartRpc()

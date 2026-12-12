@@ -8,7 +8,7 @@
 
 #include "Input/InputManager.h"
 #include "Settings/Settings.h"
-#include "IPC/RpcServer.h"
+#include "Ipc/RpcServer.h"
 
 
 namespace Foca::Overlay
@@ -69,7 +69,7 @@ namespace Foca::Overlay
 
         Foca::Input::InputManager input_manager_;
 
-        using Json = Foca::IPC::RpcServer::Json;
+        using Json = Foca::Ipc::RpcServer::Json;
 
         std::mutex snapshot_mutex_;
         Json latest_snapshot_ = { {"rev", 0}, {"focusedLayerId", 0}, {"layers", Json::array()} };
@@ -77,6 +77,6 @@ namespace Foca::Overlay
 
         // Keep this the LAST member: members are destroyed in reverse order, so the pipe thread
         // stops before the rest of the window goes away.
-        Foca::IPC::RpcServer rpc_{ L"Foca" };
+        Foca::Ipc::RpcServer rpc_{ L"Foca" };
     };
 }
