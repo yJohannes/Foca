@@ -9,6 +9,7 @@ using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.ApplicationModel.DynamicDependency;
 
 using Foca;
+using Foca.Core;
 using Foca.Helpers;
 
 
@@ -87,34 +88,60 @@ private static bool DecideRedirection()
 
     [DllImport("ole32.dll")]
     private static extern uint CoWaitForMultipleObjects(
-        uint dwFlags, uint dwMilliseconds, ulong nHandles,
+        uint dwFlags, uint dwMilliseconds, uint nHandles,
         IntPtr[] pHandles, out uint dwIndex);
 
     [DllImport("user32.dll")]
     static extern bool SetForegroundWindow(IntPtr hWnd);
 
-    private static IntPtr redirectEventHandle = IntPtr.Zero;
+    [DllImport("kernel32.dll")]
+    private static extern bool CloseHandle(IntPtr hObject);
+
+    private const uint RedirectTimeoutMs = 10_000;
 
     // Do the redirection on another thread, and use a non-blocking
     // wait method to wait for the redirection to complete.
     public static void RedirectActivationTo(AppActivationArguments args,
                                             AppInstance keyInstance)
     {
-        redirectEventHandle = CreateEvent(IntPtr.Zero, true, false, null);
+        IntPtr done = CreateEvent(IntPtr.Zero, true, false, null);
         Task.Run(() =>
         {
-            keyInstance.RedirectActivationToAsync(args).AsTask().Wait();
-            SetEvent(redirectEventHandle);
+            try
+            {
+                keyInstance.RedirectActivationToAsync(args).AsTask().Wait();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to hand over to the running instance", ex);
+            }
+            finally
+            {
+                // Always signal, or this process would keep waiting.
+                SetEvent(done);
+            }
         });
 
-        uint CWMO_DEFAULT = 0;
-        uint INFINITE = 0xFFFFFFFF;
-        _ = CoWaitForMultipleObjects(
-           CWMO_DEFAULT, INFINITE, 1,
-           [redirectEventHandle], out uint handleIndex);
+        // The time limit covers a running instance that doesn't respond.
+        const uint CWMO_DEFAULT = 0;
+        uint result = CoWaitForMultipleObjects(
+           CWMO_DEFAULT, RedirectTimeoutMs, 1,
+           [done], out _);
 
-        // Bring the window to the foreground
-        Process process = Process.GetProcessById((int)keyInstance.ProcessId);
-        SetForegroundWindow(process.MainWindowHandle);
+        if (result == 0)
+            CloseHandle(done);
+        else // The task may still signal the event, so leave closing it to process exit.
+            Log.Warning($"No answer from the running instance (0x{result:X8}).");
+
+        try
+        {
+            // Bring the window to the foreground
+            using Process process = Process.GetProcessById((int)keyInstance.ProcessId);
+            SetForegroundWindow(process.MainWindowHandle);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+        {
+            Log.Warning($"The running instance has already exited: {ex.Message}");
+        }
     }
 }
