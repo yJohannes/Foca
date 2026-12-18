@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 using StreamJsonRpc;
 
+using Foca.Core;
 using Foca.Ipc;
 
 namespace Foca.Services;
@@ -70,19 +71,19 @@ public sealed class LayerStateService
         try
         {
             var snapshot = await _connection.InvokeAsync<LayerSnapshot>("layers.get");
-            Foca.Core.Log.Info($"LayerState: layers.get returned rev={snapshot.Rev}, layers={snapshot.Layers.Count}");
+            Log.Info($"LayerState: layers.get returned rev={snapshot.Rev}, layers={snapshot.Layers.Count}");
             Apply(snapshot);
         }
         catch (Exception ex)
         {
-            Foca.Core.Log.Info($"LayerStateService: initial fetch failed: {ex.Message}");
+            Log.Info($"LayerStateService: initial fetch failed: {ex.Message}");
             // The next "layers.changed" will bring us up to date.
         }
     }
 
     private void Apply(LayerSnapshot snapshot)
     {
-        Foca.Core.Log.Info($"LayerState: Apply rev={snapshot.Rev}, layers={snapshot.Layers.Count}");
+        Log.Info($"LayerState: Apply rev={snapshot.Rev}, layers={snapshot.Layers.Count}");
 
         lock (_gate)
         {

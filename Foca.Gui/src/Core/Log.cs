@@ -1,12 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
+using System;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using Foca.Core;
 
 namespace Foca.Core;
 
@@ -41,7 +34,7 @@ public static class Log
             : $"{message}: {exception}");
 
     public static void Critical(string message, Exception? exception = null)
-    => Write("[critical]", exception == null
+    => Write("critical", exception == null
         ? message
         : $"{message}: {exception}");
 

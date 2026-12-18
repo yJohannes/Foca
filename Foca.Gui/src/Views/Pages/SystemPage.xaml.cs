@@ -33,8 +33,8 @@ public sealed partial class SystemPage : Page
 
         var system = ServiceLocator.Settings.System;
 
-        QuitHotkeyPicker.SetHotkey(system.Hotkeys.Quit?.ToControlHotkey());
-        VisibilityHotkeyPicker.SetHotkey(system.Hotkeys.ToggleOverlay?.ToControlHotkey());
+        QuitHotkeyPicker.SetHotkey(system.Hotkeys.Quit);
+        VisibilityHotkeyPicker.SetHotkey(system.Hotkeys.ToggleOverlay);
         ConfigureHotkeyPicker(QuitHotkeyPicker, other: VisibilityHotkeyPicker);
         ConfigureHotkeyPicker(VisibilityHotkeyPicker, other: QuitHotkeyPicker);
 
@@ -86,11 +86,11 @@ public sealed partial class SystemPage : Page
         VisibilityHotkeyPicker.CancelCapture();
     }
 
-    private async void VisibilityHotkeyChanged(object sender, Controls.Hotkey? hotkey)
-        => await SaveHotkeysAsync(new HotkeySettingsPatch { ToggleOverlay = Foca.Settings.Hotkey.ChangeTo(hotkey) });
+    private async void VisibilityHotkeyChanged(object sender, Hotkey? hotkey)
+        => await SaveHotkeysAsync(new HotkeySettingsPatch { ToggleOverlay = new Optional<Hotkey?>(hotkey) });
 
-    private async void QuitHotkeyChanged(object sender, Controls.Hotkey? hotkey)
-        => await SaveHotkeysAsync(new HotkeySettingsPatch { Quit = Foca.Settings.Hotkey.ChangeTo(hotkey) });
+    private async void QuitHotkeyChanged(object sender, Hotkey? hotkey)
+        => await SaveHotkeysAsync(new HotkeySettingsPatch { Quit = new Optional<Hotkey?>(hotkey) });
 
     private Task SaveHotkeysAsync(HotkeySettingsPatch hotkeys)
         => _overlay.SaveAndSendSystemPatch(patch => patch.Hotkeys = hotkeys);

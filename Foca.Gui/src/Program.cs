@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI.Dispatching;
@@ -8,10 +7,10 @@ using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using Microsoft.Windows.ApplicationModel.DynamicDependency;
 
-using Foca;
 using Foca.Core;
 using Foca.Helpers;
 
+namespace Foca;
 
 public class Program
 {
@@ -53,7 +52,7 @@ public class Program
         return 0;
     }
 
-private static bool DecideRedirection()
+    private static bool DecideRedirection()
     {
         bool isRedirect = false;
         AppActivationArguments args = AppInstance.GetCurrent().GetActivatedEventArgs();

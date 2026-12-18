@@ -1,59 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ResourceDictionary
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Foca.Themes">
-
-    <ResourceDictionary.ThemeDictionaries>
-
-        <ResourceDictionary x:Key="Light">
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillChecked"
-                                Color="Green" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver"
-                                Color="LightGreen" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedPressed"
-                                Color="LightGreen" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedDisabled"
-                                Color="LightGreen" />
-        </ResourceDictionary>
-
-        <ResourceDictionary x:Key="Dark">
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillChecked"
-                                Color="#5B7CFA" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver"
-                                Color="LightBlue" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedPressed"
-                                Color="LightBlue" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedDisabled"
-                                Color="LightBlue" />
-        </ResourceDictionary>
-
-        <ResourceDictionary x:Key="Default">
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillChecked"
-                                Color="Pink" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver"
-                                Color="LightPink" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedPressed"
-                                Color="LightPink" />
-            <SolidColorBrush
-                                x:Key="CheckBoxCheckBackgroundFillCheckedDisabled"
-                                Color="LightPink" />
-        </ResourceDictionary>
-        
-        
-    
-    </ResourceDictionary.ThemeDictionaries>
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- App-wide styles -->
     <Style

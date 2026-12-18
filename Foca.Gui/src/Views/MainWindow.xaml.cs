@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Text.Json;
@@ -328,7 +327,7 @@ namespace Foca
                     ? await overlay.TryStopOverlay()
                     : await overlay.TryLaunchOverlay();
 
-                Debug.WriteLine($"Toggle result: {result}");
+                Log.Debug($"Toggle overlay result: {result}");
                 // No manual state update: the ConnectionChanged event does it.
             }
             catch (Exception ex)

@@ -1,11 +1,12 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO.Pipes;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using StreamJsonRpc;
+
+using Foca.Core;
 
 namespace Foca.Ipc;
 
@@ -61,13 +62,17 @@ public sealed class OverlayConnection : IAsyncDisposable
     /// <summary>For commands whose remote method returns true on success. Never throws.</summary>
     public async Task<bool> TryCallAsync(string method, params object?[] args)
     {
+        // Normal while the overlay isn't running, so not worth a log line per call.
+        if (!IsConnected)
+            return false;
+
         try
         {
             return await InvokeAsync<bool>(method, args);
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"OverlayConnection: '{method}' failed: {ex.Message}");
+            Log.Warning($"OverlayConnection: '{method}' failed: {ex.Message}");
             return false;
         }
     }
@@ -96,7 +101,7 @@ public sealed class OverlayConnection : IAsyncDisposable
     private async Task RunAsync(CancellationToken ct)
     {
         // Logged once, not per attempt: without an overlay this retries forever.
-        Foca.Core.Log.Debug("OverlayConnection: waiting for overlay on pipe " + _pipeName);
+        Log.Debug("OverlayConnection: waiting for overlay on pipe " + _pipeName);
 
         while (!ct.IsCancellationRequested)
         {
@@ -138,7 +143,7 @@ public sealed class OverlayConnection : IAsyncDisposable
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"OverlayConnection: {ex.Message}");
+                Log.Warning($"OverlayConnection: {ex.Message}");
             }
             finally
             {
@@ -166,7 +171,7 @@ public sealed class OverlayConnection : IAsyncDisposable
 
             if (!await PingAsync(ct))
             {
-                Debug.WriteLine("OverlayConnection: ping failed, reconnecting.");
+                Log.Warning("OverlayConnection: ping failed, reconnecting.");
                 return;
             }
         }
@@ -174,10 +179,10 @@ public sealed class OverlayConnection : IAsyncDisposable
 
     private void RaiseConnectionChanged(bool connected)
     {
-        Foca.Core.Log.Info("OverlayConnection: " + (connected ? "connected" : "disconnected"));
+        Log.Info("OverlayConnection: " + (connected ? "connected" : "disconnected"));
 
         try { ConnectionChanged?.Invoke(connected); }
-        catch (Exception ex) { Debug.WriteLine($"OverlayConnection handler threw: {ex}"); }
+        catch (Exception ex) { Log.Error("OverlayConnection handler threw", ex); }
     }
 
     public async ValueTask DisposeAsync()

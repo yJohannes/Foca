@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Windows.UI;
 
+using Foca.Helpers;
 using Foca.Ipc;
 using Foca.Services;
 using Foca.Settings;
@@ -27,8 +28,8 @@ public sealed partial class OverlayPage : Page
         BackdropMaterialButtons.SelectedValue = settings.BackdropMaterial.ToString();
         ThemeButtons.SelectedValue = settings.Theme.ToString();
 
-        LightColorPicker.Color = ColorHelper.ColorFromHex(settings.LightModeColor);
-        DarkColorPicker.Color = ColorHelper.ColorFromHex(settings.DarkModeColor);
+        LightColorPicker.Color = HexColor.Parse(settings.LightModeColor);
+        DarkColorPicker.Color = HexColor.Parse(settings.DarkModeColor);
 
         UseClickthroughSwitch.IsOn = settings.ClickThrough;
     }
@@ -46,13 +47,11 @@ public sealed partial class OverlayPage : Page
         => await _overlay.SaveAndSendOverlayPatch(o => o.Theme = Enum.Parse<Mode>(value));
 
     private async void LightColorPicker_ColorChanged(object? sender, Color color)
-        => await _overlay.SaveAndSendOverlayPatch(o => o.LightModeColor = ToRgbHex(color));
+        => await _overlay.SaveAndSendOverlayPatch(o => o.LightModeColor = HexColor.Format(color));
 
     private async void DarkColorPicker_ColorChanged(object? sender, Color color)
-        => await _overlay.SaveAndSendOverlayPatch(o => o.DarkModeColor = ToRgbHex(color));
+        => await _overlay.SaveAndSendOverlayPatch(o => o.DarkModeColor = HexColor.Format(color));
 
     private async void UseClickthroughSwitch_Toggled(object sender, RoutedEventArgs e)
         => await _overlay.SaveAndSendOverlayPatch(o => o.ClickThrough = UseClickthroughSwitch.IsOn);
-
-    private static string ToRgbHex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 }

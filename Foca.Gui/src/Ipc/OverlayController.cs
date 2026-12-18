@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
@@ -52,14 +52,6 @@ public sealed class OverlayController : IAsyncDisposable
         // Serialize with your own options so the overlay sees exactly the JSON it saw before.
         JsonElement payload = JsonSerializer.SerializeToElement(patch, JsonOptions.Options);
         return _connection.TryCallAsync("settings.apply", payload);
-    }
-
-    public async Task<bool> SendOverlayPatch(Action<OverlaySettingsPatch> configure)
-    {
-        var overlay = new OverlaySettingsPatch();
-        configure(overlay);
-
-        return await SendPatch(new SettingsPatch { Overlay = overlay });
     }
 
     /// <summary>
@@ -167,15 +159,11 @@ public sealed class OverlayController : IAsyncDisposable
     public async Task<uint?> MoveWindowToNewLayerAsync(long hwnd)
     {
         try { return await _connection.InvokeAsync<uint?>("layers.new_layer", hwnd); }
-        catch (Exception ex) { Debug.WriteLine($"MoveWindowToNewLayerAsync failed: {ex.Message}"); return null; }
+        catch (Exception ex) { Log.Warning($"MoveWindowToNewLayerAsync failed: {ex.Message}"); return null; }
     }
 
     public Task<bool> BreakLayerAsync(uint layerId)
         => _connection.TryCallAsync("layers.break_layer", null, layerId);
-
-    /// <summary>Pull the current layers. Normally you don't need this: LayerStateService does it on connect.</summary>
-    public Task<LayerSnapshot> RequestLayersAsync()
-        => _connection.InvokeAsync<LayerSnapshot>("layers.get");
 
     // ------------------------------------------------------------------
     // Process / connection
@@ -234,9 +222,6 @@ public sealed class OverlayController : IAsyncDisposable
     /// <summary>Asks the overlay to close, the same way the Ctrl+Alt+Q hotkey does.</summary>
     public Task<bool> TryStopOverlay(CancellationToken ct = default)
         => _connection.TryCallAsync("overlay.close");
-
-    /// <summary>The connection is maintained automatically; this just reports its current state.</summary>
-    public Task<bool> TryConnectAsync() => Task.FromResult(_connection.IsConnected);
 
     public ValueTask DisposeAsync() => _connection.DisposeAsync();
 }

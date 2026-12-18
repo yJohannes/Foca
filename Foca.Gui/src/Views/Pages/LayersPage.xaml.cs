@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Foca.Core;
@@ -141,7 +140,7 @@ public sealed partial class LayersPage : Page
                 var info = await AppInfoService.GetAsync(hwnd);
                 if (info is null)
                 {
-                    Debug.WriteLine($"LayersPage: no app info for hwnd {raw}");
+                    Log.Debug($"LayersPage: no app info for hwnd {raw}");
                     continue;
                 }
 
@@ -259,7 +258,7 @@ public sealed partial class LayersPage : Page
     private static async Task SendAsync(Task<bool> command)
     {
         if (!await command)
-            Debug.WriteLine("LayersPage: the overlay did not accept the command.");
+            Log.Warning("LayersPage: the overlay did not accept the command.");
     }
 
     // ------------------------------------------------------------------
