@@ -1,9 +1,11 @@
-﻿using System;
-using System.ComponentModel;
+using System;
 using System.Runtime.InteropServices;
 using WinUI3Localizer;
 
 using Windows.System;
+
+using Foca.Interop;
+using Foca.Settings;
 
 namespace Foca.Views.Controls;
 
@@ -48,26 +50,6 @@ public enum HotkeyValidationResult
 
 public static class HotkeyValidation
 {
-    private const uint MOD_ALT = 0x0001;
-    private const uint MOD_CONTROL = 0x0002;
-    private const uint MOD_SHIFT = 0x0004;
-    private const uint MOD_WIN = 0x0008;
-    private const uint MOD_NOREPEAT = 0x4000;
-
-    private const int ERROR_HOTKEY_ALREADY_REGISTERED = 1409;
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool RegisterHotKey(
-        IntPtr hWnd,
-        int id,
-        uint fsModifiers,
-        uint vk);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    private static extern bool UnregisterHotKey(
-        IntPtr hWnd,
-        int id);
-
     public static HotkeyValidationResult Validate(
         Hotkey hotkey,
         bool allowSingleKey = false)
@@ -90,7 +72,7 @@ public static class HotkeyValidation
         if (IsAvailable(hotkey, out int error))
             return HotkeyValidationResult.Valid;
 
-        return error == ERROR_HOTKEY_ALREADY_REGISTERED
+        return error == Win32.ERROR_HOTKEY_ALREADY_REGISTERED
             ? HotkeyValidationResult.AlreadyRegistered
             : HotkeyValidationResult.RegistrationFailed;
     }
@@ -106,15 +88,15 @@ public static class HotkeyValidation
         if (id == 0)
             id = 1;
 
-        if (RegisterHotKey(
+        if (Win32.RegisterHotKey(
                 IntPtr.Zero,
                 id,
-                modifiers | MOD_NOREPEAT,
+                modifiers | Win32.MOD_NOREPEAT,
                 vk))
         {
             // Registration succeeded, so the hotkey is available.
             // Immediately release our temporary registration.
-            UnregisterHotKey(IntPtr.Zero, id);
+            Win32.UnregisterHotKey(IntPtr.Zero, id);
 
             error = 0;
             return true;
@@ -129,16 +111,16 @@ public static class HotkeyValidation
         uint modifiers = 0;
 
         if (hotkey.Ctrl)
-            modifiers |= MOD_CONTROL;
+            modifiers |= Win32.MOD_CONTROL;
 
         if (hotkey.Alt)
-            modifiers |= MOD_ALT;
+            modifiers |= Win32.MOD_ALT;
 
         if (hotkey.Shift)
-            modifiers |= MOD_SHIFT;
+            modifiers |= Win32.MOD_SHIFT;
 
         if (hotkey.Win)
-            modifiers |= MOD_WIN;
+            modifiers |= Win32.MOD_WIN;
 
         return modifiers;
     }

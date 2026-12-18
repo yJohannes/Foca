@@ -1,20 +1,16 @@
-﻿using System.Runtime.InteropServices;
-using System.Text;
+using Foca.Interop;
 
-namespace Foca.Helpers
+namespace Foca.Helpers;
+
+internal static class RuntimeHelper
 {
-    internal static class RuntimeHelper
+    /// <summary>True when installed as a package, false when the exe is run directly.</summary>
+    public static bool IsPackaged
     {
-        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern int GetCurrentPackageFullName(ref int length, StringBuilder? name);
-
-        public static bool IsPackaged
+        get
         {
-            get
-            {
-                int length = 0;
-                return GetCurrentPackageFullName(ref length, null) != 15700; // APPMODEL_ERROR_NO_PACKAGE
-            }
+            int length = 0;
+            return Win32.GetCurrentPackageFullName(ref length, null) != Win32.APPMODEL_ERROR_NO_PACKAGE;
         }
     }
 }

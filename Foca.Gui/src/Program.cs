@@ -9,6 +9,7 @@ using Microsoft.Windows.ApplicationModel.DynamicDependency;
 
 using Foca.Core;
 using Foca.Helpers;
+using Foca.Interop;
 
 namespace Foca;
 
@@ -77,25 +78,6 @@ public class Program
         ExtendedActivationKind kind = args.Kind;
     }
 
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr CreateEvent(
-    IntPtr lpEventAttributes, bool bManualReset,
-    bool bInitialState, string? lpName);
-
-    [DllImport("kernel32.dll")]
-    private static extern bool SetEvent(IntPtr hEvent);
-
-    [DllImport("ole32.dll")]
-    private static extern uint CoWaitForMultipleObjects(
-        uint dwFlags, uint dwMilliseconds, uint nHandles,
-        IntPtr[] pHandles, out uint dwIndex);
-
-    [DllImport("user32.dll")]
-    static extern bool SetForegroundWindow(IntPtr hWnd);
-
-    [DllImport("kernel32.dll")]
-    private static extern bool CloseHandle(IntPtr hObject);
-
     private const uint RedirectTimeoutMs = 10_000;
 
     // Do the redirection on another thread, and use a non-blocking
@@ -103,7 +85,7 @@ public class Program
     public static void RedirectActivationTo(AppActivationArguments args,
                                             AppInstance keyInstance)
     {
-        IntPtr done = CreateEvent(IntPtr.Zero, true, false, null);
+        IntPtr done = Win32.CreateEvent(IntPtr.Zero, true, false, null);
         Task.Run(() =>
         {
             try
@@ -117,18 +99,18 @@ public class Program
             finally
             {
                 // Always signal, or this process would keep waiting.
-                SetEvent(done);
+                Win32.SetEvent(done);
             }
         });
 
         // The time limit covers a running instance that doesn't respond.
         const uint CWMO_DEFAULT = 0;
-        uint result = CoWaitForMultipleObjects(
+        uint result = Win32.CoWaitForMultipleObjects(
            CWMO_DEFAULT, RedirectTimeoutMs, 1,
            [done], out _);
 
         if (result == 0)
-            CloseHandle(done);
+            Win32.CloseHandle(done);
         else // The task may still signal the event, so leave closing it to process exit.
             Log.Warning($"No answer from the running instance (0x{result:X8}).");
 
@@ -136,7 +118,7 @@ public class Program
         {
             // Bring the window to the foreground
             using Process process = Process.GetProcessById((int)keyInstance.ProcessId);
-            SetForegroundWindow(process.MainWindowHandle);
+            Win32.SetForegroundWindow(process.MainWindowHandle);
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
         {
