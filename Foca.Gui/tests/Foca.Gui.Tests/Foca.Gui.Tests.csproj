@@ -20,6 +20,7 @@
     <Compile Include="..\..\src\Ipc\*.cs" LinkBase="src" />
     <Compile Include="..\..\src\Services\LayerStateService.cs" LinkBase="src" />
     <Compile Include="..\..\src\Services\ServiceLocator.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Services\SettingsTransferService.cs" LinkBase="src" />
     <Compile Include="..\..\src\Settings\*.cs" LinkBase="src" />
     <Compile Include="..\..\src\Views\Controls\Hotkey.cs" LinkBase="src" />
   </ItemGroup>
