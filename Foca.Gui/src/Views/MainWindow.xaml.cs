@@ -89,12 +89,11 @@ namespace Foca
             int width = s.Window.Width;
             int height = s.Window.Height;
 
-            AppWindow.Resize(new SizeInt32(
-                width,
-                height
-            ));
+            var savedRect = new RectInt32(s.Window.X, s.Window.Y, width, height);
 
-            if (s.Window.X == -1 || s.Window.Y == -1)
+            // Center if there is no saved position, or if it is on a monitor that is gone.
+            if (s.Window.X == -1 || s.Window.Y == -1 ||
+                DisplayArea.GetFromRect(savedRect, DisplayAreaFallback.None) is null)
             {
                 AppWindow.Move(new PointInt32(
                     (Win32.GetSystemMetrics(Win32.SM_CXSCREEN) - width) / 2,
@@ -108,6 +107,12 @@ namespace Foca
                     s.Window.Y
                 ));
             }
+
+            // Resize after moving: crossing to a monitor with another DPI rescales the window.
+            AppWindow.Resize(new SizeInt32(
+                width,
+                height
+            ));
 
             SetTheme(ServiceLocator.Settings.System.Theme);
         }
@@ -254,12 +259,15 @@ namespace Foca
                 if (_isAppWindowClosing || token.IsCancellationRequested)
                     return;
 
-                var position = AppWindow.Position;
-                var size = AppWindow.ClientSize;
-
-                // Weird ass bug / what?
-                if (position.X < -1000 || position.Y < -1000)
+                // Minimized windows report a position of -32000, and a maximized size
+                // shouldn't replace the normal one.
+                if (AppWindow.Presenter is OverlappedPresenter presenter &&
+                    presenter.State != OverlappedPresenterState.Restored)
                     return;
+
+                // Outer size, because that is what AppWindow.Resize expects.
+                var position = AppWindow.Position;
+                var size = AppWindow.Size;
 
                 if (size.Width < 100 || size.Height < 100)
                     return;
