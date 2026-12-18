@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="StreamJsonRpc" Version="2.26.150" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <!-- Compiles the UI-independent sources directly, so the tests run without the Windows App SDK.
+       Paths.cs is left out on purpose: TestPaths.cs replaces it, so tests never touch real settings. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\Core\Log.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Helpers\RuntimeHelper.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Ipc\*.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Services\LayerStateService.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Services\ServiceLocator.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Settings\*.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Views\Controls\Hotkey.cs" LinkBase="src" />
+  </ItemGroup>
+</Project>
