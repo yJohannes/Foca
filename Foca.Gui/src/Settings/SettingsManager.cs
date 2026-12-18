@@ -1,10 +1,11 @@
-﻿using Foca.Core;
-using Foca.Settings;
 using System;
 using System.IO;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+
+using Foca.Core;
+using Foca.Helpers;
 
 namespace Foca.Settings;
 
