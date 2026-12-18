@@ -16,9 +16,15 @@ public static class Paths
             Environment.SpecialFolder.LocalApplicationData);
     }
 
+    /// <summary>The folder for everything the app stores.</summary>
+    public static string GetDataDirectory()
+    {
+        return Path.Combine(GetLocalAppDataPath(), "Foca");
+    }
+
     public static string GetLogDirectory()
     {
-        return Path.Combine(GetLocalAppDataPath(), "Foca", "Logs");
+        return Path.Combine(GetDataDirectory(), "Logs");
     }
 
     public static string GetLogFile()
@@ -28,7 +34,7 @@ public static class Paths
 
     public static string GetSettingsDirectory()
     {
-        return Path.Combine(GetLocalAppDataPath(), "Foca", "Settings");
+        return Path.Combine(GetDataDirectory(), "Settings");
     }
 
     public static string GetSettingsFile()
