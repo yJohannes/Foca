@@ -306,6 +306,15 @@ namespace Foca.Views.Pages
                 return;
             }
 
+            await ApplyReplacedSettingsAsync();
+        }
+
+        /// <summary>Updates the app and the overlay after an import or reset.</summary>
+        private async Task ApplyReplacedSettingsAsync()
+        {
+            App.MainWindowStatic.SetTheme(ServiceLocator.Settings.System.Theme);
+
+            // A new page shows the new values, and applies the language when it selects it.
             Frame.Navigate(typeof(SystemPage));
 
             await ServiceLocator.OverlayController.ReapplySettingsAsync();
@@ -332,9 +341,7 @@ namespace Foca.Views.Pages
             ServiceLocator.Settings = new Settings.AppSettings();
             SettingsSaver.Schedule();
 
-            Frame.Navigate(typeof(SystemPage));
-
-            await ServiceLocator.OverlayController.ReapplySettingsAsync();
+            await ApplyReplacedSettingsAsync();
         }
 
         private void OpenDataFolderButtonClicked(object sender, RoutedEventArgs e)
