@@ -6,6 +6,7 @@ using Foca.Core;
 using Foca.Helpers;
 using Foca.Services;
 using Foca.Settings;
+using Foca.Views;
 
 namespace Foca;
 
