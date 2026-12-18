@@ -24,7 +24,7 @@ using Foca.Interop;
 
 namespace Foca
 {
-    public sealed partial class MainWindow : Window
+    public sealed partial class MainWindow : Window, IThemeService
     {
         private readonly Dictionary<Type, NavigationViewItem> _navItems;
 

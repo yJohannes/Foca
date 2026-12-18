@@ -14,7 +14,7 @@ namespace Foca.Services;
 /// Sets up the texts. The localizer reads them from a normal folder, so the files
 /// that come with the app are first copied to the app's data folder.
 /// </summary>
-public static class LocalizationService
+public sealed class LocalizationService : ILocalizationService
 {
     private static readonly string[] ResourceFiles =
     [
@@ -27,6 +27,11 @@ public static class LocalizationService
         "HotkeyPicker.resw"
     ];
 
+    public string GetLocalizedString(string key) => Localizer.Get().GetLocalizedString(key);
+
+    public Task SetLanguageAsync(string language) => Localizer.Get().SetLanguage(language);
+
+    /// <summary>Call this once, before any window is created.</summary>
     public static async Task InitializeAsync(SystemSettings settings)
     {
         StorageFolder stringsFolder = await GetStringsFolderAsync();

@@ -8,8 +8,8 @@ using WinUI3Localizer;
 
 namespace Foca.Services;
 
-/// <summary>Error messages and file pickers that belong to a window.</summary>
-public sealed class DialogService
+/// <summary>Shows the dialogs on top of a window.</summary>
+public sealed class DialogService : IDialogService
 {
     private readonly Window _window;
 
@@ -31,7 +31,6 @@ public sealed class DialogService
         await dialog.ShowAsync();
     }
 
-    /// <summary>Returns the chosen path, or null if the user cancelled.</summary>
     public async Task<string?> PickSaveFileAsync(string suggestedName, string typeName, string extension)
     {
         var picker = new FileSavePicker { SuggestedFileName = suggestedName };
@@ -41,7 +40,6 @@ public sealed class DialogService
         return (await picker.PickSaveFileAsync())?.Path;
     }
 
-    /// <summary>Returns the chosen path, or null if the user cancelled.</summary>
     public async Task<string?> PickOpenFileAsync(string extension)
     {
         var picker = new FileOpenPicker();

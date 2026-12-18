@@ -16,18 +16,27 @@ namespace Foca.Views.Controls;
 
 public sealed partial class HotkeyPicker : UserControl
 {
+    public static readonly DependencyProperty HotkeyProperty = DependencyProperty.Register(
+        nameof(Hotkey),
+        typeof(Hotkey),
+        typeof(HotkeyPicker),
+        new PropertyMetadata(null, (picker, _) => ((HotkeyPicker)picker).OnHotkeyChanged()));
+
     public HotkeyPicker()
     {
         InitializeComponent();
-        Loaded += (_, _) => RefreshText();
-        Unloaded += (_, _) => StopListening(); // don't leak the root handler
+        Loaded += HotkeyPicker_Loaded;
+        Unloaded += HotkeyPicker_Unloaded;
     }
 
     public bool AllowSingleKey { get; set; } = false;
 
-    public Hotkey? Hotkey { get; private set; }
-
-    public event EventHandler<Hotkey?>? HotkeyChanged;
+    /// <summary>Changes when the user has picked a hotkey and released it, or cleared it.</summary>
+    public Hotkey? Hotkey
+    {
+        get => (Hotkey?)GetValue(HotkeyProperty);
+        set => SetValue(HotkeyProperty, value);
+    }
 
     /// <summary>Raised when the picker starts listening. Always followed by <see cref="CaptureEnded"/>.</summary>
     public event EventHandler? CaptureStarted;
@@ -43,6 +52,9 @@ public sealed partial class HotkeyPicker : UserControl
 
     private bool _listening;
 
+    // The hotkey the user just pressed, until the key is released and it becomes the Hotkey.
+    private Hotkey? _picked;
+
     // Root element we attached the click-outside handler to, so we can detach it later.
     private UIElement? _rootElement;
 
@@ -50,10 +62,35 @@ public sealed partial class HotkeyPicker : UserControl
     // Valid = no error is being shown.
     private HotkeyValidationResult _lastValidation = HotkeyValidationResult.Valid;
 
-    /// <summary>
-    /// Reloads every piece of text this control sets from code. Call it after the app language changes.
-    /// </summary>
-    public void RefreshText()
+    private void HotkeyPicker_Loaded(object sender, RoutedEventArgs e)
+    {
+        Localizer.Get().LanguageChanged -= Localizer_LanguageChanged; // Loaded can be raised more than once
+        Localizer.Get().LanguageChanged += Localizer_LanguageChanged;
+        RefreshText();
+    }
+
+    private void HotkeyPicker_Unloaded(object sender, RoutedEventArgs e)
+    {
+        // While a page opens, WinUI can raise a late Unloaded for a control that is already back.
+        if (IsLoaded)
+            return;
+
+        // Don't leak the handlers.
+        Localizer.Get().LanguageChanged -= Localizer_LanguageChanged;
+        StopListening();
+    }
+
+    private void Localizer_LanguageChanged(object? sender, LanguageChangedEventArgs e)
+        => DispatcherQueue.TryEnqueue(RefreshText);
+
+    private void OnHotkeyChanged()
+    {
+        ClearValidation();
+        UpdateText();
+    }
+
+    /// <summary>Reloads every text this control sets from code.</summary>
+    private void RefreshText()
     {
         UpdateText();
 
@@ -93,8 +130,8 @@ public sealed partial class HotkeyPicker : UserControl
     }
 
     /// <param name="pressedKey">The key that ended the capture, if any. It is still held down.</param>
-    /// <param name="changed">True if the user picked a new hotkey.</param>
-    private void StopListening(VirtualKey pressedKey = VirtualKey.None, bool changed = false)
+    /// <param name="picked">The new hotkey, if the user picked one.</param>
+    private void StopListening(VirtualKey pressedKey = VirtualKey.None, Hotkey? picked = null)
     {
         DetachRootHandler();
 
@@ -102,17 +139,22 @@ public sealed partial class HotkeyPicker : UserControl
             return;
 
         _listening = false;
-        _ = EndCaptureAsync(pressedKey, changed);
+        _picked = picked;
+        _ = EndCaptureAsync(pressedKey, picked);
     }
 
-    private async Task EndCaptureAsync(VirtualKey pressedKey, bool changed)
+    private async Task EndCaptureAsync(VirtualKey pressedKey, Hotkey? picked)
     {
         // Bounded (5 s), in case the key looks stuck.
         for (int i = 0; i < 100 && pressedKey != VirtualKey.None && Win32.IsKeyDown((int)pressedKey); i++)
             await Task.Delay(50);
 
-        if (changed)
-            HotkeyChanged?.Invoke(this, Hotkey);
+        // Skipped if the user has already cleared the hotkey or picked another one.
+        if (picked is not null && ReferenceEquals(picked, _picked))
+        {
+            _picked = null;
+            Hotkey = picked;
+        }
 
         CaptureEnded?.Invoke(this, EventArgs.Empty);
     }
@@ -171,17 +213,6 @@ public sealed partial class HotkeyPicker : UserControl
         }
     }
 
-    /// <summary>Shows a hotkey. Doesn't raise <see cref="HotkeyChanged"/>, which is for user changes.</summary>
-    public void SetHotkey(Hotkey? hk)
-    {
-        StopListening();
-        ClearValidation();
-
-        Hotkey = hk;
-
-        UpdateText();
-    }
-
     private void CaptureButton_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         if (!_listening)
@@ -232,8 +263,7 @@ public sealed partial class HotkeyPicker : UserControl
             case HotkeyValidationResult.Valid:
                 ClearValidation();
 
-                Hotkey = candidate;
-                StopListening(e.Key, changed: true);
+                StopListening(e.Key, picked: candidate);
 
                 UpdateText();
                 return;
@@ -248,8 +278,12 @@ public sealed partial class HotkeyPicker : UserControl
 
     private void ClearButton_Click(object sender, RoutedEventArgs e)
     {
-        SetHotkey(null);
-        HotkeyChanged?.Invoke(this, null);
+        StopListening();
+        _picked = null;
+        ClearValidation();
+
+        Hotkey = null;
+        UpdateText();
     }
 
     private void ShowError(HotkeyValidationResult result)
@@ -271,13 +305,14 @@ public sealed partial class HotkeyPicker : UserControl
     private void UpdateText()
     {
         var l = Localizer.Get();
+        var hotkey = _picked ?? Hotkey;
 
         if (_listening)
             DisplayText.Text = l.GetLocalizedString("/HotkeyPicker/DisplayTextListening");
         else
-            DisplayText.Text = Hotkey?.ToString() ?? l.GetLocalizedString("/HotkeyPicker/DisplayTextSetHotkey");
+            DisplayText.Text = hotkey?.ToString() ?? l.GetLocalizedString("/HotkeyPicker/DisplayTextSetHotkey");
 
-        ClearButton.Visibility = Hotkey is null
+        ClearButton.Visibility = hotkey is null
             ? Visibility.Collapsed
             : Visibility.Visible;
     }

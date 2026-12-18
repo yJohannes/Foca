@@ -3,15 +3,18 @@
     x:Class="Foca.Views.Pages.SystemPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Foca.Views.Pages"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:foca="using:Foca.Views.Controls"
+    xmlns:converters="using:Foca.Views.Converters"
     xmlns:l="using:WinUI3Localizer"
     mc:Ignorable="d"
     NavigationCacheMode="Disabled">
 
+    <Page.Resources>
+        <converters:EnumToStringConverter x:Key="EnumToString"/>
+    </Page.Resources>
 
     <ScrollViewer
         HorizontalContentAlignment="Center"
@@ -53,7 +56,7 @@
 
                             <foca:HotkeyPicker x:Name="VisibilityHotkeyPicker"
                                 Width="200"
-                                HotkeyChanged="VisibilityHotkeyChanged"/>
+                                Hotkey="{x:Bind ViewModel.ToggleOverlayHotkey, Mode=TwoWay}"/>
 
                         </controls:SettingsCard>
 
@@ -66,7 +69,7 @@
 
                             <foca:HotkeyPicker x:Name="QuitHotkeyPicker"
                                 Width="200"
-                                HotkeyChanged="QuitHotkeyChanged"/>
+                                Hotkey="{x:Bind ViewModel.QuitHotkey, Mode=TwoWay}"/>
 
                         </controls:SettingsCard>
 
@@ -85,11 +88,11 @@
                         <SymbolIcon Symbol="Globe" />
                     </controls:SettingsCard.HeaderIcon>
 
-                    <ComboBox x:Name="LanguageComboBox"
-                              Header=""
+                    <ComboBox Header=""
                               PlaceholderText=""
                               Width="150"
-                              SelectionChanged="LanguageComboBox_SelectionChanged">
+                              SelectedValuePath="Tag"
+                              SelectedValue="{x:Bind ViewModel.Language, Mode=TwoWay}">
 
                         <ComboBoxItem
                             Tag="system"
@@ -116,7 +119,7 @@
 
                     <foca:ToggleButtonRow
                         x:Name="AppThemeButtons"
-                        SelectionChanged="AppThemeButtons_SelectionChanged">
+                        SelectedValue="{x:Bind ViewModel.Theme, Mode=TwoWay, Converter={StaticResource EnumToString}}">
 
                         <ToggleButton l:Uids.Uid="/SystemPage/SystemButton" Tag="System"/>
                         <ToggleButton l:Uids.Uid="/SystemPage/LightButton" Tag="Light"/>
@@ -156,10 +159,10 @@
                         </TextBlock>
                     </controls:SettingsCard.Description>
 
-                    <ToggleSwitch x:Name="LaunchOnStartupSwitch"
-                                  OnContent=""
+                    <ToggleSwitch OnContent=""
                                   OffContent=""
-                                  Toggled="LaunchOnStartupSwitch_Toggled"/>
+                                  IsOn="{x:Bind ViewModel.LaunchOnStartup, Mode=TwoWay}"
+                                  IsEnabled="{x:Bind ViewModel.CanChangeLaunchOnStartup, Mode=OneWay}"/>
 
                 </controls:SettingsCard>
 
@@ -190,10 +193,9 @@
                         <FontIcon Glyph="&#xE895;" />
                     </controls:SettingsCard.HeaderIcon>
 
-                    <ToggleSwitch x:Name="AutoCheckUpdates"
-                                  OnContent=""
-                                  OffContent=""
-                                  Toggled="AutoCheckUpdates_Toggled"/>
+                    <!-- Not implemented yet. -->
+                    <ToggleSwitch OnContent=""
+                                  OffContent=""/>
 
                 </controls:SettingsCard>
 
@@ -205,10 +207,9 @@
                         <FontIcon Glyph="&#xE930;" />
                     </controls:SettingsCard.HeaderIcon>
 
-                    <ToggleSwitch x:Name="AutoInstallUpdates"
-                                  OnContent=""
-                                  OffContent=""
-                                  Toggled="AutoInstallUpdates_Toggled"/>
+                    <!-- Not implemented yet. -->
+                    <ToggleSwitch OnContent=""
+                                  OffContent=""/>
 
                 </controls:SettingsCard>
 
@@ -228,11 +229,11 @@
 
                         <Button
                             l:Uids.Uid="/SystemPage/ExportSettingsButton"
-                            Click="ExportButtonClicked"/>
+                            Command="{x:Bind ViewModel.ExportCommand}"/>
 
                         <Button
                             l:Uids.Uid="/SystemPage/ImportSettingsButton"
-                            Click="ImportButtonClicked"/>
+                            Command="{x:Bind ViewModel.ImportCommand}"/>
 
                     </StackPanel>
 
@@ -247,7 +248,7 @@
 
                     <Button
                         l:Uids.Uid="/SystemPage/ResetSettingsButton"
-                        Click="ResetSettingsButtonClicked"/>
+                        Command="{x:Bind ViewModel.ResetCommand}"/>
 
                 </controls:SettingsCard>
 
@@ -260,7 +261,7 @@
 
                     <Button
                         l:Uids.Uid="/SystemPage/OpenDataFolderButton"
-                        Click="OpenDataFolderButtonClicked"/>
+                        Command="{x:Bind ViewModel.OpenDataFolderCommand}"/>
 
                 </controls:SettingsCard>
 

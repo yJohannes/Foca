@@ -20,7 +20,7 @@
     <Compile Include="..\..\src\Helpers\*.cs" LinkBase="src" />
     <Compile Include="..\..\src\Interop\*.cs" LinkBase="src" />
     <Compile Include="..\..\src\Ipc\*.cs" LinkBase="src" />
-    <Compile Include="..\..\src\Services\ISettingsWriter.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Services\I*.cs" LinkBase="src" />
     <Compile Include="..\..\src\Services\LayerStateService.cs" LinkBase="src" />
     <Compile Include="..\..\src\Services\ServiceLocator.cs" LinkBase="src" />
     <Compile Include="..\..\src\Services\SettingsTransferService.cs" LinkBase="src" />

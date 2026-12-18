@@ -7,15 +7,11 @@ using Foca.Helpers;
 
 namespace Foca.Services;
 
-/// <param name="IsEnabled">True if the overlay starts when the user logs in.</param>
-/// <param name="CanChange">False if the app isn't allowed to change it.</param>
-public sealed record StartupState(bool IsEnabled, bool CanChange);
-
 /// <summary>
 /// Launch on startup, through the startup task of the installed package.
 /// Windows owns this setting: the user can also change it in Startup Apps.
 /// </summary>
-public sealed class StartupService
+public sealed class StartupService : IStartupService
 {
     // Must match the TaskId in Foca.Package/Package.appxmanifest.
     private const string TaskId = "FocaStartup";

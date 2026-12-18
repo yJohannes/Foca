@@ -13,4 +13,7 @@ public interface ISettingsWriter
 
     /// <inheritdoc cref="SaveAndSendOverlayPatch"/>
     Task<bool> SaveAndSendSystemPatch(Action<SystemSettingsPatch> patch);
+
+    /// <summary>Sends everything the overlay uses, after the settings were replaced as a whole.</summary>
+    Task<bool> ReapplySettingsAsync();
 }

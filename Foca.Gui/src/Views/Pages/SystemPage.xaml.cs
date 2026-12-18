@@ -1,53 +1,33 @@
-using System;
-using System.Diagnostics;
-using System.IO;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
-using Windows.System;
-using WinUI3Localizer;
 
-using Foca.Core;
 using Foca.Ipc;
 using Foca.Services;
-using Foca.Settings;
+using Foca.ViewModels;
+using Foca.Views.Controls;
 
 namespace Foca.Views.Pages;
 
-/// <summary>Hotkeys, language, app theme, startup, updates, and backing up the settings.</summary>
 public sealed partial class SystemPage : Page
 {
     private readonly OverlayController _overlay = ServiceLocator.OverlayController;
-    private readonly StartupService _startup = new();
-    private readonly SettingsTransferService _transfer = new();
-    private readonly DialogService _dialogs = new(App.MainWindowStatic);
 
-    // True while code, not the user, is changing LaunchOnStartupSwitch.
-    private bool _updatingStartupSwitch;
+    public SystemViewModel ViewModel { get; } = new(
+        () => ServiceLocator.Settings.System,
+        ServiceLocator.OverlayController,
+        new SettingsTransferService(),
+        new StartupService(),
+        new DialogService(App.MainWindowStatic),
+        new LocalizationService(),
+        App.MainWindowStatic);
 
     public SystemPage()
     {
         InitializeComponent();
 
-        var system = ServiceLocator.Settings.System;
-
-        QuitHotkeyPicker.SetHotkey(system.Hotkeys.Quit);
-        VisibilityHotkeyPicker.SetHotkey(system.Hotkeys.ToggleOverlay);
         ConfigureHotkeyPicker(QuitHotkeyPicker, other: VisibilityHotkeyPicker);
         ConfigureHotkeyPicker(VisibilityHotkeyPicker, other: QuitHotkeyPicker);
-
-        LanguageComboBox.SelectedItem = LanguageComboBox.Items
-            .OfType<ComboBoxItem>()
-            .FirstOrDefault(item => item.Tag?.ToString() == system.Language);
-
-        AppThemeButtons.SelectedValue = system.Theme.ToString();
-
-        LaunchOnStartupSwitch.IsEnabled = false; // until the real state is known
-
-        AutoCheckUpdates.IsEnabled = system.AutoCheckForUpdates;
-        AutoInstallUpdates.IsEnabled = system.AutoUpdate;
 
         Loaded += SystemPage_Loaded;
         Unloaded += SystemPage_Unloaded;
@@ -57,17 +37,17 @@ public sealed partial class SystemPage : Page
     {
         App.MainWindowStatic.Activated += MainWindow_Activated;
 
-        ShowStartupState(await _startup.GetStateAsync());
+        await ViewModel.LoadStartupStateAsync();
     }
 
     private void SystemPage_Unloaded(object sender, RoutedEventArgs e)
         => App.MainWindowStatic.Activated -= MainWindow_Activated;
 
-    // ------------------------------------------------------------------
-    // Hotkeys
-    // ------------------------------------------------------------------
+    // A Hyperlink has no Command property to bind.
+    private void StartupAppsHyperlink_Click(Hyperlink sender, HyperlinkClickEventArgs args)
+        => ViewModel.OpenStartupAppsCommand.Execute(null);
 
-    private void ConfigureHotkeyPicker(Controls.HotkeyPicker picker, Controls.HotkeyPicker other)
+    private void ConfigureHotkeyPicker(HotkeyPicker picker, HotkeyPicker other)
     {
         picker.IsUsedElsewhere = hotkey => hotkey == other.Hotkey;
 
@@ -84,147 +64,5 @@ public sealed partial class SystemPage : Page
 
         QuitHotkeyPicker.CancelCapture();
         VisibilityHotkeyPicker.CancelCapture();
-    }
-
-    private async void VisibilityHotkeyChanged(object sender, Hotkey? hotkey)
-        => await SaveHotkeysAsync(new HotkeySettingsPatch { ToggleOverlay = new Optional<Hotkey?>(hotkey) });
-
-    private async void QuitHotkeyChanged(object sender, Hotkey? hotkey)
-        => await SaveHotkeysAsync(new HotkeySettingsPatch { Quit = new Optional<Hotkey?>(hotkey) });
-
-    private Task SaveHotkeysAsync(HotkeySettingsPatch hotkeys)
-        => _overlay.SaveAndSendSystemPatch(patch => patch.Hotkeys = hotkeys);
-
-    // ------------------------------------------------------------------
-    // Language and theme
-    // ------------------------------------------------------------------
-
-    private async void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (LanguageComboBox.SelectedItem is ComboBoxItem item)
-        {
-            // Save the choice itself ("system"), not the language it currently means.
-            string language = item.Tag?.ToString() ?? AppLanguage.System;
-
-            await Localizer.Get().SetLanguage(AppLanguage.Resolve(language));
-            await _overlay.SaveAndSendSystemPatch(patch => patch.Language = language);
-        }
-
-        QuitHotkeyPicker.RefreshText();
-        VisibilityHotkeyPicker.RefreshText();
-    }
-
-    private async void AppThemeButtons_SelectionChanged(object? sender, string value)
-    {
-        var theme = Enum.Parse<Mode>(value);
-
-        App.MainWindowStatic.SetTheme(theme);
-        await _overlay.SaveAndSendSystemPatch(patch => patch.Theme = theme);
-    }
-
-    // ------------------------------------------------------------------
-    // Launch on startup
-    // ------------------------------------------------------------------
-
-    private async void LaunchOnStartupSwitch_Toggled(object sender, RoutedEventArgs e)
-    {
-        if (_updatingStartupSwitch)
-            return;
-
-        LaunchOnStartupSwitch.IsEnabled = false;
-
-        var state = await _startup.SetEnabledAsync(LaunchOnStartupSwitch.IsOn);
-        ShowStartupState(state);
-
-        await _overlay.SaveAndSendSystemPatch(patch => patch.LaunchOnStartup = state.IsEnabled);
-    }
-
-    private void ShowStartupState(StartupState state)
-    {
-        _updatingStartupSwitch = true;
-        LaunchOnStartupSwitch.IsOn = state.IsEnabled;
-        _updatingStartupSwitch = false;
-
-        LaunchOnStartupSwitch.IsEnabled = state.CanChange;
-    }
-
-    private async void StartupAppsHyperlink_Click(Hyperlink sender, HyperlinkClickEventArgs args)
-        => await Launcher.LaunchUriAsync(new Uri("ms-settings:startupapps"));
-
-    // ------------------------------------------------------------------
-    // Updates (not implemented yet)
-    // ------------------------------------------------------------------
-
-    private void AutoCheckUpdates_Toggled(object sender, RoutedEventArgs e)
-    {
-    }
-
-    private void AutoInstallUpdates_Toggled(object sender, RoutedEventArgs e)
-    {
-    }
-
-    // ------------------------------------------------------------------
-    // Backup, restore and reset
-    // ------------------------------------------------------------------
-
-    private async void ExportButtonClicked(object sender, RoutedEventArgs e)
-    {
-        string? path = await _dialogs.PickSaveFileAsync("settings.json", "JSON Settings", ".json");
-
-        if (path is null || await _transfer.ExportAsync(path))
-            return;
-
-        var l = Localizer.Get();
-        await _dialogs.ShowErrorAsync(
-            l.GetLocalizedString("/SystemPage/ExportFailedTitle"),
-            l.GetLocalizedString("/SystemPage/ExportFailedMessage"));
-    }
-
-    private async void ImportButtonClicked(object sender, RoutedEventArgs e)
-    {
-        string? path = await _dialogs.PickOpenFileAsync(".json");
-
-        if (path is null)
-            return;
-
-        if (await _transfer.ImportAsync(path))
-        {
-            await ApplyReplacedSettingsAsync();
-            return;
-        }
-
-        var l = Localizer.Get();
-        await _dialogs.ShowErrorAsync(
-            l.GetLocalizedString("/SystemPage/ImportFailedTitle"),
-            l.GetLocalizedString("/SystemPage/ImportFailedMessage"));
-    }
-
-    private async void ResetSettingsButtonClicked(object sender, RoutedEventArgs e)
-    {
-        _transfer.Reset();
-        await ApplyReplacedSettingsAsync();
-    }
-
-    /// <summary>Updates the app and the overlay after an import or reset.</summary>
-    private async Task ApplyReplacedSettingsAsync()
-    {
-        App.MainWindowStatic.SetTheme(ServiceLocator.Settings.System.Theme);
-
-        // A new page shows the new values, and applies the language when it selects it.
-        Frame.Navigate(typeof(SystemPage));
-
-        await _overlay.ReapplySettingsAsync();
-    }
-
-    private void OpenDataFolderButtonClicked(object sender, RoutedEventArgs e)
-    {
-        string folder = Paths.GetDataDirectory();
-        Directory.CreateDirectory(folder);
-
-        Process.Start(new ProcessStartInfo
-        {
-            FileName = folder,
-            UseShellExecute = true
-        });
     }
 }

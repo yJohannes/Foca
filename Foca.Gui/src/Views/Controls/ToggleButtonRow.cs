@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.UI.Xaml;
@@ -36,9 +35,6 @@ public sealed partial class ToggleButtonRow : StackPanel
         set => SetValue(SelectedValueProperty, value);
     }
 
-    /// <summary>Raised when the user selects another button, not when code sets <see cref="SelectedValue"/>.</summary>
-    public event EventHandler<string>? SelectionChanged;
-
     private IEnumerable<ToggleButton> Buttons => Children.OfType<ToggleButton>();
 
     private void PrepareButtons()
@@ -75,7 +71,6 @@ public sealed partial class ToggleButtonRow : StackPanel
         }
 
         SelectedValue = value;
-        SelectionChanged?.Invoke(this, value);
     }
 
     private void ShowSelection()

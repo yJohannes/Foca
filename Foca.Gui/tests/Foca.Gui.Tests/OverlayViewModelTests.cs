@@ -78,5 +78,7 @@ public class OverlayViewModelTests
         }
 
         public Task<bool> SaveAndSendSystemPatch(Action<SystemSettingsPatch> patch) => throw new NotSupportedException();
+
+        public Task<bool> ReapplySettingsAsync() => throw new NotSupportedException();
     }
 }
