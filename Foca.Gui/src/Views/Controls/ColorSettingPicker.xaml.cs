@@ -1,4 +1,3 @@
-using System;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -26,9 +25,6 @@ public sealed partial class ColorSettingPicker : UserControl
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>Raised when the user picks another color, not when code sets <see cref="Color"/>.</summary>
-    public event EventHandler<Color>? ColorChanged;
-
     private void ShowColor()
     {
         var brush = new SolidColorBrush(Color);
@@ -40,10 +36,6 @@ public sealed partial class ColorSettingPicker : UserControl
 
     private void Picker_ColorChanged(ColorPicker sender, ColorChangedEventArgs args)
     {
-        if (args.NewColor == Color)
-            return;
-
         Color = args.NewColor;
-        ColorChanged?.Invoke(this, args.NewColor);
     }
 }

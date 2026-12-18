@@ -3,14 +3,18 @@
     x:Class="Foca.Views.Pages.OverlayPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Foca.Views.Pages"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:foca="using:Foca.Views.Controls"
+    xmlns:converters="using:Foca.Views.Converters"
     mc:Ignorable="d"
     xmlns:l="using:WinUI3Localizer"
     NavigationCacheMode="Disabled">
+
+    <Page.Resources>
+        <converters:EnumToStringConverter x:Key="EnumToString"/>
+    </Page.Resources>
 
     <ScrollViewer
         VerticalScrollBarVisibility="Auto"
@@ -38,11 +42,9 @@
                     </controls:SettingsCard.HeaderIcon>
 
                     <Slider
-                        x:Name="OverlayOpacitySlider"
                         Minimum="0"
                         Maximum="100"
-                        Value="0"
-                        ValueChanged="OverlayOpacitySlider_ValueChanged"/>
+                        Value="{x:Bind ViewModel.OverlayOpacity, Mode=TwoWay}"/>
 
                 </controls:SettingsCard>
 
@@ -60,7 +62,7 @@
 
                         <foca:ToggleButtonRow
                             x:Name="BackdropMaterialButtons"
-                            SelectionChanged="BackdropMaterialButtons_SelectionChanged">
+                            SelectedValue="{x:Bind ViewModel.BackdropMaterial, Mode=TwoWay, Converter={StaticResource EnumToString}}">
 
                             <ToggleButton
                                 l:Uids.Uid="/OverlayPage/BackdropOpaqueButton"
@@ -135,10 +137,9 @@
                             </controls:SettingsCard.HeaderIcon>
 
                             <Slider
-                            x:Name="AcrylicStrengthSlider"
-                            Minimum="0"
-                            Maximum="100"
-                            ValueChanged="AcrylicStrengthSlider_ValueChanged"/>
+                                Minimum="0"
+                                Maximum="100"
+                                Value="{x:Bind ViewModel.AcrylicOpacity, Mode=TwoWay}"/>
 
                         </controls:SettingsCard>
 
@@ -158,7 +159,7 @@
                 <controls:SettingsExpander.Content>
                     <foca:ToggleButtonRow
                         x:Name="ThemeButtons"
-                        SelectionChanged="ThemeButtons_SelectionChanged">
+                        SelectedValue="{x:Bind ViewModel.Theme, Mode=TwoWay, Converter={StaticResource EnumToString}}">
 
                         <ToggleButton l:Uids.Uid="/OverlayPage/SystemButton" Tag="System"/>
                         <ToggleButton l:Uids.Uid="/OverlayPage/LightButton" Tag="Light"/>
@@ -177,9 +178,7 @@
                                 <FontIcon Glyph="&#xE706;" />
                             </controls:SettingsCard.HeaderIcon>
 
-                            <foca:ColorSettingPicker
-                                x:Name="LightColorPicker"
-                                ColorChanged="LightColorPicker_ColorChanged"/>
+                            <foca:ColorSettingPicker Color="{x:Bind ViewModel.LightModeColor, Mode=TwoWay}"/>
 
                         </controls:SettingsCard>
 
@@ -191,9 +190,7 @@
                                 <FontIcon Glyph="&#xE708;" />
                             </controls:SettingsCard.HeaderIcon>
 
-                            <foca:ColorSettingPicker
-                                x:Name="DarkColorPicker"
-                                ColorChanged="DarkColorPicker_ColorChanged"/>
+                            <foca:ColorSettingPicker Color="{x:Bind ViewModel.DarkModeColor, Mode=TwoWay}"/>
 
                         </controls:SettingsCard>
 
@@ -213,11 +210,9 @@
                 </controls:SettingsCard.HeaderIcon>
 
                 <ToggleSwitch
-                    x:Name="UseClickthroughSwitch"
                     OnContent=""
                     OffContent=""
-                    Toggled="UseClickthroughSwitch_Toggled">
-                </ToggleSwitch>
+                    IsOn="{x:Bind ViewModel.ClickThrough, Mode=TwoWay}"/>
 
             </controls:SettingsCard>
 
