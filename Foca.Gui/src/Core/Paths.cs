@@ -5,13 +5,6 @@ namespace Foca.Core;
 
 public static class Paths
 {
-    public static string GetStartupShortcutPath()
-    {
-        return Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.Startup),
-            "MyApp.lnk");
-    }
-
     public static string GetExecutableDirectory()
     {
         return AppContext.BaseDirectory;

@@ -23,8 +23,7 @@
                 Padding="12,8,36,8">
 
                 <TextBlock
-                    x:Name="DisplayText"
-                    l:Uids.Uid="/HotkeyPicker/DisplayText"/>
+                    x:Name="DisplayText"/>
 
             </Button>
 

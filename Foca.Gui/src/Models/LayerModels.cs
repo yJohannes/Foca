@@ -28,7 +28,9 @@ public sealed class WindowItem : ObservableBase
 {
     public IntPtr Hwnd { get; set; }
     public string AppName { get; set; } = "";
-    public string Title { get; set; } = "";
+
+    private string _title = "";
+    public string Title { get => _title; set => Set(ref _title, value); }
 
     private ImageSource? _icon;
     public ImageSource? Icon

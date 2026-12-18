@@ -195,19 +195,6 @@
 
                 </controls:SettingsCard>
 
-                <controls:SettingsCard
-                    Header="Hide the overlay if ???"
-                    Description="Prevents bottom text"
-                    Visibility="Collapsed">
-
-                    <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE944;" />
-                    </controls:SettingsCard.HeaderIcon>
-
-                    <ToggleSwitch x:Name="Noiewfjawo2"/>
-
-                </controls:SettingsCard>
-
                 <TextBlock
                     l:Uids.Uid="/SystemPage/UpdatesHeader"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />

@@ -81,6 +81,42 @@ public sealed class OverlayController : IAsyncDisposable
         return await SendPatch(patch);
     }
 
+    // Both hotkey pickers can briefly overlap, so count instead of using a flag.
+    private int _hotkeySuspensions;
+
+    public bool HotkeysSuspended => _hotkeySuspensions > 0;
+
+    /// <summary>
+    /// Makes the overlay release its hotkeys, so they can be pressed in a hotkey picker.
+    /// The settings aren't changed. Every call needs a matching <see cref="ResumeHotkeysAsync"/>.
+    /// </summary>
+    public Task SuspendHotkeysAsync()
+        => ++_hotkeySuspensions == 1 ? SendHotkeys(new HotkeySettings
+        {
+            Quit = null,
+            ToggleOverlay = null,
+            ToggleClickThrough = null
+        }) : Task.CompletedTask;
+
+    /// <summary>Gives the overlay the hotkeys in the settings again. Does nothing if they aren't suspended.</summary>
+    public Task ResumeHotkeysAsync()
+    {
+        if (_hotkeySuspensions == 0 || --_hotkeySuspensions > 0)
+            return Task.CompletedTask;
+
+        return SendHotkeys(ServiceLocator.Settings.System.Hotkeys);
+    }
+
+    private Task<bool> SendHotkeys(HotkeySettings hotkeys)
+        => SendPatch(new SettingsPatch { System = new SystemSettingsPatch { Hotkeys = ToPatch(hotkeys) } });
+
+    private static HotkeySettingsPatch ToPatch(HotkeySettings hotkeys) => new()
+    {
+        Quit = new Optional<Hotkey?>(hotkeys.Quit),
+        ToggleOverlay = new Optional<Hotkey?>(hotkeys.ToggleOverlay),
+        ToggleClickThrough = new Optional<Hotkey?>(hotkeys.ToggleClickThrough)
+    };
+
     public async Task<bool> SaveAndSendOverlayPatch(Action<OverlaySettingsPatch> patch)
     {
         var overlay = new OverlaySettingsPatch();
@@ -101,7 +137,6 @@ public sealed class OverlayController : IAsyncDisposable
     public Task<bool> ReapplySettingsAsync()
     {
         var s = ServiceLocator.Settings.Overlay;
-        var hotkeys = ServiceLocator.Settings.System.Hotkeys;
 
         return SendPatch(new SettingsPatch
         {
@@ -117,12 +152,7 @@ public sealed class OverlayController : IAsyncDisposable
             },
             System = new SystemSettingsPatch
             {
-                Hotkeys = new HotkeySettingsPatch
-                {
-                    Quit = new Optional<Hotkey?>(hotkeys.Quit),
-                    ToggleOverlay = new Optional<Hotkey?>(hotkeys.ToggleOverlay),
-                    ToggleClickThrough = new Optional<Hotkey?>(hotkeys.ToggleClickThrough)
-                }
+                Hotkeys = ToPatch(ServiceLocator.Settings.System.Hotkeys)
             }
         });
     }
@@ -200,19 +230,6 @@ public sealed class OverlayController : IAsyncDisposable
         }
         return null;
     }
-
-    //public Task<bool> TryLaunchOverlay(CancellationToken ct = default)
-    //{
-    //    var process = Process.Start(new ProcessStartInfo
-    //    {
-    //        FileName = @"C:\Dev\Foca\Foca.Overlay\x64\Debug\Foca.Overlay.exe",
-    //        WorkingDirectory = @"C:\Dev\Foca\Foca.Overlay\x64\Debug",
-    //        Arguments = "",
-    //        UseShellExecute = false
-    //    });
-
-    //    return Task.FromResult(process != null);
-    //}
 
     /// <summary>Asks the overlay to close, the same way the Ctrl+Alt+Q hotkey does.</summary>
     public Task<bool> TryStopOverlay(CancellationToken ct = default)

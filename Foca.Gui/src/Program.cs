@@ -57,7 +57,7 @@ private static bool DecideRedirection()
         bool isRedirect = false;
         AppActivationArguments args = AppInstance.GetCurrent().GetActivatedEventArgs();
         ExtendedActivationKind kind = args.Kind;
-        AppInstance keyInstance = AppInstance.FindOrRegisterForKey("MySingleInstanceApp");
+        AppInstance keyInstance = AppInstance.FindOrRegisterForKey("Foca.Gui");
 
         if (keyInstance.IsCurrent)
         {

@@ -53,9 +53,13 @@ public sealed partial class LayersPage : Page
     private WindowItem? _dragWindow;
     private LayerItem? _dragSource;   // null when the window is dragged from the pool
 
+    // The overlay doesn't report title changes (browser tabs, documents), so poll while the page is open.
+    private readonly DispatcherTimer _titleTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+
     public LayersPage()
     {
         InitializeComponent();
+        _titleTimer.Tick += (_, _) => RefreshTitles();
     }
 
     // ------------------------------------------------------------------
@@ -68,6 +72,7 @@ public sealed partial class LayersPage : Page
 
         var state = ServiceLocator.LayerState;
         state.Changed += OnSnapshotChanged;
+        _titleTimer.Start();
 
         await ApplySnapshotAsync(state.Current);
     }
@@ -76,6 +81,19 @@ public sealed partial class LayersPage : Page
     {
         base.OnNavigatedFrom(e);
         ServiceLocator.LayerState.Changed -= OnSnapshotChanged;
+        _titleTimer.Stop();
+    }
+
+    private void RefreshTitles()
+    {
+        foreach (var window in _windows.Values)
+        {
+            string title = AppInfoService.GetTitle(window.Hwnd);
+
+            // Empty while a window is closing: keep the last title until it is removed.
+            if (title.Length > 0)
+                window.Title = title;
+        }
     }
 
     // Raised on a background thread: hop to the UI thread.

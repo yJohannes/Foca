@@ -132,7 +132,7 @@
   <data name="KeyLeftClick.Text" xml:space="preserve">
     <value>Left click</value>
   </data>
-  <data name="KeyRightClick" xml:space="preserve">
+  <data name="KeyRightClick.Text" xml:space="preserve">
     <value>Right click</value>
   </data>
   <data name="LayersHeader.Text" xml:space="preserve">
@@ -167,5 +167,26 @@
   </data>
   <data name="SplitTipTitle.Text" xml:space="preserve">
     <value>Split a layer</value>
+  </data>
+  <data name="MoveToLayer" xml:space="preserve">
+    <value>Move to {0}</value>
+  </data>
+  <data name="MoveToNewLayer" xml:space="preserve">
+    <value>Move to a new layer</value>
+  </data>
+  <data name="RemoveFromLayer" xml:space="preserve">
+    <value>Take out of layer</value>
+  </data>
+  <data name="LayerName" xml:space="preserve">
+    <value>Layer {0}</value>
+  </data>
+  <data name="WindowCountOne" xml:space="preserve">
+    <value>1 window</value>
+  </data>
+  <data name="WindowCountMany" xml:space="preserve">
+    <value>{0} windows</value>
+  </data>
+  <data name="DeleteLayer" xml:space="preserve">
+    <value>Delete layer</value>
   </data>
 </root>

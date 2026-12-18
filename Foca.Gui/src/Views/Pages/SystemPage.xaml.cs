@@ -43,6 +43,12 @@ namespace Foca.Views.Pages
             QuitHotkeyPicker.SetHotkey(s.System.Hotkeys.Quit?.ToControlHotkey());
             VisibilityHotkeyPicker.SetHotkey(s.System.Hotkeys.ToggleOverlay?.ToControlHotkey());
 
+            ConfigureHotkeyPicker(QuitHotkeyPicker, other: VisibilityHotkeyPicker);
+            ConfigureHotkeyPicker(VisibilityHotkeyPicker, other: QuitHotkeyPicker);
+
+            Loaded += (_, _) => App.MainWindowStatic.Activated += MainWindow_Activated;
+            Unloaded += (_, _) => App.MainWindowStatic.Activated -= MainWindow_Activated;
+
             foreach (ComboBoxItem item in LanguageComboBox.Items)
             {
                 if (item.Tag?.ToString() == s.System.Language)
@@ -61,6 +67,25 @@ namespace Foca.Views.Pages
 
             AutoCheckUpdates.IsEnabled = s.System.AutoCheckForUpdates;
             AutoInstallUpdates.IsEnabled = s.System.AutoUpdate;
+        }
+
+        private static void ConfigureHotkeyPicker(Controls.HotkeyPicker picker, Controls.HotkeyPicker other)
+        {
+            picker.IsUsedElsewhere = hotkey => hotkey == other.Hotkey;
+
+            // Otherwise pressing a hotkey that is in use would trigger the overlay instead of being picked.
+            picker.CaptureStarted += async (_, _) => await ServiceLocator.OverlayController.SuspendHotkeysAsync();
+            picker.CaptureEnded += async (_, _) => await ServiceLocator.OverlayController.ResumeHotkeysAsync();
+        }
+
+        // The hotkeys must work again when the user switches to another window while picking.
+        private void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
+        {
+            if (args.WindowActivationState != WindowActivationState.Deactivated)
+                return;
+
+            QuitHotkeyPicker.CancelCapture();
+            VisibilityHotkeyPicker.CancelCapture();
         }
 
         // Windows owns this setting (the user can also change it in Startup Apps),

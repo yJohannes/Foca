@@ -50,7 +50,7 @@
                         MaxLines="1"
                         TextTrimming="CharacterEllipsis" />
                     <TextBlock
-                        Text="{x:Bind Title}"
+                        Text="{x:Bind Title, Mode=OneWay}"
                         FontSize="11"
                         Opacity="0.75"
                         MaxLines="1"
@@ -70,7 +70,7 @@
                 BorderThickness="1"
                 CornerRadius="6"
                 Padding="8,5"
-                ToolTipService.ToolTip="{x:Bind Title}">
+                ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}">
                 <ContentPresenter
                     Content="{x:Bind}"
                     ContentTemplate="{StaticResource ChipContentTemplate}"
@@ -90,7 +90,7 @@
                 BorderThickness="1"
                 CornerRadius="6"
                 Padding="8,5"
-                ToolTipService.ToolTip="{x:Bind Title}">
+                ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}">
                 <ContentPresenter
                     Content="{x:Bind}"
                     ContentTemplate="{StaticResource ChipContentTemplate}"

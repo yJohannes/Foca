@@ -81,7 +81,7 @@ public static class AppInfoService
     private static string FirstNonEmpty(params string?[] values)
         => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim() ?? "";
 
-    private static string GetTitle(IntPtr hwnd)
+    public static string GetTitle(IntPtr hwnd)
     {
         int len = GetWindowTextLength(hwnd);
         if (len <= 0) return "";

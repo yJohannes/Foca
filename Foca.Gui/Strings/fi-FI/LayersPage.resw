@@ -118,54 +118,75 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AddRemoveTipBody.Text" xml:space="preserve">
-    <value />
+    <value>Lisää ikkuna käyttämääsi kerrokseen napsauttamalla sitä Ctrl + Shift pohjassa. Poista se napsauttamalla uudelleen.</value>
   </data>
   <data name="AddRemoveTipTitle.Text" xml:space="preserve">
-    <value />
+    <value>Lisää tai poista ikkuna</value>
   </data>
   <data name="HowItWorksButton.Text" xml:space="preserve">
-    <value />
+    <value>Näin se toimii</value>
   </data>
   <data name="IntroText.Text" xml:space="preserve">
-    <value />
+    <value>Jokainen ikkuna on aluksi omassa kerroksessaan. Kun siirryt ikkunaan, kaikki sen kerroksen ulkopuolella himmennetään. Laita ikkunat samaan kerrokseen, niin ne pysyvät näkyvissä yhdessä.</value>
   </data>
   <data name="KeyLeftClick.Text" xml:space="preserve">
-    <value />
+    <value>Vasen painike</value>
   </data>
-  <data name="KeyRightClick" xml:space="preserve">
-    <value />
+  <data name="KeyRightClick.Text" xml:space="preserve">
+    <value>Oikea painike</value>
   </data>
   <data name="LayersHeader.Text" xml:space="preserve">
-    <value />
+    <value>Omat kerrokset</value>
   </data>
   <data name="NewLayerZone.Text" xml:space="preserve">
-    <value />
+    <value>Siirrä ikkuna uuteen kerrokseen pudottamalla se tähän</value>
   </data>
   <data name="NoLayers.Text" xml:space="preserve">
-    <value />
+    <value>Ei vielä kerroksia. Vedä sovellus yllä olevaan ruutuun.</value>
   </data>
   <data name="OfflineBar.Message" xml:space="preserve">
-    <value />
+    <value>Käynnistä overlay, niin voit katsella ja muokata kerroksiasi.</value>
   </data>
   <data name="OfflineBar.Title" xml:space="preserve">
-    <value />
+    <value>Overlay ei ole käynnissä.</value>
   </data>
   <data name="PageHeader.Text" xml:space="preserve">
     <value>Kerrokset</value>
   </data>
   <data name="PoolEmpty.Text" xml:space="preserve">
-    <value />
+    <value>Kaikki sovellukset ovat kerroksissa</value>
   </data>
   <data name="PoolHeader.Text" xml:space="preserve">
-    <value />
+    <value>Käynnissä olevat sovellukset</value>
   </data>
   <data name="PoolHint.Text" xml:space="preserve">
-    <value />
+    <value>Aloita kerros vetämällä sovellus alla olevaan ruutuun. Poista se kerroksesta vetämällä se takaisin tähän.</value>
   </data>
   <data name="SplitTipBody.Text" xml:space="preserve">
-    <value />
+    <value>Jaa käyttämäsi kerros napsauttamalla hiiren oikealla painikkeella. Jokainen ikkuna palaa omaan kerrokseensa.</value>
   </data>
   <data name="SplitTipTitle.Text" xml:space="preserve">
-    <value />
+    <value>Jaa kerros</value>
+  </data>
+  <data name="MoveToLayer" xml:space="preserve">
+    <value>Siirrä kohteeseen {0}</value>
+  </data>
+  <data name="MoveToNewLayer" xml:space="preserve">
+    <value>Siirrä uuteen kerrokseen</value>
+  </data>
+  <data name="RemoveFromLayer" xml:space="preserve">
+    <value>Poista kerroksesta</value>
+  </data>
+  <data name="LayerName" xml:space="preserve">
+    <value>Kerros {0}</value>
+  </data>
+  <data name="WindowCountOne" xml:space="preserve">
+    <value>1 ikkuna</value>
+  </data>
+  <data name="WindowCountMany" xml:space="preserve">
+    <value>{0} ikkunaa</value>
+  </data>
+  <data name="DeleteLayer" xml:space="preserve">
+    <value>Poista kerros</value>
   </data>
 </root>

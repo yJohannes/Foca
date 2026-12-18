@@ -41,7 +41,6 @@
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.2.251219" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
     <PackageReference Include="CommunityToolkit.WinUI.Media" Version="8.2.251219" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.1839" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.0.1" />
     <PackageReference Include="StreamJsonRpc" Version="2.26.150" />
@@ -98,12 +97,6 @@
   </ItemGroup>
   <ItemGroup>
     <PRIResource Remove="Strings\en-US\HotkeyPicker.resw" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Remove="C:\Users\Johannes\.nuget\packages\microsoft.windowsappsdk.foundation\2.0.20\buildTransitive\..\include\MddBootstrapAutoInitializer.cs" />
-  </ItemGroup>
-  <ItemGroup>
-    <Compile Remove="C:\Users\Johannes\.nuget\packages\microsoft.windowsappsdk.foundation\2.0.20\buildTransitive\..\include\MddBootstrapAutoInitializer.cs" />
   </ItemGroup>
 
   <ItemGroup>

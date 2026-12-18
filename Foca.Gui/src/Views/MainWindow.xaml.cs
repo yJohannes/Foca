@@ -13,7 +13,6 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
 using Windows.Graphics;
-using WinRT.Interop;
 
 using WinUI3Localizer;
 
@@ -21,7 +20,6 @@ using Foca.Core;
 using Foca.Services;
 using Foca.Settings;
 using Foca.Views.Pages;
-using Foca.Views.Controls;
 using Foca.Interop;
 
 
@@ -54,8 +52,6 @@ namespace Foca
             };
 
             PageHost.Navigate(typeof(HomePage));
-
-            GlobalHotkeyService.WindowHandle = WindowNative.GetWindowHandle(this);
 
             ConfigureEvents();
             ConfigureAppWindow();
@@ -183,6 +179,10 @@ namespace Foca
                 }
 
                 await SettingsSaver.SaveNowAsync();
+
+                // Closed while picking a hotkey: the overlay keeps running and needs its hotkeys back.
+                while (ServiceLocator.OverlayController.HotkeysSuspended)
+                    await ServiceLocator.OverlayController.ResumeHotkeysAsync();
             }
             catch (Exception ex)
             {
@@ -318,7 +318,7 @@ namespace Foca
         private void OnOverlayConnectionChanged(bool connected)
             => DispatcherQueue.TryEnqueue(() => SetFocaRunToggleButtonState(connected));
 
-        private async void FocaRunToggleButton_Tapped(object sender, RoutedEventArgs e)
+        private async void FocaRunToggleButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {

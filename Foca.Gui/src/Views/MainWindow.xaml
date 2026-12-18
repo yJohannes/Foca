@@ -45,7 +45,7 @@
                 Padding="10,8"
                 Background="Transparent"
                 BorderThickness="0"
-                Tapped="FocaRunToggleButton_Tapped">
+                Click="FocaRunToggleButton_Click">
 
                 <StackPanel Orientation="Horizontal"
                             Spacing="12">
