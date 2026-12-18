@@ -4,9 +4,8 @@ using System.Collections.Generic;
 using StreamJsonRpc;
 
 using Foca.Core;
-using Foca.Ipc;
 
-namespace Foca.Services;
+namespace Foca.Ipc;
 
 /// <summary>Layer snapshot as sent by the overlay. HWNDs are plain integers.</summary>
 public sealed record LayerSnapshot(

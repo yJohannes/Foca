@@ -3,16 +3,25 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Foca.Helpers;
-using Foca.Services;
 using Foca.Settings;
 using Foca.ViewModels;
 using Xunit;
 
 namespace Foca.Gui.Tests;
 
-public class OverlayViewModelTests
+public sealed class OverlayViewModelTests : IAsyncLifetime
 {
-    private readonly FakeWriter _writer = new();
+    private static readonly JsonSerializerOptions Compact = new(JsonOptions.Options) { WriteIndented = false };
+
+    private readonly List<string> _changes = [];
+    private readonly TestSettings _test = new(new AppSettings { Overlay = Settings });
+
+    public OverlayViewModelTests()
+        => _test.Service.Changed += patch => _changes.Add(JsonSerializer.Serialize(patch.Overlay, Compact));
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync() => await _test.DisposeAsync();
 
     private static OverlaySettings Settings => new()
     {
@@ -28,7 +37,7 @@ public class OverlayViewModelTests
     [Fact]
     public void Shows_the_settings_without_writing_them()
     {
-        var viewModel = new OverlayViewModel(Settings, _writer);
+        var viewModel = new OverlayViewModel(_test.Service);
 
         Assert.Equal(42, viewModel.OverlayOpacity);
         Assert.Equal(17, viewModel.AcrylicOpacity);
@@ -37,7 +46,7 @@ public class OverlayViewModelTests
         Assert.Equal(HexColor.Parse("#112233"), viewModel.LightModeColor);
         Assert.Equal(HexColor.Parse("#445566"), viewModel.DarkModeColor);
         Assert.False(viewModel.ClickThrough);
-        Assert.Empty(_writer.Patches);
+        Assert.Empty(_changes);
     }
 
     public static TheoryData<Action<OverlayViewModel>, string> Changes => new()
@@ -55,30 +64,11 @@ public class OverlayViewModelTests
     [MemberData(nameof(Changes))]
     public void A_change_writes_only_that_setting(Action<OverlayViewModel> change, string expected)
     {
-        var viewModel = new OverlayViewModel(Settings, _writer);
+        var viewModel = new OverlayViewModel(_test.Service);
 
         change(viewModel);
         change(viewModel); // the same value again is not a change
 
-        Assert.Equal(expected, Assert.Single(_writer.Patches));
-    }
-
-    private sealed class FakeWriter : ISettingsWriter
-    {
-        private static readonly JsonSerializerOptions Compact = new(JsonOptions.Options) { WriteIndented = false };
-
-        public List<string> Patches { get; } = [];
-
-        public Task<bool> SaveAndSendOverlayPatch(Action<OverlaySettingsPatch> patch)
-        {
-            var overlay = new OverlaySettingsPatch();
-            patch(overlay);
-            Patches.Add(JsonSerializer.Serialize(overlay, Compact));
-            return Task.FromResult(true);
-        }
-
-        public Task<bool> SaveAndSendSystemPatch(Action<SystemSettingsPatch> patch) => throw new NotSupportedException();
-
-        public Task<bool> ReapplySettingsAsync() => throw new NotSupportedException();
+        Assert.Equal(expected, Assert.Single(_changes));
     }
 }

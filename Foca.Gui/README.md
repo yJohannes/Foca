@@ -37,9 +37,9 @@ The tests need neither the overlay nor a window, and never touch your real setti
 |---|---|
 | `src/Views` | The window, the pages and their controls |
 | `src/ViewModels` | What the pages show and do |
-| `src/Services` | Dialogs, startup, languages, layers and other parts the view models use |
-| `src/Settings` | The settings, and loading and saving them |
-| `src/Ipc` | The connection to the overlay |
+| `src/Services` | Dialogs, startup, languages and other parts the view models use |
+| `src/Settings` | The settings. Every change goes through `SettingsService`, which also saves them |
+| `src/Ipc` | The connection to the overlay: sends it the settings and receives the layers |
 | `src/Interop` | Windows API functions |
 | `src/Core`, `src/Helpers` | Log, file locations and small helpers |
 | `Strings` | Texts in English and Finnish |

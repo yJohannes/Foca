@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-// The settings, saver and log are static, so tests can't run in parallel.
+// The log is static, so tests can't run in parallel.
 [assembly: Xunit.CollectionBehavior(DisableTestParallelization = true)]
 
 namespace Foca.Core;
@@ -14,5 +14,4 @@ public static class Paths
     public static string GetDataDirectory() => Root;
     public static string GetLogDirectory() => Path.Combine(Root, "Logs");
     public static string GetLogFile() => Path.Combine(GetLogDirectory(), "Foca.Gui.log");
-    public static string GetSettingsFile() => Path.Combine(Root, "Settings", "settings.json");
 }

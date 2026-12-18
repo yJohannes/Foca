@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 using Foca.Core;
+using Foca.Ipc;
 using Foca.Models;
 using Foca.Services;
 

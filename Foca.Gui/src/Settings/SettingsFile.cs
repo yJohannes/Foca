@@ -9,7 +9,8 @@ using Foca.Helpers;
 
 namespace Foca.Settings;
 
-public static class SettingsManager
+/// <summary>Reads and writes settings files. The settings in use are in <see cref="SettingsService"/>.</summary>
+public static class SettingsFile
 {
     // Only one write at a time: overlapping writes to the same file throw.
     private static readonly SemaphoreSlim SaveLock = new(1, 1);
@@ -31,10 +32,7 @@ public static class SettingsManager
                 settings,
                 JsonOptions.Options);
 
-            // Write to a temporary file first, so a crash can't leave a half-written settings file.
-            string tempPath = path + ".tmp";
-            await File.WriteAllTextAsync(tempPath, json);
-            File.Move(tempPath, path, overwrite: true);
+            await ReplaceFileAsync(path, json);
 
             Log.Info($"Settings saved successfully to '{path}'.");
         }
@@ -49,6 +47,27 @@ public static class SettingsManager
         }
     }
 
+    private static async Task ReplaceFileAsync(string path, string text)
+    {
+        const int maxAttempts = 10;
+
+        for (int attempt = 1; ; attempt++)
+        {
+            try
+            {
+                // Write to a temporary file first, so a crash can't leave a half-written settings file.
+                string tempPath = path + ".tmp";
+                await File.WriteAllTextAsync(tempPath, text);
+                File.Move(tempPath, path, overwrite: true);
+                return;
+            }
+            catch (Exception ex) when (attempt < maxAttempts && ex is IOException or UnauthorizedAccessException)
+            {
+                // Antivirus and search indexing can have the file open for a moment.
+                await Task.Delay(50);
+            }
+        }
+    }
 
     public static async Task<AppSettings> LoadAsync(string path)
     {

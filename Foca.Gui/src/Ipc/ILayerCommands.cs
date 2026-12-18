@@ -1,6 +1,6 @@
 using System.Threading.Tasks;
 
-namespace Foca.Services;
+namespace Foca.Ipc;
 
 /// <summary>Changes the layers in the overlay, which then publishes a new snapshot.</summary>
 public interface ILayerCommands

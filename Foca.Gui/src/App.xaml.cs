@@ -30,10 +30,10 @@ public partial class App : Application
         try
         {
             Log.Info("OnLaunched: loading settings.");
-            ServiceLocator.Settings = await SettingsManager.LoadAsync(Paths.GetSettingsFile());
+            ServiceLocator.Settings = await SettingsService.LoadAsync(Paths.GetSettingsFile());
 
             Log.Info("OnLaunched: initializing localizer.");
-            await LocalizationService.InitializeAsync(ServiceLocator.Settings.System);
+            await LocalizationService.InitializeAsync(ServiceLocator.Settings.Current.System);
 
             Log.Info("OnLaunched: creating main window.");
             MainWindow = new MainWindow();

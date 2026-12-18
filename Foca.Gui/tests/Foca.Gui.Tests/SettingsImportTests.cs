@@ -14,7 +14,7 @@ public class SettingsImportTests
         var settings = new AppSettings();
         settings.Overlay.OverlayOpacity = 77;
 
-        Assert.Equal(77, SettingsManager.TryParseImport(Json(settings))?.Overlay.OverlayOpacity);
+        Assert.Equal(77, SettingsFile.TryParseImport(Json(settings))?.Overlay.OverlayOpacity);
     }
 
     [Fact]
@@ -23,7 +23,7 @@ public class SettingsImportTests
         var settings = new AppSettings();
         settings.System.Hotkeys.Quit = null;
 
-        var imported = SettingsManager.TryParseImport(Json(settings));
+        var imported = SettingsFile.TryParseImport(Json(settings));
 
         Assert.NotNull(imported);
         Assert.Null(imported.System.Hotkeys.Quit);
@@ -39,12 +39,12 @@ public class SettingsImportTests
     [InlineData("{\"overlay\":null,\"system\":{}}")]
     [InlineData("{\"overlay\":{},\"system\":{\"hotkeys\":null}}")]
     [InlineData("{\"overlay\":{\"dark_mode_color\":\"zzz\"},\"system\":{}}")]
-    public void Rejects_anything_else(string json) => Assert.Null(SettingsManager.TryParseImport(json));
+    public void Rejects_anything_else(string json) => Assert.Null(SettingsFile.TryParseImport(json));
 
     [Fact]
     public void Rejects_a_truncated_file()
     {
         string json = Json(new AppSettings());
-        Assert.Null(SettingsManager.TryParseImport(json[..(json.Length / 2)]));
+        Assert.Null(SettingsFile.TryParseImport(json[..(json.Length / 2)]));
     }
 }

@@ -74,7 +74,7 @@ namespace Foca
             AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
             AppWindow.SetIcon("Assets/foca-logo-black-white.ico");
 
-            var s = ServiceLocator.Settings;
+            var s = ServiceLocator.Settings.Current;
 
             int width = s.Window.Width;
             int height = s.Window.Height;
@@ -104,7 +104,7 @@ namespace Foca
                 height
             ));
 
-            SetTheme(ServiceLocator.Settings.System.Theme);
+            SetTheme(s.System.Theme);
         }
 
         private void ConfigureEvents()
@@ -159,7 +159,7 @@ namespace Foca
 
                 // A move or resize just before closing hasn't been recorded yet.
                 if (!_saveTask.IsCompleted && CreateWindowPatch() is { } windowPatch)
-                    SettingsSync.Apply(ServiceLocator.Settings, windowPatch);
+                    ServiceLocator.Settings.Update(windowPatch);
 
                 // The final save below covers everything still pending.
                 _saveCts?.Cancel();
@@ -177,7 +177,7 @@ namespace Foca
                     timeoutCts.Cancel();
                 }
 
-                await SettingsSaver.SaveNowAsync();
+                await ServiceLocator.Settings.SaveNowAsync();
 
                 // Closed while picking a hotkey: the overlay keeps running and needs its hotkeys back.
                 while (ServiceLocator.OverlayController.HotkeysSuspended)
@@ -250,7 +250,7 @@ namespace Foca
                     return;
 
                 if (CreateWindowPatch() is { } patch)
-                    await ServiceLocator.OverlayController.SaveAndSendPatch(patch);
+                    ServiceLocator.Settings.Update(patch);
             }
             catch (OperationCanceledException)
             {

@@ -7,7 +7,7 @@ namespace Foca.Views.Pages;
 
 public sealed partial class OverlayPage : Page
 {
-    public OverlayViewModel ViewModel { get; } = new(ServiceLocator.Settings.Overlay, ServiceLocator.OverlayController);
+    public OverlayViewModel ViewModel { get; } = new(ServiceLocator.Settings);
 
     public OverlayPage()
     {

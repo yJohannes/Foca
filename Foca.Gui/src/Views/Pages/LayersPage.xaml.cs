@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Navigation;
 using Windows.ApplicationModel.DataTransfer;
 using WinUI3Localizer;
 
+using Foca.Ipc;
 using Foca.Models;
 using Foca.Services;
 using Foca.ViewModels;

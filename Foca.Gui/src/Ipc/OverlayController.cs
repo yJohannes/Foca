@@ -7,32 +7,35 @@ using System.Threading.Tasks;
 
 using Foca.Core;
 using Foca.Helpers;
-using Foca.Services;
 using Foca.Settings;
 
 namespace Foca.Ipc;
 
 /// <summary>
-/// What the rest of the GUI calls. Thin typed wrappers around JSON-RPC methods on <see cref="OverlayConnection"/>.
+/// Starts, stops and controls the overlay, and sends it every change in the settings.
+/// Thin typed wrappers around JSON-RPC methods on <see cref="OverlayConnection"/>.
 ///
 /// Methods exposed by the overlay (all positional params):
 ///   ping()                              -> "pong"
 ///   overlay.close()                     -> true
 ///   settings.apply(patch)               -> true/false
 ///   layers.get()                        -> LayerSnapshot
-///   layers.moveWindow(hwnd, layerId)    -> true/false
-///   layers.newLayer(hwnd)               -> true/false
-///   layers.breakLayer(layerId)          -> true/false
+///   layers.move_window(hwnd, layerId)   -> true/false
+///   layers.new_layer(hwnd)              -> layer id
+///   layers.break_layer(null, layerId)   -> true/false
 /// Pushed by the overlay (notification):
 ///   layers.changed(LayerSnapshot)
 /// </summary>
-public sealed class OverlayController : ISettingsWriter, ILayerCommands, IAsyncDisposable
+public sealed class OverlayController : ILayerCommands, IAsyncDisposable
 {
     private readonly OverlayConnection _connection;
+    private readonly SettingsService _settings;
 
-    public OverlayController(OverlayConnection connection)
+    public OverlayController(OverlayConnection connection, SettingsService settings)
     {
         _connection = connection;
+        _settings = settings;
+        _settings.Changed += OnSettingsChanged;
     }
 
     public bool IsConnected => _connection.IsConnected;
@@ -47,30 +50,14 @@ public sealed class OverlayController : ISettingsWriter, ILayerCommands, IAsyncD
     // Settings
     // ------------------------------------------------------------------
 
-    public Task<bool> SendPatch(SettingsPatch patch)
+    // Not a problem if the overlay isn't running: it reads the settings file when it starts.
+    private void OnSettingsChanged(SettingsPatch patch) => _ = SendPatch(patch);
+
+    private Task<bool> SendPatch(SettingsPatch patch)
     {
         // Serialize with your own options so the overlay sees exactly the JSON it saw before.
         JsonElement payload = JsonSerializer.SerializeToElement(patch, JsonOptions.Options);
         return _connection.TryCallAsync("settings.apply", payload);
-    }
-
-    /// <summary>
-    /// Applies the patch, sends it to the overlay right away and schedules a save.
-    /// Does nothing if the patch changes nothing, e.g. when a page fills in its controls.
-    /// Returns false if the overlay didn't receive the change.
-    /// </summary>
-    public async Task<bool> SaveAndSendPatch(SettingsPatch patch)
-    {
-        var settings = ServiceLocator.Settings;
-
-        string before = JsonSerializer.Serialize(settings, JsonOptions.Options);
-        SettingsSync.Apply(settings, patch);
-
-        if (JsonSerializer.Serialize(settings, JsonOptions.Options) == before)
-            return true;
-
-        SettingsSaver.Schedule();
-        return await SendPatch(patch);
     }
 
     // Both hotkey pickers can briefly overlap, so count instead of using a flag.
@@ -96,58 +83,11 @@ public sealed class OverlayController : ISettingsWriter, ILayerCommands, IAsyncD
         if (_hotkeySuspensions == 0 || --_hotkeySuspensions > 0)
             return Task.CompletedTask;
 
-        return SendHotkeys(ServiceLocator.Settings.System.Hotkeys);
+        return SendHotkeys(_settings.Current.System.Hotkeys);
     }
 
     private Task<bool> SendHotkeys(HotkeySettings hotkeys)
-        => SendPatch(new SettingsPatch { System = new SystemSettingsPatch { Hotkeys = ToPatch(hotkeys) } });
-
-    private static HotkeySettingsPatch ToPatch(HotkeySettings hotkeys) => new()
-    {
-        Quit = new Optional<Hotkey?>(hotkeys.Quit),
-        ToggleOverlay = new Optional<Hotkey?>(hotkeys.ToggleOverlay),
-        ToggleClickThrough = new Optional<Hotkey?>(hotkeys.ToggleClickThrough)
-    };
-
-    public async Task<bool> SaveAndSendOverlayPatch(Action<OverlaySettingsPatch> patch)
-    {
-        var overlay = new OverlaySettingsPatch();
-        patch(overlay);
-
-        return await SaveAndSendPatch(new SettingsPatch { Overlay = overlay });
-    }
-
-    public async Task<bool> SaveAndSendSystemPatch(Action<SystemSettingsPatch> patch)
-    {
-        var s = new SystemSettingsPatch();
-        patch(s);
-
-        return await SaveAndSendPatch(new SettingsPatch { System = s });
-    }
-
-    /// <summary>Sends everything the overlay uses, after the settings were replaced as a whole.</summary>
-    public Task<bool> ReapplySettingsAsync()
-    {
-        var s = ServiceLocator.Settings.Overlay;
-
-        return SendPatch(new SettingsPatch
-        {
-            Overlay = new OverlaySettingsPatch
-            {
-                BackdropMaterial = s.BackdropMaterial,
-                AcrylicOpacity = (byte)s.AcrylicOpacity,
-                OverlayOpacity = (byte)s.OverlayOpacity,
-                Theme = s.Theme,
-                DarkModeColor = s.DarkModeColor,
-                LightModeColor = s.LightModeColor,
-                ClickThrough = s.ClickThrough
-            },
-            System = new SystemSettingsPatch
-            {
-                Hotkeys = ToPatch(ServiceLocator.Settings.System.Hotkeys)
-            }
-        });
-    }
+        => SendPatch(new SettingsPatch { System = new SystemSettingsPatch { Hotkeys = HotkeySettingsPatch.Everything(hotkeys) } });
 
     // ------------------------------------------------------------------
     // Layers
@@ -179,8 +119,8 @@ public sealed class OverlayController : ISettingsWriter, ILayerCommands, IAsyncD
         }
 
         // The overlay reads the settings file when it starts.
-        try { await SettingsSaver.SaveNowAsync(); }
-        catch (Exception) { /* logged by SettingsManager; launch with the last saved settings */ }
+        try { await _settings.SaveNowAsync(); }
+        catch (Exception) { /* logged by SettingsFile; launch with the last saved settings */ }
 
         var process = Process.Start(new ProcessStartInfo
         {
@@ -223,5 +163,9 @@ public sealed class OverlayController : ISettingsWriter, ILayerCommands, IAsyncD
     public Task<bool> TryStopOverlay(CancellationToken ct = default)
         => _connection.TryCallAsync("overlay.close");
 
-    public ValueTask DisposeAsync() => _connection.DisposeAsync();
+    public ValueTask DisposeAsync()
+    {
+        _settings.Changed -= OnSettingsChanged;
+        return _connection.DisposeAsync();
+    }
 }

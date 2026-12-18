@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Foca.Core;
 using Foca.Services;
 using Foca.Settings;
 using Foca.ViewModels;
@@ -15,29 +14,25 @@ namespace Foca.Gui.Tests;
 public sealed class SystemViewModelTests : IAsyncLifetime
 {
     private static readonly Hotkey CtrlX = new() { Ctrl = true, Key = VirtualKey.X };
+    private static readonly JsonSerializerOptions Compact = new(JsonOptions.Options) { WriteIndented = false };
 
     private readonly FakeApp _app = new();
-    private readonly string _folder = Directory.CreateTempSubdirectory("FocaTest").FullName;
-
-    private string BackupFile => Path.Combine(_folder, "backup.json");
-
-    public async Task InitializeAsync()
+    private readonly TestSettings _test = new(new AppSettings
     {
-        ServiceLocator.Settings = new AppSettings
-        {
-            System = new SystemSettings { Language = "fi-FI", Theme = Mode.Dark }
-        };
-        await SettingsSaver.SaveNowAsync();
-    }
+        System = new SystemSettings { Language = "fi-FI", Theme = Mode.Dark }
+    });
 
-    public async Task DisposeAsync()
-    {
-        await SettingsSaver.SaveNowAsync(); // cancels a scheduled save
-        Directory.Delete(_folder, recursive: true);
-    }
+    private string BackupFile => Path.Combine(_test.Folder, "backup.json");
 
-    private SystemViewModel Create() => new(
-        () => ServiceLocator.Settings.System, _app, new SettingsTransferService(), _app, _app, _app, _app);
+    // Recorded in the same list as the other calls, because the order matters.
+    public SystemViewModelTests() => _test.Service.Changed += patch => _app.Calls.Add(
+        patch.Overlay is null ? "patch " + JsonSerializer.Serialize(patch.System, Compact) : "everything");
+
+    public Task InitializeAsync() => Task.CompletedTask;
+
+    public async Task DisposeAsync() => await _test.DisposeAsync();
+
+    private SystemViewModel Create() => new(_test.Service, _app, _app, _app, _app);
 
     [Fact]
     public async Task Shows_the_settings_without_changing_anything()
@@ -106,7 +101,7 @@ public sealed class SystemViewModelTests : IAsyncLifetime
 
         Assert.Equal(allowed, viewModel.LaunchOnStartup);
         Assert.True(viewModel.CanChangeLaunchOnStartup);
-        Assert.Equal(["startup True", $$"""patch {"launch_on_startup":{{(allowed ? "true" : "false")}}}"""], _app.Calls);
+        Assert.Equal(allowed ? ["startup True", """patch {"launch_on_startup":true}"""] : ["startup True"], _app.Calls);
     }
 
     [Fact]
@@ -114,7 +109,6 @@ public sealed class SystemViewModelTests : IAsyncLifetime
     {
         var viewModel = Create();
         viewModel.QuitHotkey = CtrlX;
-        ServiceLocator.Settings.System.Hotkeys.Quit = CtrlX; // the fake writer doesn't do it
         _app.PickedFile = BackupFile;
 
         await viewModel.ExportCommand.ExecuteAsync(null);
@@ -123,13 +117,13 @@ public sealed class SystemViewModelTests : IAsyncLifetime
 
         Assert.Equal(new HotkeySettings().Quit, viewModel.QuitHotkey);
         Assert.Equal("en-US", viewModel.Language);
-        Assert.Equal(["theme System", "language en-US", "reapply"], _app.Calls);
+        Assert.Equal(["everything", "theme System", "language en-US"], _app.Calls);
 
         _app.Calls.Clear();
         await viewModel.ImportCommand.ExecuteAsync(null);
 
         Assert.Equal(CtrlX, viewModel.QuitHotkey);
-        Assert.Equal(["theme Dark", "language fi-FI", "reapply"], _app.Calls);
+        Assert.Equal(["everything", "theme Dark", "language fi-FI"], _app.Calls);
     }
 
     [Fact]
@@ -141,7 +135,7 @@ public sealed class SystemViewModelTests : IAsyncLifetime
         await viewModel.ExportCommand.ExecuteAsync(null);
         Assert.Empty(_app.Calls);
 
-        _app.PickedFile = Path.Combine(_folder, "missing folder", "backup.json");
+        _app.PickedFile = Path.Combine(_test.Folder, "missing folder", "backup.json");
         await viewModel.ImportCommand.ExecuteAsync(null);
         await viewModel.ExportCommand.ExecuteAsync(null);
 
@@ -149,10 +143,8 @@ public sealed class SystemViewModelTests : IAsyncLifetime
     }
 
     /// <summary>Records everything the view model asks the rest of the app to do.</summary>
-    private sealed class FakeApp : ISettingsWriter, IStartupService, IDialogService, ILocalizationService, IThemeService
+    private sealed class FakeApp : IStartupService, IDialogService, ILocalizationService, IThemeService
     {
-        private static readonly JsonSerializerOptions Compact = new(JsonOptions.Options) { WriteIndented = false };
-
         public List<string> Calls { get; } = [];
         public StartupState Startup { get; set; } = new(false, false);
         public bool AllowStartup { get; set; }
@@ -163,16 +155,6 @@ public sealed class SystemViewModelTests : IAsyncLifetime
             Calls.Add(call);
             return Task.FromResult(true);
         }
-
-        public Task<bool> SaveAndSendSystemPatch(Action<SystemSettingsPatch> patch)
-        {
-            var system = new SystemSettingsPatch();
-            patch(system);
-            return Record("patch " + JsonSerializer.Serialize(system, Compact));
-        }
-
-        public Task<bool> SaveAndSendOverlayPatch(Action<OverlaySettingsPatch> patch) => throw new NotSupportedException();
-        public Task<bool> ReapplySettingsAsync() => Record("reapply");
 
         public Task<StartupState> GetStateAsync() => Task.FromResult(Startup);
 

@@ -3,7 +3,6 @@ using System.IO.Pipes;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Foca.Ipc;
-using Foca.Services;
 using StreamJsonRpc;
 using Xunit;
 

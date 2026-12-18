@@ -14,9 +14,7 @@ public sealed partial class SystemPage : Page
     private readonly OverlayController _overlay = ServiceLocator.OverlayController;
 
     public SystemViewModel ViewModel { get; } = new(
-        () => ServiceLocator.Settings.System,
-        ServiceLocator.OverlayController,
-        new SettingsTransferService(),
+        ServiceLocator.Settings,
         new StartupService(),
         new DialogService(App.MainWindowStatic),
         new LocalizationService(),

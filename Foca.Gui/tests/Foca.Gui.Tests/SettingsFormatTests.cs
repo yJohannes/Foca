@@ -26,7 +26,7 @@ public class SettingsFormatTests
     [Fact]
     public void Existing_settings_file_still_loads()
     {
-        var settings = SettingsManager.LoadFromJson($$"""
+        var settings = SettingsFile.LoadFromJson($$"""
             {
               "version": "1.0.0",
               "overlay": { "backdrop_material": "dwm_blur", "overlay_opacity": 42, "theme": "dark", "dark_mode_color": "#112233" },

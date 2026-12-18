@@ -15,9 +15,7 @@ namespace Foca.ViewModels;
 /// <summary>Hotkeys, language, app theme, startup, and backing up the settings. Changes are saved right away.</summary>
 public sealed partial class SystemViewModel : ObservableObject
 {
-    private readonly Func<SystemSettings> _getSettings;
-    private readonly ISettingsWriter _writer;
-    private readonly SettingsTransferService _transfer;
+    private readonly SettingsService _settings;
     private readonly IStartupService _startup;
     private readonly IDialogService _dialogs;
     private readonly ILocalizationService _localization;
@@ -47,19 +45,14 @@ public sealed partial class SystemViewModel : ObservableObject
     [ObservableProperty]
     private bool _canChangeLaunchOnStartup;
 
-    /// <param name="getSettings">A function, because an import or reset replaces the whole object.</param>
     public SystemViewModel(
-        Func<SystemSettings> getSettings,
-        ISettingsWriter writer,
-        SettingsTransferService transfer,
+        SettingsService settings,
         IStartupService startup,
         IDialogService dialogs,
         ILocalizationService localization,
         IThemeService themes)
     {
-        _getSettings = getSettings;
-        _writer = writer;
-        _transfer = transfer;
+        _settings = settings;
         _startup = startup;
         _dialogs = dialogs;
         _localization = localization;
@@ -70,7 +63,7 @@ public sealed partial class SystemViewModel : ObservableObject
 
     private void LoadSettings() => Load(() =>
     {
-        var settings = _getSettings();
+        var settings = _settings.Current.System;
 
         ToggleOverlayHotkey = settings.Hotkeys.ToggleOverlay;
         QuitHotkey = settings.Hotkeys.Quit;
@@ -113,10 +106,10 @@ public sealed partial class SystemViewModel : ObservableObject
         Update(s => s.Theme = value);
     }
 
-    private async void Update(Action<SystemSettingsPatch> patch)
+    private void Update(Action<SystemSettingsPatch> setChanges)
     {
         if (!_isLoading)
-            await _writer.SaveAndSendSystemPatch(patch);
+            _settings.UpdateSystem(setChanges);
     }
 
     // ------------------------------------------------------------------
@@ -158,7 +151,7 @@ public sealed partial class SystemViewModel : ObservableObject
     {
         string? path = await _dialogs.PickSaveFileAsync("settings.json", "JSON Settings", ".json");
 
-        if (path is null || await _transfer.ExportAsync(path))
+        if (path is null || await _settings.ExportAsync(path))
             return;
 
         await _dialogs.ShowErrorAsync(
@@ -174,7 +167,7 @@ public sealed partial class SystemViewModel : ObservableObject
         if (path is null)
             return;
 
-        if (await _transfer.ImportAsync(path))
+        if (await _settings.ImportAsync(path))
         {
             await ApplyReplacedSettingsAsync();
             return;
@@ -188,20 +181,18 @@ public sealed partial class SystemViewModel : ObservableObject
     [RelayCommand]
     private async Task ResetAsync()
     {
-        _transfer.Reset();
+        _settings.Reset();
         await ApplyReplacedSettingsAsync();
     }
 
-    /// <summary>Updates the page, the app and the overlay after an import or reset.</summary>
+    /// <summary>Updates the page and the app after an import or reset.</summary>
     private async Task ApplyReplacedSettingsAsync()
     {
         LoadSettings();
 
-        var settings = _getSettings();
+        var settings = _settings.Current.System;
         _themes.SetTheme(settings.Theme);
         await _localization.SetLanguageAsync(AppLanguage.Resolve(settings.Language));
-
-        await _writer.ReapplySettingsAsync();
     }
 
     [RelayCommand]

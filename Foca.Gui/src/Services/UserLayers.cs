@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 
+using Foca.Ipc;
+
 namespace Foca.Services;
 
 /// <summary>
