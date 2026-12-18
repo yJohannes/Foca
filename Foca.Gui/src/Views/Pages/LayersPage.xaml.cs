@@ -12,19 +12,6 @@ using Foca.ViewModels;
 
 namespace Foca.Views.Pages;
 
-/// <summary>Picks the accent-filled card for the focused window.</summary>
-public sealed partial class WindowChipTemplateSelector : DataTemplateSelector
-{
-    public DataTemplate? Normal { get; set; }
-    public DataTemplate? Focused { get; set; }
-
-    protected override DataTemplate SelectTemplateCore(object item)
-        => (item is WindowItem { IsFocused: true } ? Focused : Normal)!;
-
-    protected override DataTemplate SelectTemplateCore(object item, DependencyObject container)
-        => SelectTemplateCore(item);
-}
-
 /// <summary>The part of the Layers page that needs the screen: drag and drop, hovering and scrolling.</summary>
 public sealed partial class LayersPage : Page
 {
@@ -67,7 +54,7 @@ public sealed partial class LayersPage : Page
     // Drag source (window cards, in the pool and in layers)
     // ------------------------------------------------------------------
 
-    private void Chip_DragStarting(UIElement sender, DragStartingEventArgs args)
+    private void Card_DragStarting(UIElement sender, DragStartingEventArgs args)
     {
         if (sender is FrameworkElement { Tag: WindowItem window })
         {
@@ -81,7 +68,7 @@ public sealed partial class LayersPage : Page
         }
     }
 
-    private void Chip_DropCompleted(UIElement sender, DropCompletedEventArgs args) => ViewModel.EndDrag();
+    private void Card_DropCompleted(UIElement sender, DropCompletedEventArgs args) => ViewModel.EndDrag();
 
     /// <param name="caption">Shown next to the pointer if the window can be dropped here.</param>
     private static void ShowDropResult(DragEventArgs e, bool canDrop, string caption)

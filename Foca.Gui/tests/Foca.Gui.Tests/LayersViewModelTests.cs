@@ -143,6 +143,72 @@ public class LayersViewModelTests
         Assert.Equal("Letter", window.Title);
     }
 
+    // ---------- Changing only what differs ----------
+
+    [Fact]
+    public async Task Focus_change_leaves_the_lists_alone()
+    {
+        var snapshot = Snapshot((1, [Word]), (2, [Edge]), (3, [Excel, Paint]));
+        await Publish(snapshot with { FocusedWindowHwnd = Edge });
+
+        int changes = 0;
+        _viewModel.Pool.CollectionChanged += (_, _) => changes++;
+        _viewModel.Layers.CollectionChanged += (_, _) => changes++;
+        _viewModel.Layers[0].Windows.CollectionChanged += (_, _) => changes++;
+        await Publish(snapshot with { FocusedWindowHwnd = Paint });
+
+        Assert.Equal(0, changes);
+        Assert.True(_viewModel.Layers[0].Windows.Single(w => w.AppName == "Paint").IsFocused);
+    }
+
+    [Fact]
+    public async Task Moving_a_window_keeps_the_other_cards()
+    {
+        await Publish((1, [Word]), (2, [Edge]), (3, [Excel, Paint]));
+        var layer = _viewModel.Layers[0];
+        var edge = _viewModel.Pool[0];
+        var (excel, paint) = (layer.Windows[0], layer.Windows[1]);
+
+        var changes = new List<string>();
+        _viewModel.Pool.CollectionChanged += (_, e) => changes.Add($"pool {e.Action}");
+        layer.Windows.CollectionChanged += (_, e) => changes.Add($"layer {e.Action} at {e.NewStartingIndex}");
+        await Publish((2, [Edge]), (3, [Excel, Paint, Word]));
+
+        Assert.Equal(["layer Add at 2", "pool Remove"], changes);
+        Assert.Same(layer, Assert.Single(_viewModel.Layers));
+        Assert.Same(edge, Assert.Single(_viewModel.Pool));
+        Assert.Same(excel, layer.Windows[0]);
+        Assert.Same(paint, layer.Windows[1]);
+        Assert.Equal(3, layer.WindowCount);
+    }
+
+    // Updating step by step must end up the same as opening the page fresh.
+    [Fact]
+    public async Task Many_random_updates_give_the_same_page_as_opening_it()
+    {
+        var random = new Random(1);
+
+        for (int round = 0; round < 500; round++)
+        {
+            var layers = new[] { Word, Edge, Excel, Paint }
+                .Where(_ => random.Next(5) > 0)
+                .GroupBy(_ => (uint)random.Next(4))
+                .Select(group => (group.Key, group.ToArray()))
+                .ToArray();
+
+            if (random.Next(3) == 0) _userLayers.Add((uint)random.Next(4));
+            var snapshot = Snapshot(layers);
+            await Publish(snapshot);
+
+            var fresh = CreatePage();
+            await fresh.ApplySnapshotAsync(snapshot);
+
+            Assert.Equal(View(fresh), View());
+            Assert.Equal(fresh.IsPoolEmpty, _viewModel.IsPoolEmpty);
+            Assert.Equal(fresh.HasNoLayers, _viewModel.HasNoLayers);
+        }
+    }
+
     // ---------- Dragging ----------
 
     [Fact]

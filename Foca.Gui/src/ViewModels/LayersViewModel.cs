@@ -24,7 +24,6 @@ public sealed partial class LayersViewModel : ObservableObject
 
     private readonly Dictionary<IntPtr, WindowItem> _windows = [];
     private LayerSnapshot? _lastSnapshot;
-    private string _lastSignature = "";
     private int _applyVersion;
 
     // The snapshot that arrived during a drag, if any. Null is also a snapshot: "not connected".
@@ -78,7 +77,6 @@ public sealed partial class LayersViewModel : ObservableObject
 
         if (snapshot is null)
         {
-            _lastSignature = "";
             _windows.Clear();
             Pool.Clear();
             Layers.Clear();
@@ -158,10 +156,10 @@ public sealed partial class LayersViewModel : ObservableObject
             // A layer is shown as a layer if it has several windows or the user created it.
             if (items.Count > 1 || _userLayers.Contains(dto.Id))
             {
+                var layer = Layers.FirstOrDefault(l => l.LayerId == dto.Id) ?? new LayerItem { LayerId = dto.Id };
+                layer.Number = layers.Count + 1;
                 items.Sort(CompareWindows);
-                var layer = new LayerItem { LayerId = dto.Id, Number = layers.Count + 1 };
-                foreach (var window in items)
-                    layer.Windows.Add(window);
+                Synchronize(layer.Windows, items);
                 layers.Add(layer);
             }
             else
@@ -172,26 +170,30 @@ public sealed partial class LayersViewModel : ObservableObject
 
         pool.Sort(CompareWindows);
 
-        // Skip the rebuild if nothing visible changed.
-        string signature =
-            string.Join(";", pool.Select(w => w.Hwnd)) + "|" +
-            string.Join(";", layers.Select(l => $"{l.LayerId}:{string.Join(",", l.Windows.Select(w => w.Hwnd))}")) + "|" +
-            snapshot.FocusedWindowHwnd;
-
-        if (signature == _lastSignature)
-            return;
-
-        _lastSignature = signature;
-
-        Pool.Clear();
-        foreach (var window in pool)
-            Pool.Add(window);
-
-        Layers.Clear();
-        foreach (var layer in layers)
-            Layers.Add(layer);
-
+        Synchronize(Pool, pool);
+        Synchronize(Layers, layers);
         UpdateEmptyStates();
+    }
+
+    /// <summary>
+    /// Makes the list equal to the wanted one by changing only what differs, so the
+    /// other cards stay as they are on the screen.
+    /// </summary>
+    private static void Synchronize<T>(ObservableCollection<T> list, IReadOnlyList<T> wanted)
+    {
+        for (int i = list.Count - 1; i >= 0; i--)
+            if (!wanted.Contains(list[i]))
+                list.RemoveAt(i);
+
+        for (int i = 0; i < wanted.Count; i++)
+        {
+            int current = list.IndexOf(wanted[i]);
+
+            if (current < 0)
+                list.Insert(i, wanted[i]);
+            else if (current != i)
+                list.Move(current, i);
+        }
     }
 
     // App name, then window handle: titles change constantly (browser tabs), handles never do.

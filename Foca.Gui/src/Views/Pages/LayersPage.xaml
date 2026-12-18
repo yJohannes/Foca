@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Foca.Views.Pages"
     xmlns:models="using:Foca.Models"
-    xmlns:media="using:Microsoft.UI.Xaml.Media"
+    xmlns:foca="using:Foca.Views.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
@@ -24,85 +24,15 @@
             <Setter Property="MinWidth" Value="28" />
         </Style>
 
-        <!-- Inner content of a window card. Colors are inherited from the card, so one
-             template serves both the normal and the focused (accent) look. -->
-        <DataTemplate x:Key="ChipContentTemplate" x:DataType="models:WindowItem">
-            <Grid ColumnSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <Grid Width="22" Height="22" VerticalAlignment="Center">
-                    <Image
-                        Source="{x:Bind (media:ImageSource)Icon}"
-                        Visibility="{x:Bind HasIcon}" />
-                    <FontIcon
-                        Glyph="&#xE7C4;"
-                        FontSize="16"
-                        Visibility="{x:Bind NoIcon}" />
-                </Grid>
-
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock
-                        Text="{x:Bind AppName}"
-                        FontSize="13"
-                        FontWeight="SemiBold"
-                        MaxLines="1"
-                        TextTrimming="CharacterEllipsis" />
-                    <TextBlock
-                        Text="{x:Bind Title, Mode=OneWay}"
-                        FontSize="11"
-                        Opacity="0.75"
-                        MaxLines="1"
-                        TextTrimming="CharacterEllipsis" />
-                </StackPanel>
-            </Grid>
-        </DataTemplate>
-
-        <DataTemplate x:Key="NormalChipTemplate" x:DataType="models:WindowItem">
-            <Border
+        <!-- A window, in the pool or in a layer -->
+        <DataTemplate x:Key="WindowTemplate" x:DataType="models:WindowItem">
+            <foca:WindowCard
+                Window="{x:Bind}"
                 Tag="{x:Bind}"
                 CanDrag="True"
-                DragStarting="Chip_DragStarting"
-                DropCompleted="Chip_DropCompleted"
-                Background="{ThemeResource ControlFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="6"
-                Padding="8,5"
-                ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}">
-                <ContentPresenter
-                    Content="{x:Bind}"
-                    ContentTemplate="{StaticResource ChipContentTemplate}"
-                    Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
-            </Border>
+                DragStarting="Card_DragStarting"
+                DropCompleted="Card_DropCompleted" />
         </DataTemplate>
-
-        <!-- Focused window: fully accent colored -->
-        <DataTemplate x:Key="FocusedChipTemplate" x:DataType="models:WindowItem">
-            <Border
-                Tag="{x:Bind}"
-                CanDrag="True"
-                DragStarting="Chip_DragStarting"
-                DropCompleted="Chip_DropCompleted"
-                Background="{ThemeResource AccentFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
-                BorderThickness="1"
-                CornerRadius="6"
-                Padding="8,5"
-                ToolTipService.ToolTip="{x:Bind Title, Mode=OneWay}">
-                <ContentPresenter
-                    Content="{x:Bind}"
-                    ContentTemplate="{StaticResource ChipContentTemplate}"
-                    Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
-            </Border>
-        </DataTemplate>
-
-        <local:WindowChipTemplateSelector
-            x:Key="ChipTemplateSelector"
-            Normal="{StaticResource NormalChipTemplate}"
-            Focused="{StaticResource FocusedChipTemplate}" />
 
         <!-- One user layer -->
         <DataTemplate x:Key="LayerTemplate" x:DataType="models:LayerItem">
@@ -167,7 +97,7 @@
 
                         <ItemsRepeater
                             ItemsSource="{x:Bind Windows}"
-                            ItemTemplate="{StaticResource ChipTemplateSelector}">
+                            ItemTemplate="{StaticResource WindowTemplate}">
                             <ItemsRepeater.Layout>
                                 <UniformGridLayout
                                     MinItemWidth="190"
@@ -312,7 +242,7 @@
                             VerticalScrollBarVisibility="Auto">
                             <ItemsRepeater
                                 ItemsSource="{x:Bind ViewModel.Pool}"
-                                ItemTemplate="{StaticResource ChipTemplateSelector}">
+                                ItemTemplate="{StaticResource WindowTemplate}">
                                 <ItemsRepeater.Layout>
                                     <UniformGridLayout
                                         MinItemWidth="190"
