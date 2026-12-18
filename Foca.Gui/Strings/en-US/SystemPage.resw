@@ -219,9 +219,6 @@
   <data name="ImportFailedMessage" xml:space="preserve">
     <value>The file couldn't be read or saved, or it isn't a valid Foca settings file. Your current settings were not changed.</value>
   </data>
-  <data name="ErrorDialogClose" xml:space="preserve">
-    <value>OK</value>
-  </data>
   <data name="ExportFailedTitle" xml:space="preserve">
     <value>Couldn't export settings</value>
   </data>

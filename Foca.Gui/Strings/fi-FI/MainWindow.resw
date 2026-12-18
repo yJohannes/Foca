@@ -138,4 +138,7 @@
   <data name="NavItemSystem.Content" xml:space="preserve">
     <value>Järjestelmä</value>
   </data>
+  <data name="ErrorDialogClose" xml:space="preserve">
+    <value>OK</value>
+  </data>
 </root>

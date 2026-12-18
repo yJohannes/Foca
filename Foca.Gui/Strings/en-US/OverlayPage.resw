@@ -197,4 +197,7 @@ Can be used for basic dimming and/or tinting the background.</value>
   <data name="ThemeExpander.Header" xml:space="preserve">
     <value>Overlay theme</value>
   </data>
+  <data name="ChooseColorButton.Content" xml:space="preserve">
+    <value>Choose</value>
+  </data>
 </root>
