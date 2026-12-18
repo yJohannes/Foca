@@ -15,46 +15,58 @@ public partial class App : Application
 
     public static MainWindow MainWindowStatic => ((App)Current).MainWindow;
 
+    public App()
+    {
+        RegisterExceptionLogging();
 
-                Log.Info($"Localizer ready, default language: {ServiceLocator.Settings.System.Language}");
-            }
+        Log.Info($"Foca starting. Packaged={RuntimeHelper.IsPackaged}, BaseDir={AppContext.BaseDirectory}");
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => Log.Info("Foca.Gui process exiting.");
 
-            private static async Task MakeSureStringResourceFileExists(StorageFolder stringsFolder, string language, string resourceFileName)
-            {
-                StorageFolder languageFolder = await stringsFolder.CreateFolderAsync(
-                    desiredName: language,
-                    CreationCollisionOption.OpenIfExists);
+        InitializeComponent();
+    }
 
-                string appResourceFilePath = Path.Combine(stringsFolder.Name, language, resourceFileName);
-                StorageFile appResourceFile = await LoadStringResourcesFileFromAppResource(appResourceFilePath);
+    protected override async void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        try
+        {
+            Log.Info("OnLaunched: loading settings.");
+            ServiceLocator.Settings = await SettingsManager.LoadAsync(Paths.GetSettingsFile());
 
-                IStorageItem? localResourceFile = await languageFolder.TryGetItemAsync(resourceFileName);
+            Log.Info("OnLaunched: initializing localizer.");
+            await LocalizationService.InitializeAsync(ServiceLocator.Settings.System);
 
-                if (localResourceFile is null ||
-                    (await GetModifiedDate(appResourceFile)) > (await GetModifiedDate(localResourceFile)))
-                {
-                    _ = await appResourceFile.CopyAsync(
-                        destinationFolder: languageFolder,
-                        desiredNewName: appResourceFile.Name,
-                        option: NameCollisionOption.ReplaceExisting);
-                }
-            }
-
-            private static async Task<StorageFile> LoadStringResourcesFileFromAppResource(string filePath)
-            {
-                if (RuntimeHelper.IsPackaged)
-                {
-                    Uri resourcesFileUri = new($"ms-appx:///{filePath}");
-                    return await StorageFile.GetFileFromApplicationUriAsync(resourcesFileUri);
-                }
-
-                string fullPath = Path.Combine(AppContext.BaseDirectory, filePath);
-                return await StorageFile.GetFileFromPathAsync(fullPath);
-            }
-
-            private static async Task<DateTimeOffset> GetModifiedDate(IStorageItem file)
-            {
-                return (await file.GetBasicPropertiesAsync()).DateModified;
-            }
+            Log.Info("OnLaunched: creating main window.");
+            MainWindow = new MainWindow();
+            MainWindow.Activate();
+            Log.Info("OnLaunched: done.");
+        }
+        catch (Exception ex)
+        {
+            // async void swallows context, so log here explicitly, then rethrow so it still surfaces.
+            Log.Critical($"OnLaunched failed: {ex}");
+            throw;
         }
     }
+
+    private void RegisterExceptionLogging()
+    {
+        UnhandledException += (_, e) =>
+        {
+            Log.Critical($"WinUI unhandled exception: {e.Exception}");
+            Log.Critical($"WinUI unhandled exception message: {e.Message}");
+            // Leave e.Handled as false so the app still crashes visibly;
+            // set it to true only if you want to try to survive.
+        };
+
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Log.Critical($"AppDomain unhandled exception (terminating={e.IsTerminating}): {e.ExceptionObject}");
+        };
+
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+        {
+            Log.Error($"Unobserved task exception: {e.Exception}");
+            e.SetObserved();
+        };
+    }
+}
