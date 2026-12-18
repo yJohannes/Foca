@@ -17,6 +17,7 @@ using WinRT.Interop;
 
 using WinUI3Localizer;
 using Foca.Core;
+using Foca.Helpers;
 using Foca.Services;
 using Foca.Settings;
 
@@ -27,8 +28,11 @@ namespace Foca.Views.Pages
     /// </summary>
     public sealed partial class SystemPage : Page
     {
-        private StartupTask? _startupTask;
+        // Must match the TaskId in Foca.Package/Package.appxmanifest.
+        private const string StartupTaskId = "FocaStartup";
 
+        // True while code, not the user, is changing LaunchOnStartupSwitch.
+        private bool _updatingStartupSwitch;
 
         public SystemPage()
         {
@@ -52,19 +56,43 @@ namespace Foca.Views.Pages
             AppLightThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Light;
             AppDarkThemeButton.IsChecked = s.System.Theme == Foca.Settings.Mode.Dark;
 
-            //Loaded += async (_, _) => await InitializeStartupSwitch();
+            LaunchOnStartupSwitch.IsEnabled = false; // until the real state is known
+            Loaded += async (_, _) => await InitializeStartupSwitch();
 
             AutoCheckUpdates.IsEnabled = s.System.AutoCheckForUpdates;
             AutoInstallUpdates.IsEnabled = s.System.AutoUpdate;
         }
 
-        //private async Task InitializeStartupSwitch()
-        //{
-        //    _startupTask = await StartupTask.GetAsync("FocaStartup");
+        // Windows owns this setting (the user can also change it in Startup Apps),
+        // so the switch shows the task's state instead of the one in settings.json.
+        private async Task InitializeStartupSwitch()
+        {
+            // Startup tasks only exist for the installed package.
+            if (!RuntimeHelper.IsPackaged)
+                return;
 
-        //    LaunchOnStartupSwitch.IsOn =
-        //        _startupTask.State == StartupTaskState.Enabled;
-        //}
+            try
+            {
+                ShowStartupState(await StartupTask.GetAsync(StartupTaskId));
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to read the startup task", ex);
+            }
+        }
+
+        private void ShowStartupState(StartupTask task)
+        {
+            _updatingStartupSwitch = true;
+            LaunchOnStartupSwitch.IsOn = IsStartupEnabled(task);
+            _updatingStartupSwitch = false;
+
+            LaunchOnStartupSwitch.IsEnabled = task.State is not
+                (StartupTaskState.DisabledByPolicy or StartupTaskState.EnabledByPolicy);
+        }
+
+        private static bool IsStartupEnabled(StartupTask task)
+            => task.State is StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy;
 
         private async void LanguageComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -160,12 +188,39 @@ namespace Foca.Views.Pages
         }
         private async void LaunchOnStartupSwitch_Toggled(object sender, RoutedEventArgs e)
         {
-            //    _startupTask ??= await StartupTask.GetAsync("FocaStartup");
+            if (_updatingStartupSwitch)
+                return;
 
-            //    if (LaunchOnStartupSwitch.IsOn)
-            //        await _startupTask.RequestEnableAsync();
-            //    else
-            //        _startupTask.Disable();
+            bool enable = LaunchOnStartupSwitch.IsOn;
+            LaunchOnStartupSwitch.IsEnabled = false;
+
+            try
+            {
+                var task = await StartupTask.GetAsync(StartupTaskId);
+
+                if (enable)
+                    await task.RequestEnableAsync();
+                else
+                    task.Disable();
+
+                // Windows refuses to enable a task the user turned off in Startup Apps,
+                // so read the result back instead of assuming it worked.
+                task = await StartupTask.GetAsync(StartupTaskId);
+                ShowStartupState(task);
+
+                bool enabled = IsStartupEnabled(task);
+
+                if (enabled != enable)
+                    Log.Warning($"Launch on startup not changed, state: {task.State}");
+
+                await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
+                    patch => patch.LaunchOnStartup = enabled);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to change launch on startup", ex);
+                await InitializeStartupSwitch();
+            }
         }
 
 
