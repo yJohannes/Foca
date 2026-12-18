@@ -219,7 +219,13 @@
   <data name="ImportFailedMessage" xml:space="preserve">
     <value>Tiedostoa ei voitu lukea tai tallentaa, tai se ei ole kelvollinen Foca-asetustiedosto. Nykyisiä asetuksiasi ei muutettu.</value>
   </data>
-  <data name="ImportFailedClose" xml:space="preserve">
+  <data name="ErrorDialogClose" xml:space="preserve">
     <value>OK</value>
+  </data>
+  <data name="ExportFailedTitle" xml:space="preserve">
+    <value>Asetusten vienti epäonnistui</value>
+  </data>
+  <data name="ExportFailedMessage" xml:space="preserve">
+    <value>Tiedostoa ei voitu tallentaa. Kokeile toista kansiota. Jos tiedosto ehti syntyä, älä käytä sitä varmuuskopiona.</value>
   </data>
 </root>

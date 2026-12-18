@@ -264,6 +264,11 @@ namespace Foca.Views.Pages
             catch (Exception ex)
             {
                 Log.Error("Failed to export settings", ex);
+
+                var l = Localizer.Get();
+                await ShowErrorAsync(
+                    l.GetLocalizedString("/SystemPage/ExportFailedTitle"),
+                    l.GetLocalizedString("/SystemPage/ExportFailedMessage"));
             }
         }
 
@@ -309,7 +314,10 @@ namespace Foca.Views.Pages
 
             if (importedSettings is null)
             {
-                await ShowImportFailedAsync();
+                var l = Localizer.Get();
+                await ShowErrorAsync(
+                    l.GetLocalizedString("/SystemPage/ImportFailedTitle"),
+                    l.GetLocalizedString("/SystemPage/ImportFailedMessage"));
                 return;
             }
 
@@ -327,17 +335,15 @@ namespace Foca.Views.Pages
             await ServiceLocator.OverlayController.ReapplySettingsAsync();
         }
 
-        private async Task ShowImportFailedAsync()
+        private async Task ShowErrorAsync(string title, string message)
         {
-            var l = Localizer.Get();
-
             var dialog = new ContentDialog
             {
                 XamlRoot = App.MainWindowStatic.Content.XamlRoot,
                 RequestedTheme = ActualTheme,
-                Title = l.GetLocalizedString("/SystemPage/ImportFailedTitle"),
-                Content = l.GetLocalizedString("/SystemPage/ImportFailedMessage"),
-                CloseButtonText = l.GetLocalizedString("/SystemPage/ImportFailedClose")
+                Title = title,
+                Content = message,
+                CloseButtonText = Localizer.Get().GetLocalizedString("/SystemPage/ErrorDialogClose")
             };
 
             await dialog.ShowAsync();
