@@ -18,6 +18,11 @@ public static class Log
 
     private static readonly string LogFile = Paths.GetLogFile();
 
+    // One older file is kept, so logs use at most about twice this much space.
+    private const long MaxLogFileBytes = 1024 * 1024;
+
+    private static readonly string OldLogFile = Path.ChangeExtension(LogFile, ".1.log");
+
     public static void Trace(string message)
         => Write("trace", message);
     
@@ -50,10 +55,36 @@ public static class Log
         // Persist it to disk
         lock (_lock)
         {
-            Directory.CreateDirectory(LogDirectory);
-            File.AppendAllText(
-                LogFile,
-                line + Environment.NewLine);
+            try
+            {
+                Directory.CreateDirectory(LogDirectory);
+                RotateIfTooLarge();
+                File.AppendAllText(
+                    LogFile,
+                    line + Environment.NewLine);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Logging must never take the app down.
+                System.Diagnostics.Debug.WriteLine($"Failed to write log: {ex.Message}");
+            }
+        }
+    }
+
+    private static void RotateIfTooLarge()
+    {
+        var file = new FileInfo(LogFile);
+
+        if (!file.Exists || file.Length < MaxLogFileBytes)
+            return;
+
+        try
+        {
+            File.Move(LogFile, OldLogFile, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Another program has the file open. Keep appending and retry on the next line.
         }
     }
 }
