@@ -4,9 +4,12 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using System;
+using System.Threading.Tasks;
 using Windows.System;
 using Windows.UI.Core;
 using WinUI3Localizer;
+
+using Foca.Interop;
 
 namespace Foca.Views.Controls;
 
@@ -24,6 +27,18 @@ public sealed partial class HotkeyPicker : UserControl
     public Hotkey? Hotkey { get; private set; }
 
     public event EventHandler<Hotkey?>? HotkeyChanged;
+
+    /// <summary>Raised when the picker starts listening. Always followed by <see cref="CaptureEnded"/>.</summary>
+    public event EventHandler? CaptureStarted;
+
+    /// <summary>
+    /// Raised once the picker has stopped listening and the pressed key is released,
+    /// so global hotkeys can be registered again without firing right away.
+    /// </summary>
+    public event EventHandler? CaptureEnded;
+
+    /// <summary>Returns true if the hotkey already belongs to another action in the app.</summary>
+    public Func<Hotkey, bool>? IsUsedElsewhere { get; set; }
 
     private bool _listening;
 
@@ -47,7 +62,11 @@ public sealed partial class HotkeyPicker : UserControl
 
     private void StartListening()
     {
-        _listening = true;
+        if (!_listening)
+        {
+            _listening = true;
+            CaptureStarted?.Invoke(this, EventArgs.Empty);
+        }
 
         // Avoid double subscription if the button is clicked while already listening.
         DetachRootHandler();
@@ -65,10 +84,36 @@ public sealed partial class HotkeyPicker : UserControl
         }
     }
 
-    private void StopListening()
+    /// <summary>Stops listening without changing the hotkey.</summary>
+    public void CancelCapture()
     {
-        _listening = false;
+        StopListening();
+        UpdateText();
+    }
+
+    /// <param name="pressedKey">The key that ended the capture, if any. It is still held down.</param>
+    /// <param name="changed">True if the user picked a new hotkey.</param>
+    private void StopListening(VirtualKey pressedKey = VirtualKey.None, bool changed = false)
+    {
         DetachRootHandler();
+
+        if (!_listening)
+            return;
+
+        _listening = false;
+        _ = EndCaptureAsync(pressedKey, changed);
+    }
+
+    private async Task EndCaptureAsync(VirtualKey pressedKey, bool changed)
+    {
+        // Bounded (5 s), in case the key looks stuck.
+        for (int i = 0; i < 100 && pressedKey != VirtualKey.None && Win32.IsKeyDown((int)pressedKey); i++)
+            await Task.Delay(50);
+
+        if (changed)
+            HotkeyChanged?.Invoke(this, Hotkey);
+
+        CaptureEnded?.Invoke(this, EventArgs.Empty);
     }
 
     private void DetachRootHandler()
@@ -146,7 +191,7 @@ public sealed partial class HotkeyPicker : UserControl
         // ESC cancels picking without changing the current hotkey.
         if (e.Key == VirtualKey.Escape)
         {
-            StopListening();
+            StopListening(e.Key);
             ClearValidation();
             UpdateText();
             return;
@@ -172,6 +217,9 @@ public sealed partial class HotkeyPicker : UserControl
             candidate,
             AllowSingleKey);
 
+        if (result == HotkeyValidationResult.Valid && IsUsedElsewhere?.Invoke(candidate) == true)
+            result = HotkeyValidationResult.UsedElsewhere;
+
         switch (result)
         {
             case HotkeyValidationResult.ModifierOnly:
@@ -182,15 +230,13 @@ public sealed partial class HotkeyPicker : UserControl
                 ClearValidation();
 
                 Hotkey = candidate;
-                StopListening();
+                StopListening(e.Key, changed: true);
 
                 UpdateText();
-
-                HotkeyChanged?.Invoke(this, Hotkey);
                 return;
 
             default:
-                StopListening();
+                StopListening(e.Key);
 
                 ShowError(result);
                 return;
