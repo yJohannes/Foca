@@ -19,6 +19,7 @@ public sealed partial class OverlayPage : Page
 
         var s = ServiceLocator.Settings;
         OverlayOpacitySlider.Value = s.Overlay.OverlayOpacity;
+        AcrylicStrengthSlider.Value = s.Overlay.AcrylicOpacity;
 
         var material = s.Overlay.BackdropMaterial;
 

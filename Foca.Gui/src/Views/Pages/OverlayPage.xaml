@@ -143,7 +143,6 @@
                             x:Name="AcrylicStrengthSlider"
                             Minimum="0"
                             Maximum="100"
-                            Value="75"
                             ValueChanged="AcrylicStrengthSlider_ValueChanged"/>
 
                         </controls:SettingsCard>
