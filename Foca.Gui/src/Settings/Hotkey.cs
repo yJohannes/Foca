@@ -1,15 +1,24 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
 using Windows.System;
 
-namespace Foca.Views.Controls;
+namespace Foca.Settings;
 
-public sealed record Hotkey(
-    VirtualKey Key,
-    bool Ctrl,
-    bool Shift,
-    bool Alt,
-    bool Win)
+public sealed record Hotkey
 {
+    public bool Ctrl { get; init; }
+
+    public bool Shift { get; init; }
+
+    public bool Alt { get; init; }
+
+    public bool Win { get; init; }
+
+    // The settings file and the overlay use the key code, not its name.
+    [JsonConverter(typeof(JsonNumberEnumConverter<VirtualKey>))]
+    public VirtualKey Key { get; init; }
+
+    /// <summary>The text shown to the user, such as "Ctrl + Alt + Q".</summary>
     public override string ToString()
     {
         List<string> parts = [];

@@ -80,53 +80,6 @@ public sealed class OverlaySettings
     public bool ClickThrough { get; set; } = true;
 }
 
-public sealed class Hotkey
-{
-    public bool Ctrl { get; set; }
-
-    public bool Shift { get; set; }
-
-    public bool Alt { get; set; }
-
-    public bool Win { get; set; }
-
-    public int Key { get; set; }
-
-    public Views.Controls.Hotkey ToControlHotkey()
-    {
-        var virtualKey = (VirtualKey)Key;
-        
-        return new Views.Controls.Hotkey(
-            virtualKey,
-            Ctrl,
-            Shift,
-            Alt,
-            Win);
-    }
-
-    public static Hotkey FromControlHotkey(Views.Controls.Hotkey hotkey)
-    {
-        return new Hotkey
-        {
-            Key = (int)hotkey.Key,
-            Ctrl = hotkey.Ctrl,
-            Shift = hotkey.Shift,
-            Alt = hotkey.Alt,
-            Win = hotkey.Win
-        };
-    }
-
-    /// <summary>
-    /// Builds a patch entry from the picker's HotkeyChanged value.
-    /// null (hotkey removed) becomes an explicit "clear".
-    /// </summary>
-    public static Optional<Hotkey?> ChangeTo(Views.Controls.Hotkey? hotkey)
-    {
-        return new Optional<Hotkey?>(
-            hotkey is null ? null : FromControlHotkey(hotkey));
-    }
-}
-
 public sealed class HotkeySettings
 {
     // null = no hotkey assigned. Always written so a cleared hotkey
@@ -137,7 +90,7 @@ public sealed class HotkeySettings
     {
         Ctrl = true,
         Alt = true,
-        Key = 81
+        Key = VirtualKey.Q
     };
 
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
@@ -145,7 +98,7 @@ public sealed class HotkeySettings
     {
         Ctrl = true,
         Alt = true,
-        Key = 84
+        Key = VirtualKey.T
     };
 
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
@@ -153,7 +106,7 @@ public sealed class HotkeySettings
     {
         Ctrl = true,
         Alt = true,
-        Key = 75
+        Key = VirtualKey.K
     };
 }
 

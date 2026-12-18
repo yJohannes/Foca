@@ -10,6 +10,7 @@ using Windows.UI.Core;
 using WinUI3Localizer;
 
 using Foca.Interop;
+using Foca.Settings;
 
 namespace Foca.Views.Controls;
 
@@ -206,12 +207,14 @@ public sealed partial class HotkeyPicker : UserControl
             state(VirtualKey.LeftWindows).HasFlag(CoreVirtualKeyStates.Down) ||
             state(VirtualKey.RightWindows).HasFlag(CoreVirtualKeyStates.Down);
 
-        var candidate = new Hotkey(
-            e.Key,
-            ctrl,
-            shift,
-            alt,
-            win);
+        var candidate = new Hotkey
+        {
+            Key = e.Key,
+            Ctrl = ctrl,
+            Shift = shift,
+            Alt = alt,
+            Win = win
+        };
 
         var result = HotkeyValidation.Validate(
             candidate,
