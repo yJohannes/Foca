@@ -47,15 +47,6 @@ public sealed class OverlayController : IAsyncDisposable
     // Settings
     // ------------------------------------------------------------------
 
-    public async Task SavePatch(SettingsPatch patch)
-    {
-        SettingsSync.Apply(ServiceLocator.Settings, patch);
-
-        await SettingsManager.SaveAsync(
-            ServiceLocator.Settings,
-            Foca.Core.Paths.GetSettingsFile());
-    }
-
     public Task<bool> SendPatch(SettingsPatch patch)
     {
         // Serialize with your own options so the overlay sees exactly the JSON it saw before.
@@ -71,23 +62,22 @@ public sealed class OverlayController : IAsyncDisposable
         return await SendPatch(new SettingsPatch { Overlay = overlay });
     }
 
+    /// <summary>
+    /// Applies the patch, sends it to the overlay right away and schedules a save.
+    /// Does nothing if the patch changes nothing, e.g. when a page fills in its controls.
+    /// Returns false if the overlay didn't receive the change.
+    /// </summary>
     public async Task<bool> SaveAndSendPatch(SettingsPatch patch)
     {
-        try
-        {
-            await SavePatch(patch);
-        }
-        catch (IOException ex)
-        {
-            Log.Error("Failed to save settings: ", ex);
-            return false;
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            Log.Error("No permission to save settings: ", ex);
-            return false;
-        }
+        var settings = ServiceLocator.Settings;
 
+        string before = JsonSerializer.Serialize(settings, JsonOptions.Options);
+        SettingsSync.Apply(settings, patch);
+
+        if (JsonSerializer.Serialize(settings, JsonOptions.Options) == before)
+            return true;
+
+        SettingsSaver.Schedule();
         return await SendPatch(patch);
     }
 
@@ -107,9 +97,11 @@ public sealed class OverlayController : IAsyncDisposable
         return await SaveAndSendPatch(new SettingsPatch { System = s });
     }
 
-    public Task<bool> ReapplyOverlaySettingsAsync()
+    /// <summary>Sends everything the overlay uses, after the settings were replaced as a whole.</summary>
+    public Task<bool> ReapplySettingsAsync()
     {
         var s = ServiceLocator.Settings.Overlay;
+        var hotkeys = ServiceLocator.Settings.System.Hotkeys;
 
         return SendPatch(new SettingsPatch
         {
@@ -122,6 +114,15 @@ public sealed class OverlayController : IAsyncDisposable
                 DarkModeColor = s.DarkModeColor,
                 LightModeColor = s.LightModeColor,
                 ClickThrough = s.ClickThrough
+            },
+            System = new SystemSettingsPatch
+            {
+                Hotkeys = new HotkeySettingsPatch
+                {
+                    Quit = new Optional<Hotkey?>(hotkeys.Quit),
+                    ToggleOverlay = new Optional<Hotkey?>(hotkeys.ToggleOverlay),
+                    ToggleClickThrough = new Optional<Hotkey?>(hotkeys.ToggleClickThrough)
+                }
             }
         });
     }
@@ -150,14 +151,18 @@ public sealed class OverlayController : IAsyncDisposable
     // Process / connection
     // ------------------------------------------------------------------
 
-    public Task<bool> TryLaunchOverlay(CancellationToken ct = default)
+    public async Task<bool> TryLaunchOverlay(CancellationToken ct = default)
     {
         string? exe = FindSiblingExe("Foca.Overlay", "Foca.Overlay.exe");
         if (exe is null)
         {
             Log.Error("Overlay exe not found.");
-            return Task.FromResult(false);
+            return false;
         }
+
+        // The overlay reads the settings file when it starts.
+        try { await SettingsSaver.SaveNowAsync(); }
+        catch (Exception) { /* logged by SettingsManager; launch with the last saved settings */ }
 
         var process = Process.Start(new ProcessStartInfo
         {
@@ -166,7 +171,7 @@ public sealed class OverlayController : IAsyncDisposable
             UseShellExecute = false
         });
 
-        return Task.FromResult(process != null);
+        return process != null;
     }
 
     private static string? FindSiblingExe(string folderName, string exeName)

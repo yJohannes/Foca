@@ -125,6 +125,7 @@ public sealed partial class HotkeyPicker : UserControl
         }
     }
 
+    /// <summary>Shows a hotkey. Doesn't raise <see cref="HotkeyChanged"/>, which is for user changes.</summary>
     public void SetHotkey(Hotkey? hk)
     {
         StopListening();
@@ -133,8 +134,6 @@ public sealed partial class HotkeyPicker : UserControl
         Hotkey = hk;
 
         UpdateText();
-
-        HotkeyChanged?.Invoke(this, Hotkey);
     }
 
     private void CaptureButton_KeyDown(object sender, KeyRoutedEventArgs e)
@@ -201,6 +200,7 @@ public sealed partial class HotkeyPicker : UserControl
     private void ClearButton_Click(object sender, RoutedEventArgs e)
     {
         SetHotkey(null);
+        HotkeyChanged?.Invoke(this, null);
     }
 
     private void ShowError(HotkeyValidationResult result)

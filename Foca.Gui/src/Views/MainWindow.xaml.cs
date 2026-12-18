@@ -169,7 +169,11 @@ namespace Foca
                 ServiceLocator.OverlayController.ConnectionChanged -= OnOverlayConnectionChanged;
                 AppWindow.Changed -= AppWindow_Changed;
 
-                // Prevent any pending debounced saves from executing.
+                // A move or resize just before closing hasn't been recorded yet.
+                if (!_saveTask.IsCompleted && CreateWindowPatch() is { } windowPatch)
+                    SettingsSync.Apply(ServiceLocator.Settings, windowPatch);
+
+                // The final save below covers everything still pending.
                 _saveCts?.Cancel();
 
                 // Let in-flight background work finish (bounded, in case an
@@ -185,9 +189,7 @@ namespace Foca
                     timeoutCts.Cancel();
                 }
 
-                await SettingsManager.SaveAsync(
-                    ServiceLocator.Settings,
-                    Foca.Core.Paths.GetSettingsFile());
+                await SettingsSaver.SaveNowAsync();
             }
             catch (Exception ex)
             {
@@ -259,37 +261,8 @@ namespace Foca
                 if (_isAppWindowClosing || token.IsCancellationRequested)
                     return;
 
-                // Minimized windows report a position of -32000, and a maximized size
-                // shouldn't replace the normal one.
-                if (AppWindow.Presenter is OverlappedPresenter presenter &&
-                    presenter.State != OverlappedPresenterState.Restored)
-                    return;
-
-                // Outer size, because that is what AppWindow.Resize expects.
-                var position = AppWindow.Position;
-                var size = AppWindow.Size;
-
-                if (size.Width < 100 || size.Height < 100)
-                    return;
-
-                var patch = new SettingsPatch
-                {
-                    Window = new WindowSettingsPatch
-                    {
-                        X = position.X,
-                        Y = position.Y,
-                        Width = size.Width,
-                        Height = size.Height
-                    }
-                };
-
-                if (_isAppWindowClosing || token.IsCancellationRequested)
-                    return;
-
-                if (!await ServiceLocator.OverlayController.SaveAndSendPatch(patch))
-                {
-                    Log.Error("Failed to save settings patch");
-                }
+                if (CreateWindowPatch() is { } patch)
+                    await ServiceLocator.OverlayController.SaveAndSendPatch(patch);
             }
             catch (OperationCanceledException)
             {
@@ -299,6 +272,34 @@ namespace Foca
             {
                 Log.Error($"Failed to save window settings: {ex}");
             }
+        }
+
+        /// <summary>The current window bounds, or null if they shouldn't be remembered.</summary>
+        private SettingsPatch? CreateWindowPatch()
+        {
+            // Minimized windows report a position of -32000, and a maximized size
+            // shouldn't replace the normal one.
+            if (AppWindow.Presenter is OverlappedPresenter presenter &&
+                presenter.State != OverlappedPresenterState.Restored)
+                return null;
+
+            // Outer size, because that is what AppWindow.Resize expects.
+            var position = AppWindow.Position;
+            var size = AppWindow.Size;
+
+            if (size.Width < 100 || size.Height < 100)
+                return null;
+
+            return new SettingsPatch
+            {
+                Window = new WindowSettingsPatch
+                {
+                    X = position.X,
+                    Y = position.Y,
+                    Width = size.Width,
+                    Height = size.Height
+                }
+            };
         }
 
         private void MainNavigationView_SelectionChanged(

@@ -3,12 +3,18 @@ using Foca.Settings;
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 
 public static class SettingsManager
 {
+    // Only one write at a time: overlapping writes to the same file throw.
+    private static readonly SemaphoreSlim SaveLock = new(1, 1);
+
     public static async Task SaveAsync(AppSettings settings, string path)
     {
+        await SaveLock.WaitAsync();
+
         Log.Info($"Saving settings to '{path}'.");
 
         try
@@ -22,7 +28,10 @@ public static class SettingsManager
                 settings,
                 Foca.Settings.JsonOptions.Options);
 
-            await File.WriteAllTextAsync(path, json);
+            // Write to a temporary file first, so a crash can't leave a half-written settings file.
+            string tempPath = path + ".tmp";
+            await File.WriteAllTextAsync(tempPath, json);
+            File.Move(tempPath, path, overwrite: true);
 
             Log.Info($"Settings saved successfully to '{path}'.");
         }
@@ -30,6 +39,10 @@ public static class SettingsManager
         {
             Log.Error($"Failed to save settings to '{path}'.", ex);
             throw;
+        }
+        finally
+        {
+            SaveLock.Release();
         }
     }
 

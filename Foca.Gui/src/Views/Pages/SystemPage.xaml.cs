@@ -226,11 +226,6 @@ namespace Foca.Views.Pages
 
         private async void ExportButtonClicked(object sender, RoutedEventArgs e)
         {
-            string settingsPath = Paths.GetSettingsFile();
-
-            if (!File.Exists(settingsPath))
-                return;
-
             var picker = new FileSavePicker();
 
             InitializeWithWindow.Initialize(
@@ -251,9 +246,18 @@ namespace Foca.Views.Pages
             if (destination == null)
                 return;
 
-            string json = await File.ReadAllTextAsync(settingsPath);
+            try
+            {
+                // The file can be slightly behind the settings in memory.
+                await SettingsSaver.SaveNowAsync();
 
-            await File.WriteAllTextAsync(destination.Path, json);
+                string json = await File.ReadAllTextAsync(Paths.GetSettingsFile());
+                await File.WriteAllTextAsync(destination.Path, json);
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to export settings", ex);
+            }
         }
 
         private async void ImportButtonClicked(object sender, RoutedEventArgs e)
@@ -274,6 +278,7 @@ namespace Foca.Views.Pages
             if (source == null)
                 return;
 
+            var previousSettings = ServiceLocator.Settings;
             Settings.AppSettings? importedSettings = null;
 
             try
@@ -282,11 +287,16 @@ namespace Foca.Views.Pages
                 importedSettings = SettingsManager.TryParseImport(json);
 
                 if (importedSettings is not null)
-                    await SettingsManager.SaveAsync(importedSettings, Paths.GetSettingsFile());
+                {
+                    // Replace the in-memory settings first, so no other save can write the old ones.
+                    ServiceLocator.Settings = importedSettings;
+                    await SettingsSaver.SaveNowAsync();
+                }
             }
             catch (Exception ex)
             {
                 Log.Error("Failed to import settings", ex);
+                ServiceLocator.Settings = previousSettings;
                 importedSettings = null;
             }
 
@@ -296,12 +306,9 @@ namespace Foca.Views.Pages
                 return;
             }
 
-            // Replace the in-memory settings
-            ServiceLocator.Settings = importedSettings;
-
             Frame.Navigate(typeof(SystemPage));
 
-            await ServiceLocator.OverlayController.ReapplyOverlaySettingsAsync();
+            await ServiceLocator.OverlayController.ReapplySettingsAsync();
         }
 
         private async Task ShowImportFailedAsync()
@@ -322,19 +329,12 @@ namespace Foca.Views.Pages
 
         private async void ResetSettingsButtonClicked(object sender, RoutedEventArgs e)
         {
-            string settingsPath = Paths.GetSettingsFile();
-
-            if (File.Exists(settingsPath))
-            {
-                File.Delete(settingsPath);
-            }
-
             ServiceLocator.Settings = new Settings.AppSettings();
+            SettingsSaver.Schedule();
 
             Frame.Navigate(typeof(SystemPage));
 
-
-            await ServiceLocator.OverlayController.ReapplyOverlaySettingsAsync();
+            await ServiceLocator.OverlayController.ReapplySettingsAsync();
         }
 
         private void OpenDataFolderButtonClicked(object sender, RoutedEventArgs e)
