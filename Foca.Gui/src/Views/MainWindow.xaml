@@ -135,7 +135,7 @@
                         x:Name="AboutItem"
                         Content="About"
                         Visibility="Collapsed"
-                        Tag="Foca.Pages.AboutPage">
+                        Tag="Foca.Views.Pages.AboutPage">
                         <NavigationViewItem.Icon>
                             <FontIcon Glyph="&#xE946;" />
                         </NavigationViewItem.Icon>
