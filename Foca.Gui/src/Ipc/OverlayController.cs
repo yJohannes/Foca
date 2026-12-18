@@ -218,9 +218,6 @@ public sealed class OverlayController : IAsyncDisposable
     public Task<bool> TryStopOverlay(CancellationToken ct = default)
         => _connection.TryCallAsync("overlay.close");
 
-    public Task<bool> TryPingAsync(CancellationToken ct = default)
-        => _connection.PingAsync(ct);
-
     /// <summary>The connection is maintained automatically; this just reports its current state.</summary>
     public Task<bool> TryConnectAsync() => Task.FromResult(_connection.IsConnected);
 

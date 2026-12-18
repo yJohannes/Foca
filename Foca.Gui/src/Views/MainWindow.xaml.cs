@@ -40,9 +40,6 @@ namespace Foca
         // Set once shutdown work is done and the window may really close.
         private bool _isShutdownComplete;
 
-        private readonly CancellationTokenSource _pingCts = new();
-        private Task _pingTask = Task.CompletedTask;
-
         public MainWindow()
         {
             this.InitializeComponent();
@@ -69,11 +66,9 @@ namespace Foca
             overlay.ConnectionChanged += OnOverlayConnectionChanged;
             SetFocaRunToggleButtonState(overlay.IsConnected);
 
-            // Cheap hack to update the FocaRunToggleButton state every second,
-            // since we don't have a way to know when the overlay is
-            // started/stopped from outside the app.
-            _pingTask = StartPipePingLoop(_pingCts.Token);
-
+            // The button text is set from code, so the localizer doesn't update it.
+            Localizer.Get().LanguageChanged += (_, _) =>
+                OnOverlayConnectionChanged(overlay.IsConnected);
         }
 
         private void ConfigureAppWindow()
@@ -164,8 +159,6 @@ namespace Foca
 
             try
             {
-                _pingCts.Cancel();
-
                 ServiceLocator.OverlayController.ConnectionChanged -= OnOverlayConnectionChanged;
                 AppWindow.Changed -= AppWindow_Changed;
 
@@ -183,7 +176,7 @@ namespace Foca
                     var timeoutTask = Task.Delay(2000, timeoutCts.Token);
 
                     await Task.WhenAny(
-                        Task.WhenAll(_pingTask, _saveTask),
+                        _saveTask,
                         timeoutTask);
 
                     timeoutCts.Cancel();
@@ -226,10 +219,6 @@ namespace Foca
 
         private void MainWindow_Closed(object sender, WindowEventArgs args)
         {
-            // Only dispose when nothing can still be using the sources.
-            if (_pingTask.IsCompleted)
-                _pingCts.Dispose();
-
             _saveCts?.Dispose();
             _saveCts = null;
         }
@@ -393,35 +382,5 @@ namespace Foca
                 FocaRunToggleButtonIcon.Foreground = new SolidColorBrush(Colors.LimeGreen);
             }
         }
-
-        public async Task StartPipePingLoop(CancellationToken cancellationToken = default)
-        {
-            try
-            {
-                while (!cancellationToken.IsCancellationRequested)
-                {
-                    bool running = await ServiceLocator.OverlayController
-                        .TryPingAsync(cancellationToken);
-
-                    if (cancellationToken.IsCancellationRequested)
-                        break;
-
-                    Log.Trace("Pinging overlay: pong = " + running);
-
-                    SetFocaRunToggleButtonState(running);
-
-                    await Task.Delay(1000, cancellationToken);
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                // Expected during shutdown.
-            }
-            catch (Exception ex)
-            {
-                Log.Error($"Ping loop failed: {ex}");
-            }
-        }
-
     }
 }
