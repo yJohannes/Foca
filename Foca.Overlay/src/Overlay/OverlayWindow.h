@@ -45,6 +45,7 @@ namespace Foca::Overlay
 
         void RegisterRpcMethods();
         void PublishLayers();
+        Foca::Ipc::RpcServer::Json BuildLayersSnapshot();
         bool ApplySettingsPatch(const std::string& json);   // the old settings half of HandlePipeMessage
 
     private:
@@ -66,8 +67,7 @@ namespace Foca::Overlay
 
         using Json = Foca::Ipc::RpcServer::Json;
 
-        std::mutex snapshot_mutex_;
-        Json latest_snapshot_ = { {"rev", 0}, {"focused_layer_id", 0}, {"layers", Json::array()} };
+        std::mutex snapshot_mutex_; // guards snapshot_rev_, see BuildLayersSnapshot
         size_t snapshot_rev_ = 0;
 
         // Keep this the LAST member: members are destroyed in reverse order, so the pipe thread

@@ -477,10 +477,10 @@ namespace Foca::Overlay
             }
         });
 
-        // Layers: stubs until the layering system is hooked in, so the GUI's Layers page works (empty) already.
-        rpc_.Register("layers.get", [](const Json&)
+        // Built on demand: windows that were open before the overlay started don't trigger a layers.changed.
+        rpc_.Register("layers.get", [this](const Json&)
         {
-            return Json{ {"rev", 0}, {"focused_layer_id", 0}, {"layers", Json::array()} };
+            return BuildLayersSnapshot();
         });
         rpc_.Register("layers.move_window", [](const Json& p)
         {
@@ -535,8 +535,11 @@ namespace Foca::Overlay
     }
 
 
-    void OverlayWindow::PublishLayers()
+    OverlayWindow::Json OverlayWindow::BuildLayersSnapshot()
     {
+        // Held while reading the layers, so a higher rev always means newer contents.
+        std::lock_guard lock(snapshot_mutex_);
+
         const auto& window_manager = Foca::Services::WindowManager();
         const auto snapshot = window_manager.GetLayersSnapshot();
 
@@ -568,13 +571,14 @@ namespace Foca::Overlay
                 : nlohmann::json(nullptr);
         snapshot_json["layers"] = std::move(layers);
 
-        {
-            std::lock_guard lock(snapshot_mutex_);
-            latest_snapshot_ = snapshot_json;
-        }
+        return snapshot_json;
+    }
 
+
+    void OverlayWindow::PublishLayers()
+    {
         Json params = Json::array();
-        params.push_back(snapshot_json);                       // exactly ONE element: the snapshot object
+        params.push_back(BuildLayersSnapshot());                       // exactly ONE element: the snapshot object
         FOCA_LOG_INFO("layers.changed params: {}", params.dump());
         rpc_.Notify("layers.changed", params);
     }
