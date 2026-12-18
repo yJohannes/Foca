@@ -6,6 +6,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
+namespace Foca.Settings;
+
 public static class SettingsManager
 {
     // Only one write at a time: overlapping writes to the same file throw.
@@ -26,7 +28,7 @@ public static class SettingsManager
 
             var json = JsonSerializer.Serialize(
                 settings,
-                Foca.Settings.JsonOptions.Options);
+                JsonOptions.Options);
 
             // Write to a temporary file first, so a crash can't leave a half-written settings file.
             string tempPath = path + ".tmp";

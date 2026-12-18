@@ -1,22 +1,7 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using Windows.System;
 
 namespace Foca.Settings;
-
-public static class JsonOptions
-{
-    public static readonly JsonSerializerOptions Options = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-        WriteIndented = true,
-        Converters =
-        {
-            new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower)
-        }
-    };
-}
 
 public enum Mode : byte
 {
