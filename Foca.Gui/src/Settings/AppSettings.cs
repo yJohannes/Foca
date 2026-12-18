@@ -1,39 +1,8 @@
-﻿using System;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Windows.System;
-using Windows.UI;
-
 
 namespace Foca.Settings;
-
-public static class ColorHelper
-{
-    public static Color ColorFromHex(string hex)
-    {
-        hex = hex.TrimStart('#');
-
-        if (hex.Length == 6)
-        {
-            return Color.FromArgb(
-                255,
-                Convert.ToByte(hex.Substring(0, 2), 16),
-                Convert.ToByte(hex.Substring(2, 2), 16),
-                Convert.ToByte(hex.Substring(4, 2), 16));
-        }
-
-        if (hex.Length == 8)
-        {
-            return Color.FromArgb(
-                Convert.ToByte(hex.Substring(0, 2), 16),
-                Convert.ToByte(hex.Substring(2, 2), 16),
-                Convert.ToByte(hex.Substring(4, 2), 16),
-                Convert.ToByte(hex.Substring(6, 2), 16));
-        }
-
-        throw new FormatException("Color must be #RRGGBB or #AARRGGBB.");
-    }
-}
 
 public static class JsonOptions
 {

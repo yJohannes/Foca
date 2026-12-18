@@ -126,8 +126,8 @@ public static class SettingsManager
                 throw new InvalidDataException("A settings section is null.");
 
             // Throws if a color is missing or malformed; OverlayPage can't open with one.
-            _ = ColorHelper.ColorFromHex(settings.Overlay.LightModeColor);
-            _ = ColorHelper.ColorFromHex(settings.Overlay.DarkModeColor);
+            _ = HexColor.Parse(settings.Overlay.LightModeColor);
+            _ = HexColor.Parse(settings.Overlay.DarkModeColor);
 
             return settings;
         }
