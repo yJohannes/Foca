@@ -48,6 +48,16 @@ public class ProjectFilesTests
         Assert.Equal(Enum.GetNames(options).Order(), tags.Order());
     }
 
+    // A file missing from the list is never copied, so all its texts would be blank.
+    [Fact]
+    public void Every_string_file_is_loaded()
+    {
+        string service = File.ReadAllText(Path.Combine(RepoRoot(), "src", "Services", "LocalizationService.cs"));
+        var files = Directory.GetFiles(Path.Combine(RepoRoot(), "Strings", "en-US"), "*.resw").Select(Path.GetFileName);
+
+        Assert.All(files, file => Assert.Contains($"\"{file}\"", service));
+    }
+
     [Fact]
     public void English_and_Finnish_have_the_same_strings()
     {

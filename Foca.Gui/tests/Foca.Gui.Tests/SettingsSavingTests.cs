@@ -10,6 +10,7 @@ using Foca.Ipc;
 using Foca.Services;
 using Foca.Settings;
 using StreamJsonRpc;
+using Windows.System;
 using Xunit;
 
 namespace Foca.Gui.Tests;
@@ -172,7 +173,7 @@ public sealed class SettingsSavingTests : IAsyncLifetime
         await _controller.SuspendHotkeysAsync();
         await _controller.SaveAndSendSystemPatch(s => s.Hotkeys = new HotkeySettingsPatch
         {
-            Quit = new Optional<Hotkey?>(new Hotkey { Ctrl = true, Key = 88 })
+            Quit = new Optional<Hotkey?>(new Hotkey { Ctrl = true, Key = VirtualKey.X })
         });
         await _controller.ResumeHotkeysAsync();
 
