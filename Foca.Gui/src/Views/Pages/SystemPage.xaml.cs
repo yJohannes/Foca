@@ -43,7 +43,7 @@ public sealed partial class SystemPage : Page
             .OfType<ComboBoxItem>()
             .FirstOrDefault(item => item.Tag?.ToString() == system.Language);
 
-        ShowTheme(system.Theme);
+        AppThemeButtons.SelectedValue = system.Theme.ToString();
 
         LaunchOnStartupSwitch.IsEnabled = false; // until the real state is known
 
@@ -115,25 +115,17 @@ public sealed partial class SystemPage : Page
         VisibilityHotkeyPicker.RefreshText();
     }
 
-    private async void AppThemeButton_Click(object sender, RoutedEventArgs e)
+    private async void AppThemeButtons_SelectionChanged(object? sender, string value)
     {
         var button = (ToggleButton)sender;
+        var theme = Enum.Parse<Mode>(value);
 
         var theme = button == AppLightThemeButton ? Mode.Light
                   : button == AppDarkThemeButton ? Mode.Dark
-                  : Mode.System;
 
         ShowTheme(theme);
         App.MainWindowStatic.SetTheme(theme);
-
         await _overlay.SaveAndSendSystemPatch(patch => patch.Theme = theme);
-    }
-
-    private void ShowTheme(Mode theme)
-    {
-        AppSystemThemeButton.IsChecked = theme == Mode.System;
-        AppLightThemeButton.IsChecked = theme == Mode.Light;
-        AppDarkThemeButton.IsChecked = theme == Mode.Dark;
     }
 
     // ------------------------------------------------------------------

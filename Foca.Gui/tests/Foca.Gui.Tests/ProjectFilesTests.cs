@@ -1,8 +1,10 @@
+using System;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using Foca.Settings;
 using Xunit;
 
 namespace Foca.Gui.Tests;
@@ -29,6 +31,21 @@ public class ProjectFilesTests
             Assert.StartsWith("Foca.Views.Pages.", tag);
             Assert.True(File.Exists(Path.Combine(views, "Pages", tag.Split('.')[^1] + ".xaml")), tag);
         });
+    }
+
+    // The pages parse the tags of the theme and material buttons, so a typo would crash on click.
+    [Theory]
+    [InlineData("OverlayPage.xaml", "BackdropMaterialButtons", typeof(BackdropMaterial))]
+    [InlineData("OverlayPage.xaml", "ThemeButtons", typeof(Mode))]
+    [InlineData("SystemPage.xaml", "AppThemeButtons", typeof(Mode))]
+    public void Button_rows_offer_every_option(string page, string rowName, Type options)
+    {
+        XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+        var row = XDocument.Load(Path.Combine(RepoRoot(), "src", "Views", "Pages", page))
+            .Descendants().Single(element => (string?)element.Attribute(x + "Name") == rowName);
+        var tags = row.Elements().Select(button => (string?)button.Attribute("Tag"));
+
+        Assert.Equal(Enum.GetNames(options).Order(), tags.Order());
     }
 
     [Fact]

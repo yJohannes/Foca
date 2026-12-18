@@ -7,6 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:foca="using:Foca.Views.Controls"
     mc:Ignorable="d"
     xmlns:l="using:WinUI3Localizer"
     NavigationCacheMode="Disabled">
@@ -57,14 +58,13 @@
 
                     <controls:SettingsExpander.Content>
 
-                        <StackPanel Orientation="Horizontal" Spacing="0">
-
+                        <foca:ToggleButtonRow
+                            x:Name="BackdropMaterialButtons"
+                            SelectionChanged="BackdropMaterialButtons_SelectionChanged">
 
                             <ToggleButton
                                 l:Uids.Uid="/OverlayPage/BackdropOpaqueButton"
-                                x:Name="BackdropOpaqueButton"
-                                Click="BackdropMaterialButton_Click"
-                                CornerRadius="8,0,0,8">
+                                Tag="Opaque">
 
                                 <ToolTipService.ToolTip>
                                     <ToolTip>
@@ -78,10 +78,7 @@
 
                             <ToggleButton
                                 l:Uids.Uid="/OverlayPage/BackdropAcrylicButton"
-                                x:Name="BackdropAcrylicButton"
-                                Click="BackdropMaterialButton_Click"
-                                CornerRadius="0,0,0,0"
-                                Margin="-1,0,0,0">
+                                Tag="Acrylic">
 
                                 <ToolTipService.ToolTip>
                                     <ToolTip>
@@ -104,9 +101,7 @@
                             
                             <ToggleButton
                                 l:Uids.Uid="/OverlayPage/BackdropBlurButton"
-                                x:Name="BackdropBlurButton"
-                                Click="BackdropMaterialButton_Click"
-                                CornerRadius="0,8,8,0">
+                                Tag="DwmBlur">
 
                                 <ToolTipService.ToolTip>
                                     <ToolTip>
@@ -126,7 +121,7 @@
 
                             </ToggleButton>
 
-                        </StackPanel>
+                        </foca:ToggleButtonRow>
 
                     </controls:SettingsExpander.Content>
 
@@ -161,29 +156,15 @@
                 </controls:SettingsExpander.HeaderIcon>
 
                 <controls:SettingsExpander.Content>
-                    <StackPanel Orientation="Horizontal" Spacing="0">
+                    <foca:ToggleButtonRow
+                        x:Name="ThemeButtons"
+                        SelectionChanged="ThemeButtons_SelectionChanged">
 
-                        <ToggleButton
-                            l:Uids.Uid="/OverlayPage/SystemButton"
-                            x:Name="SystemButton"
-                            Click="ThemeButton_Click"
-                            CornerRadius="8,0,0,8"/>
+                        <ToggleButton l:Uids.Uid="/OverlayPage/SystemButton" Tag="System"/>
+                        <ToggleButton l:Uids.Uid="/OverlayPage/LightButton" Tag="Light"/>
+                        <ToggleButton l:Uids.Uid="/OverlayPage/DarkButton" Tag="Dark"/>
 
-                        <ToggleButton
-                            l:Uids.Uid="/OverlayPage/LightButton"
-                            x:Name="LightButton"
-                            Click="ThemeButton_Click"
-                            CornerRadius="0,0,0,0"
-                            Margin="-1,0,0,0"/>
-
-                        <ToggleButton
-                            l:Uids.Uid="/OverlayPage/DarkButton"
-                            x:Name="DarkButton"
-                            Click="ThemeButton_Click"
-                            Margin="-1,0,0,0"
-                            CornerRadius="0,8,8,0"/>
-
-                    </StackPanel>
+                    </foca:ToggleButtonRow>
                 </controls:SettingsExpander.Content>
 
                 <controls:SettingsExpander.Items>

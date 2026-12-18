@@ -114,31 +114,15 @@
                         <FontIcon Glyph="&#xE790;"/>
                     </controls:SettingsCard.HeaderIcon>
 
-                    <StackPanel Orientation="Horizontal" Spacing="0">
+                    <foca:ToggleButtonRow
+                        x:Name="AppThemeButtons"
+                        SelectionChanged="AppThemeButtons_SelectionChanged">
 
-                        <ToggleButton
-                            l:Uids.Uid="/SystemPage/SystemButton"
-                            x:Name="AppSystemThemeButton"
-                            Click="AppThemeButton_Click"
-                            CornerRadius="8,0,0,8"/>
+                        <ToggleButton l:Uids.Uid="/SystemPage/SystemButton" Tag="System"/>
+                        <ToggleButton l:Uids.Uid="/SystemPage/LightButton" Tag="Light"/>
+                        <ToggleButton l:Uids.Uid="/SystemPage/DarkButton" Tag="Dark"/>
 
-                        <ToggleButton
-                            l:Uids.Uid="/SystemPage/LightButton"
-                            x:Name="AppLightThemeButton"
-                            Click="AppThemeButton_Click"
-                            CornerRadius="0,0,0,0"
-                            Margin="-1,0,0,0"/>
-
-                        <ToggleButton
-                            l:Uids.Uid="/SystemPage/DarkButton"
-                            x:Name="AppDarkThemeButton"
-                            Click="AppThemeButton_Click"
-                            Margin="-1,0,0,0"
-                            CornerRadius="0,8,8,0"/>
-
-
-
-                    </StackPanel>
+                    </foca:ToggleButtonRow>
 
                 </controls:SettingsCard>
 
