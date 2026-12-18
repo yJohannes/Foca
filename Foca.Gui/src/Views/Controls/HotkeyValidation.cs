@@ -36,6 +36,11 @@ public enum HotkeyValidationResult
     AlreadyRegistered,
 
     /// <summary>
+    /// Another action in this app uses this hotkey.
+    /// </summary>
+    UsedElsewhere,
+
+    /// <summary>
     /// Windows rejected the hotkey for another reason.
     /// </summary>
     RegistrationFailed,
@@ -148,6 +153,7 @@ public static class HotkeyValidation
             HotkeyValidationResult.MissingModifier     => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultMissingModifier"),
             HotkeyValidationResult.Reserved            => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultReserved"),
             HotkeyValidationResult.AlreadyRegistered   => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultAlreadyRegistered"),
+            HotkeyValidationResult.UsedElsewhere       => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultUsedElsewhere"),
             HotkeyValidationResult.RegistrationFailed  => l.GetLocalizedString("/HotkeyPicker/HotkeyValidationResultRegistrationFailed"),
             _ => string.Empty
         };
