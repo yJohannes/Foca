@@ -219,15 +219,27 @@ namespace Foca.Views.Pages
             if (source == null)
                 return;
 
-            string json = await File.ReadAllTextAsync(source.Path);
+            Settings.AppSettings? importedSettings = null;
 
-            Settings.AppSettings importedSettings =
-                SettingsManager.LoadFromJson(json);
+            try
+            {
+                string json = await File.ReadAllTextAsync(source.Path);
+                importedSettings = SettingsManager.TryParseImport(json);
 
-            await File.WriteAllTextAsync(
-                Paths.GetSettingsFile(),
-                json
-            );
+                if (importedSettings is not null)
+                    await SettingsManager.SaveAsync(importedSettings, Paths.GetSettingsFile());
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Failed to import settings", ex);
+                importedSettings = null;
+            }
+
+            if (importedSettings is null)
+            {
+                await ShowImportFailedAsync();
+                return;
+            }
 
             // Replace the in-memory settings
             ServiceLocator.Settings = importedSettings;
@@ -237,6 +249,21 @@ namespace Foca.Views.Pages
             await ServiceLocator.OverlayController.ReapplyOverlaySettingsAsync();
         }
 
+        private async Task ShowImportFailedAsync()
+        {
+            var l = Localizer.Get();
+
+            var dialog = new ContentDialog
+            {
+                XamlRoot = App.MainWindowStatic.Content.XamlRoot,
+                RequestedTheme = ActualTheme,
+                Title = l.GetLocalizedString("/SystemPage/ImportFailedTitle"),
+                Content = l.GetLocalizedString("/SystemPage/ImportFailedMessage"),
+                CloseButtonText = l.GetLocalizedString("/SystemPage/ImportFailedClose")
+            };
+
+            await dialog.ShowAsync();
+        }
 
         private async void ResetSettingsButtonClicked(object sender, RoutedEventArgs e)
         {

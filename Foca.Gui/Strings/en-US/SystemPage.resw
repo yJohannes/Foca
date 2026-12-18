@@ -213,4 +213,13 @@
   <data name="OpenDataFolderButton.Content" xml:space="preserve">
     <value>Open</value>
   </data>
+  <data name="ImportFailedTitle" xml:space="preserve">
+    <value>Couldn't import settings</value>
+  </data>
+  <data name="ImportFailedMessage" xml:space="preserve">
+    <value>The file couldn't be read or saved, or it isn't a valid Foca settings file. Your current settings were not changed.</value>
+  </data>
+  <data name="ImportFailedClose" xml:space="preserve">
+    <value>OK</value>
+  </data>
 </root>

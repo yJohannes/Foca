@@ -213,4 +213,13 @@
   <data name="OpenDataFolderButton.Content" xml:space="preserve">
     <value>Avaa</value>
   </data>
+  <data name="ImportFailedTitle" xml:space="preserve">
+    <value>Asetusten tuonti epäonnistui</value>
+  </data>
+  <data name="ImportFailedMessage" xml:space="preserve">
+    <value>Tiedostoa ei voitu lukea tai tallentaa, tai se ei ole kelvollinen Foca-asetustiedosto. Nykyisiä asetuksiasi ei muutettu.</value>
+  </data>
+  <data name="ImportFailedClose" xml:space="preserve">
+    <value>OK</value>
+  </data>
 </root>

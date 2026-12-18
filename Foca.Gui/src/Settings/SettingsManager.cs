@@ -83,4 +83,45 @@ public static class SettingsManager
             return new AppSettings();
         }
     }
+
+    /// <summary>
+    /// Strict parsing for files the user picks. Returns null instead of falling back to
+    /// defaults, so a wrong or damaged file can't replace the current settings.
+    /// </summary>
+    public static AppSettings? TryParseImport(string json)
+    {
+        try
+        {
+            // Every property has a default, so any JSON object would deserialize.
+            // Require the main sections to be sure this really is a settings file.
+            using (var document = JsonDocument.Parse(json))
+            {
+                var root = document.RootElement;
+
+                if (root.ValueKind != JsonValueKind.Object ||
+                    !root.TryGetProperty("overlay", out _) ||
+                    !root.TryGetProperty("system", out _))
+                {
+                    throw new InvalidDataException("Not a Foca settings file.");
+                }
+            }
+
+            var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions.Options);
+
+            // An explicit null in the file overrides the property defaults.
+            if (settings is not { Overlay: not null, System.Hotkeys: not null, Window: not null })
+                throw new InvalidDataException("A settings section is null.");
+
+            // Throws if a color is missing or malformed; OverlayPage can't open with one.
+            _ = ColorHelper.ColorFromHex(settings.Overlay.LightModeColor);
+            _ = ColorHelper.ColorFromHex(settings.Overlay.DarkModeColor);
+
+            return settings;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Imported settings were rejected.", ex);
+            return null;
+        }
+    }
 }
