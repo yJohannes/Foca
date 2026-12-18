@@ -95,6 +95,9 @@ public sealed class OverlayConnection : IAsyncDisposable
 
     private async Task RunAsync(CancellationToken ct)
     {
+        // Logged once, not per attempt: without an overlay this retries forever.
+        Foca.Core.Log.Debug("OverlayConnection: waiting for overlay on pipe " + _pipeName);
+
         while (!ct.IsCancellationRequested)
         {
             NamedPipeClientStream? pipe = null;
@@ -103,8 +106,6 @@ public sealed class OverlayConnection : IAsyncDisposable
 
             try
             {
-                Foca.Core.Log.Debug("OverlayConnection: connecting to " + _pipeName);
-
                 pipe = new NamedPipeClientStream(".", _pipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
                 await pipe.ConnectAsync(1000, ct);
 
@@ -173,6 +174,8 @@ public sealed class OverlayConnection : IAsyncDisposable
 
     private void RaiseConnectionChanged(bool connected)
     {
+        Foca.Core.Log.Info("OverlayConnection: " + (connected ? "connected" : "disconnected"));
+
         try { ConnectionChanged?.Invoke(connected); }
         catch (Exception ex) { Debug.WriteLine($"OverlayConnection handler threw: {ex}"); }
     }
