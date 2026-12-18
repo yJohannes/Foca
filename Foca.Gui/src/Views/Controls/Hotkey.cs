@@ -1,5 +1,4 @@
-﻿using Microsoft.UI.Input;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Windows.System;
 
 namespace Foca.Views.Controls;
