@@ -92,7 +92,7 @@
                               SelectionChanged="LanguageComboBox_SelectionChanged">
 
                         <ComboBoxItem
-                            Tag=""
+                            Tag="system"
                             l:Uids.Uid="/SystemPage/LanguageSystem">
                         </ComboBoxItem>
 

@@ -7,6 +7,7 @@ using WinUI3Localizer;
 using Foca.Core;
 using Foca.Services;
 using Foca.Helpers;
+using Foca.Settings;
 
 
 namespace Foca
@@ -140,20 +141,14 @@ namespace Foca
                     .AddStringResourcesFolderForLanguageDictionaries(stringsFolder.Path)
                     .SetOptions(options =>
                     {
+                        var system = ServiceLocator.Settings.System;
+                        string language = AppLanguage.Resolve(system.Language);
 
-                        string savedLanguage = ServiceLocator.Settings.System.Language;
+                        // Replace an unsupported value, so the System page can show the choice.
+                        if (system.Language != AppLanguage.System)
+                            system.Language = language;
 
-                        if (savedLanguage != "en-US" && savedLanguage != "fi-FI")
-                        {
-                            savedLanguage = "en-US";
-                            ServiceLocator.Settings.System.Language = savedLanguage;
-
-                            // Save settings to persistent storage here.
-                            // It already happens on shutdown and if not then this happens again
-                            // NVM it happened anyway SOMEWHERE on app startup. Ok.
-                        }
-
-                        options.DefaultLanguage = savedLanguage;
+                        options.DefaultLanguage = language;
                     })
                     .Build();
 

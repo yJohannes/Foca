@@ -4,12 +4,10 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Documents;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using Windows.ApplicationModel;
-using Windows.Globalization;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using Windows.System;
@@ -123,31 +121,15 @@ namespace Foca.Views.Pages
         {
             if (LanguageComboBox.SelectedItem is ComboBoxItem item)
             {
-                string code = item.Tag?.ToString() ?? "";
+                // Save the choice itself ("system"), not the language it currently means.
+                string language = item.Tag?.ToString() ?? AppLanguage.System;
 
-                if (string.IsNullOrEmpty(code))
-                    code = ApplicationLanguages.Languages[0];
-
-                HashSet<string> supportedLanguages = new()
-                {
-                    "en-US",
-                    "fi-FI",
-                };
-
-                if (supportedLanguages.Contains(code))
-                {
-                    ILocalizer localizer = Localizer.Get();
-
-                    if (localizer is not null)
-                        await localizer.SetLanguage(code);
-                    else
-                        Foca.Core.Log.Error($"LanguageComboBox_SelectionChanged: Failed to get localizer.");
-                }
+                await Localizer.Get().SetLanguage(AppLanguage.Resolve(language));
 
                 await ServiceLocator.OverlayController.SaveAndSendSystemPatch(
                     patch =>
                     {
-                        patch.Language = code;
+                        patch.Language = language;
                     }
                 );
             }
