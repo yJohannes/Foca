@@ -26,7 +26,7 @@ namespace Foca.Ipc;
 /// Pushed by the overlay (notification):
 ///   layers.changed(LayerSnapshot)
 /// </summary>
-public sealed class OverlayController : ISettingsWriter, IAsyncDisposable
+public sealed class OverlayController : ISettingsWriter, ILayerCommands, IAsyncDisposable
 {
     private readonly OverlayConnection _connection;
 

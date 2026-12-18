@@ -1,80 +1,52 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Collections.ObjectModel;
-using System.Collections.Specialized;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using Microsoft.UI.Xaml.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace Foca.Models;
 
-public abstract class ObservableBase : INotifyPropertyChanged
-{
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    protected void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return;
-        field = value;
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-    }
-
-    protected void Raise([CallerMemberName] string? name = null)
-        => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-}
-
 /// <summary>One window shown as a card (in the pool or inside a layer).</summary>
-public sealed class WindowItem : ObservableBase
+public sealed partial class WindowItem : ObservableObject
 {
     public IntPtr Hwnd { get; set; }
+
     public string AppName { get; set; } = "";
 
+    [ObservableProperty]
     private string _title = "";
-    public string Title { get => _title; set => Set(ref _title, value); }
 
-    private ImageSource? _icon;
-    public ImageSource? Icon
-    {
-        get => _icon;
-        set
-        {
-            Set(ref _icon, value);
-            Raise(nameof(HasIcon));
-            Raise(nameof(NoIcon));
-        }
-    }
+    /// <summary>An ImageSource. Typed as object so this class doesn't depend on the UI.</summary>
+    public object? Icon { get; set; }
 
-    public bool HasIcon => _icon != null;
-    public bool NoIcon => _icon == null;
+    public bool HasIcon => Icon is not null;
 
+    public bool NoIcon => Icon is null;
+
+    [ObservableProperty]
     private bool _isFocused;
-    public bool IsFocused { get => _isFocused; set => Set(ref _isFocused, value); }
 }
 
 /// <summary>A layer the user sees as a card: windows shown together above the overlay.</summary>
-public sealed class LayerItem : ObservableBase
+public sealed partial class LayerItem : ObservableObject
 {
     public LayerItem()
     {
-        Windows.CollectionChanged += OnWindowsChanged;
+        Windows.CollectionChanged += (_, _) => OnPropertyChanged(nameof(WindowCount));
     }
 
     /// <summary>Layer id as assigned by the overlay.</summary>
     public uint LayerId { get; set; }
 
-    public ObservableCollection<WindowItem> Windows { get; } = new();
-
-    private int _number;
-    public int Number { get => _number; set => Set(ref _number, value); }
+    public ObservableCollection<WindowItem> Windows { get; } = [];
 
     public int WindowCount => Windows.Count;
 
+    /// <summary>Position on the page, starting from 1.</summary>
+    [ObservableProperty]
+    private int _number;
+
+    [ObservableProperty]
     private bool _isHovered;
-    public bool IsHovered { get => _isHovered; set => Set(ref _isHovered, value); }
 
+    [ObservableProperty]
     private bool _isDropTarget;
-    public bool IsDropTarget { get => _isDropTarget; set => Set(ref _isDropTarget, value); }
-
-    private void OnWindowsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-        => Raise(nameof(WindowCount));
 }

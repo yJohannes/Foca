@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Foca.Views.Pages"
     xmlns:models="using:Foca.Models"
+    xmlns:media="using:Microsoft.UI.Xaml.Media"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d"
@@ -34,12 +35,12 @@
 
                 <Grid Width="22" Height="22" VerticalAlignment="Center">
                     <Image
-                        Source="{x:Bind Icon, Mode=OneWay}"
-                        Visibility="{x:Bind HasIcon, Mode=OneWay}" />
+                        Source="{x:Bind (media:ImageSource)Icon}"
+                        Visibility="{x:Bind HasIcon}" />
                     <FontIcon
                         Glyph="&#xE7C4;"
                         FontSize="16"
-                        Visibility="{x:Bind NoIcon, Mode=OneWay}" />
+                        Visibility="{x:Bind NoIcon}" />
                 </Grid>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -208,10 +209,9 @@
                 MaxWidth="1000">
 
                 <InfoBar
-                    x:Name="OfflineBar"
                     l:Uids.Uid="/LayersPage/OfflineBar"
                     Severity="Informational"
-                    IsOpen="False"
+                    IsOpen="{x:Bind ViewModel.IsOffline, Mode=OneWay}"
                     IsClosable="False" />
 
                 <!-- Title row with the "How it works" help flyout -->
@@ -294,7 +294,6 @@
                     TextWrapping="Wrap" />
 
                 <Border
-                    x:Name="PoolDropZone"
                     AllowDrop="True"
                     DragEnter="Pool_DragEnter"
                     DragOver="Pool_DragOver"
@@ -312,7 +311,7 @@
                             MaxHeight="300"
                             VerticalScrollBarVisibility="Auto">
                             <ItemsRepeater
-                                ItemsSource="{x:Bind Pool}"
+                                ItemsSource="{x:Bind ViewModel.Pool}"
                                 ItemTemplate="{StaticResource ChipTemplateSelector}">
                                 <ItemsRepeater.Layout>
                                     <UniformGridLayout
@@ -325,17 +324,15 @@
                         </ScrollViewer>
 
                         <TextBlock
-                            x:Name="PoolEmptyText"
                             l:Uids.Uid="/LayersPage/PoolEmpty"
-                            Visibility="Collapsed"
+                            Visibility="{x:Bind ViewModel.IsPoolEmpty, Mode=OneWay}"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             IsHitTestVisible="False"
                             Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                         <Border
-                            x:Name="PoolHighlight"
-                            Visibility="Collapsed"
+                            Visibility="{x:Bind ViewModel.IsPoolDropTarget, Mode=OneWay}"
                             IsHitTestVisible="False"
                             BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
                             Background="{ThemeResource AccentFillColorSecondaryBrush}"
@@ -348,7 +345,6 @@
 
                 <!-- Drop zone: start a new layer -->
                 <Grid
-                    x:Name="NewLayerZone"
                     Height="48"
                     AllowDrop="True"
                     Background="Transparent"
@@ -365,8 +361,7 @@
                         StrokeDashArray="4,4" />
 
                     <Rectangle
-                        x:Name="NewLayerHighlight"
-                        Visibility="Collapsed"
+                        Visibility="{x:Bind ViewModel.IsNewLayerDropTarget, Mode=OneWay}"
                         RadiusX="8"
                         RadiusY="8"
                         Stroke="{ThemeResource AccentFillColorDefaultBrush}"
@@ -394,13 +389,13 @@
                     Margin="0,8,0,0" />
 
                 <TextBlock
-                    x:Name="NoLayersText"
                     l:Uids.Uid="/LayersPage/NoLayers"
+                    Visibility="{x:Bind ViewModel.HasNoLayers, Mode=OneWay}"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                 <ItemsRepeater
-                    ItemsSource="{x:Bind Layers}"
+                    ItemsSource="{x:Bind ViewModel.Layers}"
                     ItemTemplate="{StaticResource LayerTemplate}">
                     <ItemsRepeater.Layout>
                         <StackLayout Spacing="8" />

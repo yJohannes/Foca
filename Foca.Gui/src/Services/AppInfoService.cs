@@ -15,25 +15,17 @@ using Foca.Interop;
 
 namespace Foca.Services;
 
-public sealed record WindowAppInfo(
-    IntPtr Hwnd,
-    uint ProcessId,
-    string ExePath,
-    string AppName,
-    string WindowTitle,
-    ImageSource? Icon);
-
 /// <summary>
 /// Resolves display info (app name, window title, icon) for a top-level window handle.
 /// Call from the UI thread (it creates BitmapImage objects).
 /// Requires the System.Drawing.Common NuGet package for icon extraction.
 /// </summary>
-public static class AppInfoService
+public sealed class AppInfoService : IAppInfoService
 {
     private static readonly Dictionary<string, ImageSource?> IconCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Dictionary<string, string> NameCache = new(StringComparer.OrdinalIgnoreCase);
 
-    public static async Task<WindowAppInfo?> GetAsync(IntPtr hwnd)
+    public async Task<WindowAppInfo?> GetAsync(IntPtr hwnd)
     {
         if (hwnd == IntPtr.Zero || !Win32.IsWindow(hwnd)) return null;
 
@@ -83,7 +75,7 @@ public static class AppInfoService
     private static string FirstNonEmpty(params string?[] values)
         => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim() ?? "";
 
-    public static string GetTitle(IntPtr hwnd)
+    public string GetTitle(IntPtr hwnd)
     {
         int len = Win32.GetWindowTextLength(hwnd);
         if (len <= 0) return "";
