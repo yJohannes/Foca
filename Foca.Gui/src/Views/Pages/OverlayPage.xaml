@@ -199,7 +199,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="0">
 
                                 <Button
-                                    Content="Choose"
+                                    l:Uids.Uid="/OverlayPage/ChooseColorButton"
                                     Height="32"
                                     BorderThickness="1,1,0,1"
                                     CornerRadius="4,0,0,4">
@@ -262,7 +262,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="0">
 
                                 <Button
-                                    Content="Choose"
+                                    l:Uids.Uid="/OverlayPage/ChooseColorButton"
                                     Height="32"
                                     BorderThickness="1,1,0,1"
                                     CornerRadius="4,0,0,4">

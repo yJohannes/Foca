@@ -197,4 +197,7 @@ Voidaan käyttää himmentämiseen ja/tai sävyttämiseen.</value>
   <data name="ThemeExpander.Header" xml:space="preserve">
     <value>Taustan teema</value>
   </data>
+  <data name="ChooseColorButton.Content" xml:space="preserve">
+    <value>Valitse</value>
+  </data>
 </root>
