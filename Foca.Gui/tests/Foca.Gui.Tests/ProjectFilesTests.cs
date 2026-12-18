@@ -58,6 +58,24 @@ public class ProjectFilesTests
         Assert.All(files, file => Assert.Contains($"\"{file}\"", service));
     }
 
+    // The package gets its list of languages from these files, so an empty one would remove the language.
+    [Fact]
+    public void Every_language_is_visible_to_Windows()
+    {
+        Assert.All(AppLanguage.Supported, language => Assert.NotEmpty(
+            XDocument.Load(Path.Combine(RepoRoot(), "Strings", language, "Resources.resw")).Root!.Elements("data")));
+    }
+
+    [Fact]
+    public void Solution_points_to_existing_projects()
+    {
+        var projects = XDocument.Load(Path.Combine(RepoRoot(), "Foca.Gui.slnx"))
+            .Descendants("Project").Select(project => (string)project.Attribute("Path")!).ToList();
+
+        Assert.NotEmpty(projects);
+        Assert.All(projects, path => Assert.True(File.Exists(Path.Combine(RepoRoot(), path)), path));
+    }
+
     [Fact]
     public void English_and_Finnish_have_the_same_strings()
     {
