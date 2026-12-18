@@ -1,15 +1,10 @@
-﻿using System;
+using System;
 using System.IO;
 
 namespace Foca.Core;
 
 public static class Paths
 {
-    public static string GetExecutableDirectory()
-    {
-        return AppContext.BaseDirectory;
-    }
-
     public static string GetLocalAppDataPath()
     {
         return Environment.GetFolderPath(
