@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Documents;
 using Windows.System;
 using WinUI3Localizer;
@@ -117,13 +116,8 @@ public sealed partial class SystemPage : Page
 
     private async void AppThemeButtons_SelectionChanged(object? sender, string value)
     {
-        var button = (ToggleButton)sender;
         var theme = Enum.Parse<Mode>(value);
 
-        var theme = button == AppLightThemeButton ? Mode.Light
-                  : button == AppDarkThemeButton ? Mode.Dark
-
-        ShowTheme(theme);
         App.MainWindowStatic.SetTheme(theme);
         await _overlay.SaveAndSendSystemPatch(patch => patch.Theme = theme);
     }

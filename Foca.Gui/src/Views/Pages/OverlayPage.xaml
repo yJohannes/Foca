@@ -177,58 +177,9 @@
                                 <FontIcon Glyph="&#xE706;" />
                             </controls:SettingsCard.HeaderIcon>
 
-                            <StackPanel Orientation="Horizontal" Spacing="0">
-
-                                <Button
-                                    l:Uids.Uid="/OverlayPage/ChooseColorButton"
-                                    Height="32"
-                                    BorderThickness="1,1,0,1"
-                                    CornerRadius="4,0,0,4">
-
-                                    <Button.Flyout>
-
-                                        <Flyout>
-                                            <Flyout.SystemBackdrop>
-                                                <DesktopAcrylicBackdrop/>
-                                            </Flyout.SystemBackdrop>
-
-                                            <Grid
-                                                Margin="-40,-40,-40,-40"
-                                                RenderTransformOrigin="0.5,0.5">
-                                                <Grid.RenderTransform>
-                                                    <ScaleTransform ScaleX="0.8" ScaleY="0.8"/>
-                                                </Grid.RenderTransform>
-
-                                                <ColorPicker
-                                                    x:Name="OverlayColorPickerLight"
-                                                    ColorSpectrumShape="Box"
-                                                    IsMoreButtonVisible="False"
-                                                    IsColorSliderVisible="True"
-                                                    IsColorChannelTextInputVisible="False"
-                                                    IsHexInputVisible="True"
-                                                    IsAlphaEnabled="False"
-                                                    IsAlphaSliderVisible="True"
-                                                    IsAlphaTextInputVisible="True"
-                                                    ColorChanged="OverlayColorPickerLight_ColorChanged">
-                                                </ColorPicker>
-
-                                            </Grid>
-
-                                        </Flyout>
-
-                                    </Button.Flyout>
-
-                                </Button>
-
-                                <Border
-                                    x:Name="LightColorPreview"
-                                    Width="32"
-                                    Height="32"
-                                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="0,4,4,0"/>
-
-                            </StackPanel>
+                            <foca:ColorSettingPicker
+                                x:Name="LightColorPicker"
+                                ColorChanged="LightColorPicker_ColorChanged"/>
 
                         </controls:SettingsCard>
 
@@ -240,60 +191,9 @@
                                 <FontIcon Glyph="&#xE708;" />
                             </controls:SettingsCard.HeaderIcon>
 
-                            <StackPanel Orientation="Horizontal" Spacing="0">
-
-                                <Button
-                                    l:Uids.Uid="/OverlayPage/ChooseColorButton"
-                                    Height="32"
-                                    BorderThickness="1,1,0,1"
-                                    CornerRadius="4,0,0,4">
-
-                                    <Button.Flyout>
-
-                                        <Flyout>
-                                            <Flyout.SystemBackdrop>
-                                                <DesktopAcrylicBackdrop/>
-                                            </Flyout.SystemBackdrop>
-
-                                            <Grid
-                                                Margin="-40,-40,-40,-40"
-                                                RenderTransformOrigin="0.5,0.5">
-
-                                                <Grid.RenderTransform>
-                                                    <ScaleTransform ScaleX="0.8" ScaleY="0.8"/>
-                                                </Grid.RenderTransform>
-
-                                                <ColorPicker
-                                                    x:Name="OverlayColorPickerDark"
-                                                    ColorSpectrumShape="Box"
-                                                    IsMoreButtonVisible="False"
-                                                    IsColorSliderVisible="True"
-                                                    IsColorChannelTextInputVisible="False"
-                                                    IsHexInputVisible="True"
-                                                    IsAlphaEnabled="False"
-                                                    IsAlphaSliderVisible="True"
-                                                    IsAlphaTextInputVisible="True"
-                                                    ColorChanged="OverlayColorPickerDark_ColorChanged">
-                                                </ColorPicker>
-
-                                            </Grid>
-
-                                        </Flyout>
-
-                                    </Button.Flyout>
-
-                                </Button>
-
-                                <Border
-                                    x:Name="DarkColorPreview"
-                                    Width="32"
-                                    Height="32"
-                                    BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="0,4,4,0">
-                                </Border>
-
-                            </StackPanel>
+                            <foca:ColorSettingPicker
+                                x:Name="DarkColorPicker"
+                                ColorChanged="DarkColorPicker_ColorChanged"/>
 
                         </controls:SettingsCard>
 

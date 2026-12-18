@@ -14,6 +14,7 @@ namespace Foca.Views.Pages;
 public sealed partial class OverlayPage : Page
 {
     private readonly OverlayController _overlay = ServiceLocator.OverlayController;
+
     public OverlayPage()
     {
         InitializeComponent();
@@ -26,8 +27,8 @@ public sealed partial class OverlayPage : Page
         BackdropMaterialButtons.SelectedValue = settings.BackdropMaterial.ToString();
         ThemeButtons.SelectedValue = settings.Theme.ToString();
 
-        OverlayColorPickerLight.Color = ColorHelper.ColorFromHex(s.Overlay.LightModeColor);
-        OverlayColorPickerDark.Color = ColorHelper.ColorFromHex(s.Overlay.DarkModeColor);
+        LightColorPicker.Color = ColorHelper.ColorFromHex(settings.LightModeColor);
+        DarkColorPicker.Color = ColorHelper.ColorFromHex(settings.DarkModeColor);
 
         UseClickthroughSwitch.IsOn = settings.ClickThrough;
     }
@@ -38,30 +39,20 @@ public sealed partial class OverlayPage : Page
     private async void AcrylicStrengthSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
         => await _overlay.SaveAndSendOverlayPatch(o => o.AcrylicOpacity = (byte)e.NewValue);
 
-    private async void OverlayColorPickerLight_ColorChanged(object sender, ColorChangedEventArgs e)
-    {
-        var color = e.NewColor;
-        var lightBrush = new SolidColorBrush(color);
+    private async void BackdropMaterialButtons_SelectionChanged(object? sender, string value)
+        => await _overlay.SaveAndSendOverlayPatch(o => o.BackdropMaterial = Enum.Parse<BackdropMaterial>(value));
 
-        LightColorPreview.BorderBrush = lightBrush;
-        LightColorPreview.Background = lightBrush;
+    private async void ThemeButtons_SelectionChanged(object? sender, string value)
+        => await _overlay.SaveAndSendOverlayPatch(o => o.Theme = Enum.Parse<Mode>(value));
 
-        await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(
-            o => o.LightModeColor = ToRgbHex(color));
-    }
+    private async void LightColorPicker_ColorChanged(object? sender, Color color)
+        => await _overlay.SaveAndSendOverlayPatch(o => o.LightModeColor = ToRgbHex(color));
 
-    private async void OverlayOpacitySlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
-    {
-        await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.OverlayOpacity = (byte)e.NewValue);
-    }
+    private async void DarkColorPicker_ColorChanged(object? sender, Color color)
+        => await _overlay.SaveAndSendOverlayPatch(o => o.DarkModeColor = ToRgbHex(color));
 
-    private async void AcrylicStrengthSlider_ValueChanged(object sender, RangeBaseValueChangedEventArgs e)
-    {
-        await ServiceLocator.OverlayController.SaveAndSendOverlayPatch(o => o.AcrylicOpacity = (byte)e.NewValue);
-    }
+    private async void UseClickthroughSwitch_Toggled(object sender, RoutedEventArgs e)
+        => await _overlay.SaveAndSendOverlayPatch(o => o.ClickThrough = UseClickthroughSwitch.IsOn);
 
-    private static string ToRgbHex(Color color)
-    {
-        return $"#{color.R:X2}{color.G:X2}{color.B:X2}";
-    }
+    private static string ToRgbHex(Color color) => $"#{color.R:X2}{color.G:X2}{color.B:X2}";
 }
