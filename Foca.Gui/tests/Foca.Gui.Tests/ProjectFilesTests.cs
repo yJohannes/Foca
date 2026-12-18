@@ -43,4 +43,41 @@ public class ProjectFilesTests
 
         Assert.Equal(Keys("en-US"), Keys("fi-FI"));
     }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("fi-FI")]
+    public void No_text_is_blank(string language)
+    {
+        var blank = Directory.GetFiles(Path.Combine(RepoRoot(), "Strings", language), "*.resw")
+            .SelectMany(file => XDocument.Load(file).Root!.Elements("data")
+                .Where(data => string.IsNullOrWhiteSpace(data.Element("value")?.Value))
+                .Select(data => Path.GetFileName(file) + "/" + data.Attribute("name")!.Value));
+
+        Assert.Empty(blank);
+    }
+
+    [Fact]
+    public void Every_string_the_app_asks_for_exists()
+    {
+        string root = RepoRoot();
+        var names = Directory.GetFiles(Path.Combine(root, "Strings", "en-US"), "*.resw")
+            .SelectMany(file => XDocument.Load(file).Root!.Elements("data")
+                .Select(data => $"/{Path.GetFileNameWithoutExtension(file)}/{data.Attribute("name")!.Value}"))
+            .ToHashSet();
+
+        string[] Sources(string pattern) => Directory.GetFiles(Path.Combine(root, "src"), pattern, SearchOption.AllDirectories);
+        string[] Find(string pattern, string regex) => Sources(pattern)
+            .SelectMany(file => Regex.Matches(File.ReadAllText(file), regex).Select(m => m.Groups[1].Value)).ToArray();
+
+        // A Uid sets properties, so it needs at least one "Key.Property" entry.
+        var uids = Find("*.xaml", "Uids\\.Uid=\"([^\"]+)\"");
+        var keys = Find("*.cs", "GetLocalizedString\\(\"([^\"]+)\"\\)")
+            .Concat(Find("LayersPage.xaml.cs", "\\bL\\(\"([^\"]+)\"").Select(key => "/LayersPage/" + key)).ToList();
+
+        Assert.NotEmpty(uids);
+        Assert.NotEmpty(keys);
+        Assert.Empty(uids.Where(uid => !names.Any(name => name.StartsWith(uid + "."))).Distinct());
+        Assert.Empty(keys.Where(key => !names.Contains(key)).Distinct());
+    }
 }

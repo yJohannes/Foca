@@ -130,6 +130,57 @@ public sealed class SettingsSavingTests : IAsyncLifetime
         Assert.Equal(JsonValueKind.Object, hotkeys.GetProperty("toggle_overlay").ValueKind);
     }
 
+    private static JsonValueKind QuitKind(JsonElement patch)
+        => patch.GetProperty("system").GetProperty("hotkeys").GetProperty("quit").ValueKind;
+
+    [Fact]
+    public async Task Picking_a_hotkey_releases_and_restores_them_without_touching_the_settings()
+    {
+        var written = File.GetLastWriteTimeUtc(Paths.GetSettingsFile());
+
+        await _controller.SuspendHotkeysAsync();
+        Assert.Equal(JsonValueKind.Null, QuitKind(Assert.Single(_overlay.Patches)));
+        Assert.NotNull(ServiceLocator.Settings.System.Hotkeys.Quit);
+
+        await _controller.ResumeHotkeysAsync();
+        Assert.Equal(JsonValueKind.Object, QuitKind(_overlay.Patches[^1]));
+
+        await Task.Delay(AfterSaveDelay);
+        Assert.Equal(written, File.GetLastWriteTimeUtc(Paths.GetSettingsFile()));
+    }
+
+    [Fact]
+    public async Task Hotkeys_return_only_after_the_last_picker_ends()
+    {
+        await _controller.SuspendHotkeysAsync();
+        await _controller.SuspendHotkeysAsync();
+        await _controller.ResumeHotkeysAsync();
+
+        Assert.True(_controller.HotkeysSuspended);
+        Assert.Single(_overlay.Patches);
+
+        await _controller.ResumeHotkeysAsync();
+        await _controller.ResumeHotkeysAsync(); // one too many is harmless
+
+        Assert.False(_controller.HotkeysSuspended);
+        Assert.Equal(2, _overlay.Patches.Count);
+    }
+
+    [Fact]
+    public async Task Restored_hotkeys_include_the_newly_picked_one()
+    {
+        await _controller.SuspendHotkeysAsync();
+        await _controller.SaveAndSendSystemPatch(s => s.Hotkeys = new HotkeySettingsPatch
+        {
+            Quit = new Optional<Hotkey?>(new Hotkey { Ctrl = true, Key = 88 })
+        });
+        await _controller.ResumeHotkeysAsync();
+
+        var hotkeys = _overlay.Patches[^1].GetProperty("system").GetProperty("hotkeys");
+        Assert.Equal(88, hotkeys.GetProperty("quit").GetProperty("key").GetInt32());
+        Assert.Equal(84, hotkeys.GetProperty("toggle_overlay").GetProperty("key").GetInt32());
+    }
+
     // The Start/Stop button depends on this now that the window has no ping loop of its own.
     [Fact]
     public async Task Connection_loss_is_reported()
