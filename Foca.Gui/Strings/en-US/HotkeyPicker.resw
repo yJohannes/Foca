@@ -144,4 +144,7 @@
   <data name="HotkeyValidationResultReserved" xml:space="preserve">
     <value>This shortcut is reserved by Windows.</value>
   </data>
+  <data name="HotkeyValidationResultUsedElsewhere" xml:space="preserve">
+    <value>That shortcut is already used for another action in Foca.</value>
+  </data>
 </root>
