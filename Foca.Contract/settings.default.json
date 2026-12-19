@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "overlay": {
+    "backdrop_material": "opaque",
+    "acrylic_opacity": 50,
+    "overlay_opacity": 30,
+    "theme": "system",
+    "dark_mode_color": "#333333",
+    "light_mode_color": "#000000",
+    "click_through": true
+  },
+  "system": {
+    "hotkeys": {
+      "quit": { "ctrl": true, "shift": false, "alt": true, "win": false, "key": 81 },
+      "toggle_overlay": { "ctrl": true, "shift": false, "alt": true, "win": false, "key": 84 },
+      "toggle_click_through": { "ctrl": true, "shift": false, "alt": true, "win": false, "key": 75 }
+    },
+    "language": "en-US",
+    "theme": "system",
+    "launch_on_startup": false,
+    "auto_check_for_updates": true,
+    "auto_update": true
+  },
+  "window": {
+    "x": -1,
+    "y": -1,
+    "width": 1040,
+    "height": 1280
+  }
+}

@@ -9,6 +9,13 @@
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
   </Folder>
+  <Folder Name="/Foca.Contract/">
+    <File Path="Foca.Contract/README.md" />
+    <File Path="Foca.Contract/rpc.json" />
+    <File Path="Foca.Contract/settings.custom.json" />
+    <File Path="Foca.Contract/settings.default.json" />
+    <File Path="Foca.Contract/settings.options.json" />
+  </Folder>
   <Project Path="Foca.Gui/Foca.Gui.csproj">
     <Platform Solution="*|Any CPU" Project="x64" />
     <Platform Solution="*|ARM" Project="x64" />
