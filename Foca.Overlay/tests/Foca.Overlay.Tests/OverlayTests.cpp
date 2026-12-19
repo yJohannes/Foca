@@ -8,12 +8,11 @@
 
 #include "Overlay/OverlayController.h"
 #include "Overlay/OverlayRpc.h"
-#include "Windowing/Policy/ZOrderPlanner.h"
 #include "Windowing/Tracking/WindowManager.h"
+#include "Contract.h"
 #include "RpcClient.h"
 
 using namespace Foca::Windowing;
-using Foca::Overlay::LayersToJson;
 using Foca::Tests::Client;
 using Foca::Tests::Json;
 
@@ -97,28 +96,29 @@ namespace
 }
 
 
-TEST(LayersToJson, MatchesWhatTheGuiReads)
+TEST_F(OverlayTest, EveryMethodInTheContractWorks)
 {
-    const auto hwnd = [](std::intptr_t value) { return reinterpret_cast<HWND>(value); };
+    SKIP_WITHOUT_CONTRACT();
 
-    LayersSnapshot snapshot;
-    snapshot.layers_top_to_bottom = { { 7, { hwnd(10), hwnd(20) } }, { 8, { hwnd(30) } } };
-    snapshot.focused_hwnd = hwnd(30);
+    const Json requests = Foca::Tests::Contract::Read("rpc.json").at("requests");
 
-    EXPECT_EQ(LayersToJson(snapshot, 5), Json::parse(R"({
-        "rev": 5,
-        "focused_window_hwnd": 30,
-        "focused_layer_id": 8,
-        "layers": [ { "id": 7, "windows": [ 10, 20 ] }, { "id": 8, "windows": [ 30 ] } ]
-    })"));
+    RunWith([&](Client& gui)
+    {
+        for (const Json& request : requests)
+        {
+            const std::string method = request.at("method");
+            const Json reply = gui.Call(method, request.at("params"));
+
+            ASSERT_TRUE(reply.contains("result")) << method << ": " << reply.dump();
+
+            // The layers depend on the open windows. Their format is tested in ContractTests.cpp.
+            if (method != "layers.get")
+                EXPECT_EQ(reply.at("result"), request.at("result")) << method;
+        }
+    });
+
+    EXPECT_EQ(controller_.GetSettings().overlay.overlay_opacity, 7);
 }
-
-TEST(LayersToJson, NoWindowsOpen)
-{
-    EXPECT_EQ(LayersToJson({}, 1), Json::parse(
-        R"({ "rev": 1, "focused_window_hwnd": 0, "focused_layer_id": null, "layers": [] })"));
-}
-
 
 TEST_F(OverlayTest, SettingsFromTheGuiAreAppliedInOrder)
 {

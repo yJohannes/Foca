@@ -53,12 +53,14 @@
   </ItemDefinitionGroup>
   <ItemGroup Label="Tests">
     <ClCompile Include="ColorTests.cpp" />
+    <ClCompile Include="ContractTests.cpp" />
     <ClCompile Include="LayerTests.cpp" />
     <ClCompile Include="LifetimeTests.cpp" />
     <ClCompile Include="OverlayTests.cpp" />
     <ClCompile Include="RpcServerTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
     <ClCompile Include="WindowMonitorTests.cpp" />
+    <ClInclude Include="Contract.h" />
     <ClInclude Include="RpcClient.h" />
   </ItemGroup>
   <!-- The overlay is an exe, which can't be linked, so the tested files are compiled again here. -->
