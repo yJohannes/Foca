@@ -7,24 +7,47 @@
 
 namespace Foca::Settings
 {
+    namespace
+    {
+        // The GUI, antivirus or search indexing can have the file open for a moment.
+        std::ifstream OpenWithRetry(const std::filesystem::path& path)
+        {
+            constexpr int max_attempts = 10;
+
+            for (int attempt = 1; ; ++attempt)
+            {
+                std::ifstream file(path);
+
+                if (file)
+                    return file;
+
+                if (attempt == max_attempts)
+                {
+                    throw std::system_error(
+                        static_cast<int>(::GetLastError()),
+                        std::system_category(),
+                        "Failed to open settings file: " + path.string());
+                }
+
+                ::Sleep(50);
+            }
+        }
+    }
+
     AppSettings SettingsManager::Load(const std::filesystem::path& path)
     {
         if (!std::filesystem::exists(path))
             return {};
 
-        std::ifstream file(path);
+        std::ifstream file = OpenWithRetry(path);
 
-        if (!file)
-        {
-            throw std::system_error(
-                static_cast<int>(::GetLastError()),
-                std::system_category(),
-                "Failed to open settings file: " + path.string());
-        }
         nlohmann::json j;
-        file >> j;  // May throw
+        file >> j;  // Throws if the file isn't valid JSON
 
-        return j.get<AppSettings>();   // May throw
+        if (!j.is_object())
+            throw std::runtime_error("Not a settings file: " + path.string());
+
+        return j.get<AppSettings>();
     }
 
     void SettingsManager::Save(const std::filesystem::path& path, const AppSettings& settings)
