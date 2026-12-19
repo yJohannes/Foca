@@ -18,7 +18,7 @@
     <ClCompile Include="src\Theme\SystemTheme.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Win32\CompositionAPI.cpp">
+    <ClCompile Include="src\Overlay\CompositionAPI.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\main.cpp">
@@ -119,7 +119,7 @@
     <ClInclude Include="src\Theme\SystemTheme.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Win32\CompositionAPI.h">
+    <ClInclude Include="src\Overlay\CompositionAPI.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Core\Log.h">
