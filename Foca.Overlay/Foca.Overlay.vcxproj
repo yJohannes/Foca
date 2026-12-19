@@ -183,7 +183,6 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="src\App\Services.cpp" />
     <ClCompile Include="src\Settings\SettingsSync.cpp" />
     <ClCompile Include="src\Settings\SettingsPatch.cpp" />
     <ClCompile Include="src\Settings\AppSettings.cpp" />
@@ -220,7 +219,6 @@
     <ClInclude Include="src\Ipc\RpcServer.h" />
     <ClInclude Include="src\Overlay\Material.h" />
     <ClInclude Include="src\pch.h" />
-    <ClInclude Include="src\App\Services.h" />
     <ClInclude Include="src\Settings\SettingsSync.h" />
     <ClInclude Include="src\Settings\SettingsPatch.h" />
     <ClInclude Include="src\Settings\AppSettings.h" />

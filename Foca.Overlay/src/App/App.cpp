@@ -76,9 +76,30 @@ namespace Foca
             return false;
         }
 
+        SetupAudio();
+        input_manager_.Start();
         SetupTray();
 
         return true;
+    }
+
+    void App::SetupAudio()
+    {
+        if (!audio_.Initialize())
+        {
+            FOCA_LOG_ERROR("Failed to initialize audio; continuing without sounds.");
+            return;
+        }
+
+        for (const std::string name : {"select", "deselect"})
+        {
+            const auto path = Core::Paths::GetResourcePath("assets/sounds/zen/" + name + ".mp3");
+
+            if (!audio_.LoadSound(name, path))
+            {
+                FOCA_LOG_ERROR("Failed to load the {} sound ({}).", name, path.string());
+            }
+        }
     }
 
     void App::SetupTray()

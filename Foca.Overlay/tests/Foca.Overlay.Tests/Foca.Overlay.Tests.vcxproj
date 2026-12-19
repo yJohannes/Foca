@@ -54,8 +54,8 @@
   <ItemGroup Label="Tests">
     <ClCompile Include="ColorTests.cpp" />
     <ClCompile Include="LayerTests.cpp" />
+    <ClCompile Include="LifetimeTests.cpp" />
     <ClCompile Include="RpcServerTests.cpp" />
-    <ClCompile Include="ServicesTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
     <ClCompile Include="WindowMonitorTests.cpp" />
   </ItemGroup>
@@ -64,7 +64,6 @@
     <ClCompile Include="..\..\src\pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="..\..\src\App\Services.cpp" />
     <ClCompile Include="..\..\src\Core\Assert.cpp" />
     <ClCompile Include="..\..\src\Core\Audio.cpp" />
     <ClCompile Include="..\..\src\Core\Color.cpp" />

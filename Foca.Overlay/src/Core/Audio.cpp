@@ -7,6 +7,11 @@
 
 namespace Foca
 {
+    Audio::~Audio()
+    {
+        Shutdown();
+    }
+
     bool Audio::Initialize()
     {
         if (ma_engine_init(nullptr, &engine) != MA_SUCCESS)

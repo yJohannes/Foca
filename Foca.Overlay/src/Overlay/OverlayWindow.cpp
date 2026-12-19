@@ -3,7 +3,6 @@
 
 #include <format>
 
-#include "App/Services.h"
 #include "Core/Log.h"
 #include "Core/Paths.h"
 #include "Core/Color.h"
@@ -12,6 +11,7 @@
 #include "Settings/SettingsSync.h"
 #include "Windowing/Model/Types.h"
 #include "Windowing/Policy/ZOrderPlanner.h"
+#include "Windowing/Tracking/WindowManager.h"
 #include "Backdrop.h"
 
 #pragma comment(lib, "Shell32.lib")
@@ -19,7 +19,8 @@
 
 namespace Foca::Overlay
 {
-    OverlayWindow::OverlayWindow()
+    OverlayWindow::OverlayWindow(Windowing::WindowManager& window_manager)
+        : window_manager_(window_manager)
     {
         try
         {
@@ -35,15 +36,18 @@ namespace Foca::Overlay
 
     OverlayWindow::~OverlayWindow()
     {
-        // The pipe and window event threads use the services, so both have to stop before
-        // the services go away. They can also be inside a call that waits for this window
-        // to answer a message, which would deadlock the joins. After a tray quit the window
-        // still exists; destroying it releases any call that is waiting.
+        // The pipe and window event threads use this object, so both have to stop before it
+        // goes away. They can also be inside a call that waits for this window to answer a
+        // message, which would deadlock the joins. After a tray quit the window still exists;
+        // destroying it releases any call that is waiting.
         if (hwnd_)
             ::DestroyWindow(hwnd_);
 
         rpc_.Stop();
-        Services::Shutdown();
+
+        window_manager_.Shutdown();
+        window_manager_.SetLayersChangedCallback(nullptr);
+        window_manager_.SetOpenWindowsChangedCallback(nullptr);
     }
 
     bool OverlayWindow::Create(HINSTANCE instance)
@@ -92,23 +96,23 @@ namespace Foca::Overlay
         }
 
         // Start below every window (but above the desktop), so nothing is covered while no window
-        // is focused. If one is, Services::Initialize() moves the overlay up to just below its layer.
+        // is focused. If one is, the window manager moves the overlay up to just below its layer.
         ::SetWindowPos(
             hwnd_,
             HWND_BOTTOM,
             0, 0, 0, 0,
             SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
 
-        Services::Initialize(hwnd_);
+        window_manager_.Initialize(hwnd_);
 
-        Services::WindowManager().SetLayersChangedCallback(
+        window_manager_.SetLayersChangedCallback(
             [this]()
             {
                 PublishLayers();
             }
         );
 
-        Services::WindowManager().SetOpenWindowsChangedCallback(
+        window_manager_.SetOpenWindowsChangedCallback(
             [this]()
             {
                 // Runs on the window event thread.
@@ -116,29 +120,6 @@ namespace Foca::Overlay
                     ::PostMessageW(hwnd, WM_OPEN_WINDOWS_CHANGED, 0, 0);
             }
         );
-
-        const auto select_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/select.mp3");
-        const auto deselect_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/deselect.mp3");
-
-        bool ok;
-        ok = Services::Audio().LoadSound(
-            "select",
-            select_path
-            );
-
-        if (!ok)
-        {
-            FOCA_LOG_ERROR("Failed to load sounds/select.mp3 ({}).", select_path.string());
-        }
-
-        ok = Services::Audio().LoadSound(
-            "deselect",
-            deselect_path);
-
-        if (!ok)
-        {
-            FOCA_LOG_ERROR("Failed to load sounds/deselect.mp3 ({}).", deselect_path.string());
-        }
 
         ApplySettings();
         UpdateVisibility(); // Must be applied after applying settings.
@@ -203,7 +184,7 @@ namespace Foca::Overlay
             FOCA_LOG_INFO("WM_HOTKEY");
             if (wParam == close_hotkey_id_)
                 ::DestroyWindow(hwnd);
-            else if (wParam == toggle_overlay_hotkey_id_ && Services::WindowManager().HasOpenWindow())
+            else if (wParam == toggle_overlay_hotkey_id_ && window_manager_.HasOpenWindow())
             {
                 // Ignored while no window is open: the overlay is hidden then, so toggling
                 // it would change nothing on the screen.
@@ -312,7 +293,7 @@ namespace Foca::Overlay
 
         // With every window minimized there is nothing to put the overlay behind,
         // so show the desktop as it is.
-        const bool visible = enabled_ && Services::WindowManager().HasOpenWindow();
+        const bool visible = enabled_ && window_manager_.HasOpenWindow();
 
         if (visible == (::IsWindowVisible(hwnd_) != FALSE))
             return;
@@ -470,7 +451,7 @@ namespace Foca::Overlay
         {
             return BuildLayersSnapshot();
         });
-        rpc_.Register("layers.move_window", [](const Json& p)
+        rpc_.Register("layers.move_window", [this](const Json& p)
         {
             if (p.at(0).is_null())
                 return false;
@@ -478,12 +459,12 @@ namespace Foca::Overlay
             const auto hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(p.at(0).get<int64_t>()));
             const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());
 
-            Foca::Services::WindowManager().MoveWindowToExistingLayer(hwnd, layer_id);
-            Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
+            window_manager_.MoveWindowToExistingLayer(hwnd, layer_id);
+            window_manager_.ApplyFocusedLayerZOrder();
             return true;
         });
         // Returns the id of the layer the window is in now, or null if it isn't in any.
-        rpc_.Register("layers.new_layer", [](const Json& p) -> Json
+        rpc_.Register("layers.new_layer", [this](const Json& p) -> Json
         {
             if (p.at(0).is_null())
                 return nullptr;
@@ -492,11 +473,11 @@ namespace Foca::Overlay
                 static_cast<intptr_t>(p.at(0).get<int64_t>())
             );
 
-            const auto id = Foca::Services::WindowManager().MoveWindowToNewLayer(hwnd);
-            Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
+            const auto id = window_manager_.MoveWindowToNewLayer(hwnd);
+            window_manager_.ApplyFocusedLayerZOrder();
             return id ? Json(*id) : Json(nullptr);
         });
-        rpc_.Register("layers.break_layer", [](const Json& p)
+        rpc_.Register("layers.break_layer", [this](const Json& p)
         {
             HWND hwnd = nullptr;
 
@@ -509,7 +490,7 @@ namespace Foca::Overlay
 
             const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());
 
-            Foca::Services::WindowManager().BreakLayer(hwnd, layer_id);
+            window_manager_.BreakLayer(hwnd, layer_id);
             return true;
         });
     }
@@ -520,8 +501,7 @@ namespace Foca::Overlay
         // Held while reading the layers, so a higher rev always means newer contents.
         std::lock_guard lock(snapshot_mutex_);
 
-        const auto& window_manager = Foca::Services::WindowManager();
-        const auto snapshot = window_manager.GetLayersSnapshot();
+        const auto snapshot = window_manager_.GetLayersSnapshot();
 
         Json layers = Json::array();
         for (const Windowing::LayerView& layer_view : snapshot.layers_top_to_bottom)
@@ -538,9 +518,9 @@ namespace Foca::Overlay
             layers.push_back(std::move(layer));
         }
 
-        const auto focused_layer_id = window_manager.GetFocusedLayerId();
+        const auto focused_layer_id = window_manager_.GetFocusedLayerId();
         const uint64_t focused_window_hwnd =
-            static_cast<int64_t>(reinterpret_cast<intptr_t>(window_manager.GetFocusedWindow()));
+            static_cast<int64_t>(reinterpret_cast<intptr_t>(window_manager_.GetFocusedWindow()));
 
         Json snapshot_json = Json::object();
         snapshot_json["rev"] = ++snapshot_rev_;

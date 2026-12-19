@@ -1,7 +1,10 @@
 #pragma once
 
+#include "Core/Audio.h"
 #include "Core/SingleInstance.h"
+#include "Input/InputManager.h"
 #include "Overlay/OverlayWindow.h"
+#include "Windowing/Tracking/WindowManager.h"
 #include "TrayIcon.h"
 
 
@@ -31,6 +34,7 @@ namespace Foca
 
         bool Initialize();
         void Shutdown();
+        void SetupAudio();
         void SetupTray();
         void OpenSettings();
         void RequestQuit();
@@ -42,7 +46,14 @@ namespace Foca
 
         Bootstrap bootstrap_; // initialize bootstrap first
         Core::SingleInstance instance_;
-        Overlay::OverlayWindow overlay_window_;
+
+        // Each object comes after the ones it uses. Members are destroyed in reverse order,
+        // so nothing is used after it is gone. Creating them does nothing visible: a second
+        // instance creates them too and exits without starting them.
+        Audio audio_;
+        Windowing::WindowManager window_manager_;
+        Overlay::OverlayWindow overlay_window_{window_manager_};
+        Input::InputManager input_manager_{window_manager_, audio_};
         TrayIcon tray_;
     };
 }

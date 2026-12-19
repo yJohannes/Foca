@@ -13,12 +13,19 @@
 #include "Ipc/RpcServer.h"
 
 
+namespace Foca::Windowing
+{
+    class WindowManager;
+}
+
 namespace Foca::Overlay
 {
     class OverlayWindow
     {
     public:
-        explicit OverlayWindow();
+        /// The window manager must outlive this object. Create() starts it and the destructor
+        /// stops it, because its callbacks use this window.
+        explicit OverlayWindow(Windowing::WindowManager& window_manager);
         ~OverlayWindow();
 
         OverlayWindow(const OverlayWindow&) = delete;
@@ -50,6 +57,8 @@ namespace Foca::Overlay
         void ApplyQueuedSettingsPatches();                            // window thread only
 
     private:
+        Windowing::WindowManager& window_manager_;
+
         std::atomic<HWND> hwnd_ = nullptr; // set by the window thread, also read by the pipe thread
 
         static constexpr UINT WM_HOTKEY_CHANGED = WM_APP + 10;

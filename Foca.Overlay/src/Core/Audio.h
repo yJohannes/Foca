@@ -13,6 +13,12 @@ namespace Foca
     class Audio
     {
     public:
+        Audio() = default;
+        ~Audio();
+
+        Audio(const Audio&) = delete;
+        Audio& operator=(const Audio&) = delete;
+
         bool Initialize();
         void Shutdown();
 
