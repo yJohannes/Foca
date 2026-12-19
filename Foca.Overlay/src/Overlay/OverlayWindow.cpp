@@ -283,9 +283,9 @@ namespace Foca::Overlay
                 settings_.overlay.theme == Foca::Theme::Mode::Dark ||
                 settings_.overlay.theme == Foca::Theme::Mode::System && Foca::Theme::SystemTheme::PrefersDarkMode();
 
-            COLORREF tint = darkMode
-                ? Foca::Core::ParseHexColor(settings_.overlay.dark_mode_color)
-                : Foca::Core::ParseHexColor(settings_.overlay.light_mode_color);
+            const COLORREF tint = Foca::Core::ParseHexColor(darkMode
+                ? settings_.overlay.dark_mode_color
+                : settings_.overlay.light_mode_color).value_or(RGB(0, 0, 0));
 
             PAINTSTRUCT ps;
             HDC hdc = ::BeginPaint(hwnd, &ps);

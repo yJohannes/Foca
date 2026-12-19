@@ -2,6 +2,7 @@
 #include "AppSettings.h"
 
 #include "Overlay/Material.h"
+#include "Core/Color.h"
 #include "Core/Log.h"
 
 
@@ -30,6 +31,15 @@ namespace Foca::Settings
                 return std::nullopt;
 
             return it->get<Hotkey>();
+        }
+
+        void replace_invalid_color(std::string& color, const std::string& replacement, const char* key)
+        {
+            if (Foca::Core::ParseHexColor(color))
+                return;
+
+            FOCA_LOG_WARN("Invalid {} '{}' in the settings. Using {}.", key, color, replacement);
+            color = replacement;
         }
     }
 
@@ -187,6 +197,10 @@ namespace Foca::Settings
         s.dark_mode_color = j.value("dark_mode_color", "#000000");
         s.light_mode_color = j.value("light_mode_color", "#FFFFFF");
         s.click_through = j.value("click_through", true);
+
+        const OverlaySettings defaults{};
+        replace_invalid_color(s.dark_mode_color, defaults.dark_mode_color, "dark_mode_color");
+        replace_invalid_color(s.light_mode_color, defaults.light_mode_color, "light_mode_color");
     }
 
     //-------------------------------------------------

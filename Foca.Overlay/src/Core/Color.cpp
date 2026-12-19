@@ -1,28 +1,24 @@
 #include "pch.h"
 #include "Color.h"
 
-#include "Log.h"
+#include <charconv>
+#include <cstdint>
 
 
 namespace Foca::Core
 {
-    COLORREF ParseHexColor(std::string_view hex)
+    std::optional<COLORREF> ParseHexColor(std::string_view hex)
     {
         if (hex.size() != 7 || hex[0] != '#')
-        {
-            FOCA_LOG_ERROR("Invalid color format: '{}'. Expected format is '#RRGGBB'.", hex);
-            throw std::invalid_argument("Invalid color format.");
-        }
+            return std::nullopt;
 
-        auto parse = [](std::string_view s)
-        {
-            return static_cast<BYTE>(std::stoul(std::string(s), nullptr, 16));
-        };
+        uint32_t rgb = 0;
+        const char* const end = hex.data() + hex.size();
+        const auto [parsed_end, error] = std::from_chars(hex.data() + 1, end, rgb, 16);
 
-        BYTE r = parse(hex.substr(1, 2));
-        BYTE g = parse(hex.substr(3, 2));
-        BYTE b = parse(hex.substr(5, 2));
+        if (error != std::errc{} || parsed_end != end)
+            return std::nullopt;
 
-        return RGB(r, g, b);
+        return RGB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF);
     }
 }
