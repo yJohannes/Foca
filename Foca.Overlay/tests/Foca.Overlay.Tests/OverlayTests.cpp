@@ -98,8 +98,6 @@ namespace
 
 TEST_F(OverlayTest, EveryMethodInTheContractWorks)
 {
-    SKIP_WITHOUT_CONTRACT();
-
     const Json requests = Foca::Tests::Contract::Read("rpc.json").at("requests");
 
     RunWith([&](Client& gui)

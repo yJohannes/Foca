@@ -12,8 +12,8 @@
         "layers": [ { "id": 7, "windows": [ 10, 20 ] }, { "id": 8, "windows": [ 30 ] } ]
       }
     },
-    { "method": "layers.move_window", "params": [ 1234, 7 ], "result": true },
     { "method": "layers.new_layer", "params": [ 1234 ], "result": null },
+    { "method": "layers.move_window", "params": [ 1234, 7 ], "result": true },
     { "method": "layers.break_layer", "params": [ null, 7 ], "result": true },
     { "method": "overlay.close", "params": [], "result": true }
   ],

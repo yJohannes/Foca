@@ -30,15 +30,11 @@ namespace
 
 TEST(Contract, DefaultSettingsMatch)
 {
-    SKIP_WITHOUT_CONTRACT();
-
     EXPECT_EQ(json(AppSettings{}), ReadSettings("settings.default.json"));
 }
 
 TEST(Contract, EverySettingIsRead)
 {
-    SKIP_WITHOUT_CONTRACT();
-
     const json custom = ReadSettings("settings.custom.json");
 
     EXPECT_EQ(json(custom.get<AppSettings>()), custom);
@@ -46,8 +42,6 @@ TEST(Contract, EverySettingIsRead)
 
 TEST(Contract, APatchCanChangeEverySetting)
 {
-    SKIP_WITHOUT_CONTRACT();
-
     const json patch = ReadSettings("settings.custom.json");
 
     AppSettings settings;
@@ -63,8 +57,6 @@ TEST(Contract, APatchCanChangeEverySetting)
 
 TEST(Contract, EveryOptionIsKnown)
 {
-    SKIP_WITHOUT_CONTRACT();
-
     const json options = Contract::Read("settings.options.json");
 
     // An unknown text is read as the first option, so check that it converts back.
@@ -77,8 +69,6 @@ TEST(Contract, EveryOptionIsKnown)
 
 TEST(Contract, LayersMatch)
 {
-    SKIP_WITHOUT_CONTRACT();
-
     const json rpc = Contract::Read("rpc.json");
     const auto hwnd = [](std::intptr_t value) { return reinterpret_cast<HWND>(value); };
 

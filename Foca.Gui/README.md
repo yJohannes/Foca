@@ -13,7 +13,7 @@ Foca has two programs. The overlay (`Foca.Overlay`, C++) does the dimming. This 
 
 ## Build and run
 
-**The whole of Foca:** clone the main Foca repository with its submodules, open `Foca.slnx`, choose x64 and start `Foca.Package`. Building the overlay also needs the C++ desktop tools. Launch on startup only works this way, because it belongs to the installed package.
+**The whole of Foca:** clone the repository, open `Foca.slnx`, choose x64 and start `Foca.Package`. Building the overlay also needs the C++ desktop tools. Launch on startup only works this way, because it belongs to the installed package.
 
 **Only this app:** open `Foca.Gui.slnx`, choose x64 and start the `Foca (Unpackaged)` profile. To build it from the command line:
 
@@ -21,7 +21,7 @@ Foca has two programs. The overlay (`Foca.Overlay`, C++) does the dimming. This 
 dotnet build Foca.Gui.csproj -p:Platform=x64
 ```
 
-The app can start the overlay only if it finds it. Without the package, it looks in the main repository for `Foca.Overlay/x64/Debug/Foca.Overlay.exe`, or `Release` for a release build.
+The app can start the overlay only if it finds it. Without the package, it looks in the repository for `Foca.Overlay/x64/Debug/Foca.Overlay.exe`, or `Release` for a release build.
 
 ## Tests
 
@@ -31,7 +31,7 @@ dotnet test tests/Foca.Gui.Tests/Foca.Gui.Tests.csproj
 
 The tests need neither the overlay nor a window, and never touch your real settings.
 
-`ContractTests` checks that the app and the overlay use the same JSON. It reads the samples in `Foca.Contract` in the main repository, and is skipped if you cloned only this one.
+`ContractTests` checks that the app and the overlay use the same JSON. It reads the samples in `Foca.Contract`.
 
 ## Where things are
 

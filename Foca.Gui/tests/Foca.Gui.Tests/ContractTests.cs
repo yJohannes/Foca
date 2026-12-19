@@ -30,20 +30,20 @@ public class ContractTests
     private static void AssertSame(JsonNode? expected, JsonNode? actual)
         => Assert.True(JsonNode.DeepEquals(expected, actual), $"Expected: {expected}\nActual: {actual}");
 
-    [ContractFact]
+    [Fact]
     public void Default_settings_match()
     {
         AssertSame(Defaults, ToJson(new AppSettings()));
     }
 
-    [ContractFact]
+    [Fact]
     public void Every_setting_is_read_and_written()
     {
         AssertSame(Custom, ToJson(FromJson<AppSettings>(Custom)));
     }
 
     // Otherwise a setting that is never read would go unnoticed, in the overlay's tests as well.
-    [ContractFact]
+    [Fact]
     public void Custom_settings_contain_no_defaults()
     {
         static void Check(JsonNode? custom, JsonNode? standard, string path)
@@ -66,7 +66,7 @@ public class ContractTests
         Check(Custom, Defaults, "");
     }
 
-    [ContractFact]
+    [Fact]
     public void Patches_have_the_same_format_as_the_settings()
     {
         var custom = FromJson<AppSettings>(Custom);
@@ -96,7 +96,7 @@ public class ContractTests
         AssertSame(Custom, ToJson(settings));
     }
 
-    [ContractFact]
+    [Fact]
     public void Options_match()
     {
         var options = Contract.Read("settings.options.json");
@@ -111,7 +111,7 @@ public class ContractTests
         Assert.Equal(Listed(options["theme"]), Names<Mode>());
     }
 
-    [ContractFact]
+    [Fact]
     public async Task Every_method_is_called_as_agreed()
     {
         var rpc = Contract.Read("rpc.json");
@@ -133,8 +133,8 @@ public class ContractTests
 
         Assert.True(await connection.PingAsync());
         test.Service.UpdateOverlay(o => o.OverlayOpacity = 7);
-        Assert.True(await controller.MoveWindowToLayerAsync(1234, 7));
         Assert.Null(await controller.MoveWindowToNewLayerAsync(1234));
+        Assert.True(await controller.MoveWindowToLayerAsync(1234, 7));
         Assert.True(await controller.BreakLayerAsync(7));
         Assert.True(await controller.TryStopOverlay());
 
@@ -234,26 +234,14 @@ public class ContractTests
     }
 }
 
-/// <summary>Finds Foca.Contract, which is in the main Foca repository and not in this one.</summary>
+/// <summary>Reads the samples in Foca.Contract.</summary>
 internal static class Contract
 {
-    private static readonly string MainRepo = FindMainRepo();
-
-    public static bool IsAvailable => File.Exists(Path.Combine(MainRepo, "Foca.slnx"));
+    private static readonly string Repo = FindRepo();
 
     public static JsonNode Read(string file)
-        => IsAvailable ? JsonNode.Parse(File.ReadAllText(Path.Combine(MainRepo, "Foca.Contract", file)))! : new JsonObject();
+        => JsonNode.Parse(File.ReadAllText(Path.Combine(Repo, "Foca.Contract", file)))!;
 
-    private static string FindMainRepo([CallerFilePath] string thisFile = "")
+    private static string FindRepo([CallerFilePath] string thisFile = "")
         => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(thisFile)!, "..", "..", ".."));
-}
-
-/// <summary>Skipped when this repository was cloned without the main one.</summary>
-internal sealed class ContractFactAttribute : FactAttribute
-{
-    public ContractFactAttribute()
-    {
-        if (!Contract.IsAvailable)
-            Skip = "Needs Foca.Contract from the main Foca repository.";
-    }
 }
