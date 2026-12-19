@@ -194,7 +194,7 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Theme\SystemTheme.cpp" />
     <ClCompile Include="src\App\TrayIcon.cpp" />
-    <ClCompile Include="src\Overlay\CompositionAPI.cpp" />
+    <ClCompile Include="src\Overlay\CompositionApi.cpp" />
     <ClCompile Include="src\Windowing\Model\Layer.cpp" />
     <ClCompile Include="src\Windowing\Model\LayerModel.cpp" />
     <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp" />
@@ -225,6 +225,7 @@
     <ClInclude Include="src\Settings\SettingsSync.h" />
     <ClInclude Include="src\Settings\SettingsPatch.h" />
     <ClInclude Include="src\Settings\AppSettings.h" />
+    <ClInclude Include="src\Settings\JsonReader.h" />
     <ClInclude Include="src\Settings\SettingsManager.h" />
     <ClInclude Include="src\Overlay\OverlayWindow.h" />
     <ClInclude Include="src\Overlay\Backdrop.h" />
@@ -235,7 +236,7 @@
     <ClInclude Include="src\Core\SingleInstance.h" />
     <ClInclude Include="src\App\TrayIcon.h" />
     <ClInclude Include="src\Core\Strings.h" />
-    <ClInclude Include="src\Overlay\CompositionAPI.h" />
+    <ClInclude Include="src\Overlay\CompositionApi.h" />
     <ClInclude Include="src\Windowing\IWindowSystem.h" />
     <ClInclude Include="src\Windowing\Model\LayerModel.h" />
     <ClInclude Include="src\Windowing\Model\Types.h" />

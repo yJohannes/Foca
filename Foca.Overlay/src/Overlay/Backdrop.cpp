@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Backdrop.h"
 
-#include "CompositionAPI.h"
+#include "CompositionApi.h"
 #include "Theme/SystemTheme.h"
 #include "Theme/Mode.h"
 #include "Core/Color.h"
