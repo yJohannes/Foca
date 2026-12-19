@@ -5,7 +5,6 @@
 
 #include "InputEvent.h"
 #include "App/Services.h"
-#include "Core/Assert.h"
 #include "Core/Log.h"
 
 
@@ -44,11 +43,20 @@ namespace Foca::Input
             return false;
 
         const auto focused_layer_id = window_manager.GetFocusedLayerId();
-        FOCA_ASSERT(focused_layer_id, "HandleMouseInput: topLayerId is nullopt.");
+        if (!focused_layer_id)
+        {
+            FOCA_LOG_DEBUG("HandleMouseInput: No focused layer. Ignoring the click.");
+            return false;
+        }
 
         const auto clicked_layer_id
             = Foca::Services::WindowManager().GetWindowLayerId(event.hwnd);
-        FOCA_ASSERT(clicked_layer_id, "HandleMouseInput: Clicked window has no layer assigned.");
+        if (!clicked_layer_id)
+        {
+            // For example the desktop or the taskbar.
+            FOCA_LOG_DEBUG("HandleMouseInput: Clicked window has no layer. Ignoring the click.");
+            return false;
+        }
 
         if (event.type == MouseEvent::Type::RightClick)
         {
