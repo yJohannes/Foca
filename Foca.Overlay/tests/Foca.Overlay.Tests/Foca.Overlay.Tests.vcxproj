@@ -57,6 +57,7 @@
     <ClCompile Include="RpcServerTests.cpp" />
     <ClCompile Include="ServicesTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
+    <ClCompile Include="WindowMonitorTests.cpp" />
   </ItemGroup>
   <!-- The overlay is an exe, which can't be linked, so the tested files are compiled again here. -->
   <ItemGroup Label="Overlay">
