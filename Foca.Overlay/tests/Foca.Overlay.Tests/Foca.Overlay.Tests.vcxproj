@@ -23,6 +23,7 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
     <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+    <WholeProgramOptimization Condition="'$(Configuration)'=='Release'">true</WholeProgramOptimization>
     <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
@@ -63,37 +64,10 @@
     <ClInclude Include="Contract.h" />
     <ClInclude Include="RpcClient.h" />
   </ItemGroup>
-  <!-- The overlay is an exe, which can't be linked, so the tested files are compiled again here. -->
-  <ItemGroup Label="Overlay">
+  <ItemGroup Label="Precompiled header">
     <ClCompile Include="..\..\src\pch.cpp">
       <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
-    <ClCompile Include="..\..\src\Core\Assert.cpp" />
-    <ClCompile Include="..\..\src\Core\Audio.cpp" />
-    <ClCompile Include="..\..\src\Core\Color.cpp" />
-    <ClCompile Include="..\..\src\Core\Log.cpp" />
-    <ClCompile Include="..\..\src\Input\InputManager.cpp" />
-    <ClCompile Include="..\..\src\Input\MouseHook.cpp" />
-    <ClCompile Include="..\..\src\Ipc\RpcServer.cpp" />
-    <ClCompile Include="..\..\src\Overlay\Backdrop.cpp" />
-    <ClCompile Include="..\..\src\Overlay\CompositionApi.cpp" />
-    <ClCompile Include="..\..\src\Overlay\OverlayController.cpp" />
-    <ClCompile Include="..\..\src\Overlay\OverlayRpc.cpp" />
-    <ClCompile Include="..\..\src\Overlay\OverlayWindow.cpp" />
-    <ClCompile Include="..\..\src\Settings\AppSettings.cpp" />
-    <ClCompile Include="..\..\src\Settings\SettingsManager.cpp" />
-    <ClCompile Include="..\..\src\Settings\SettingsPatch.cpp" />
-    <ClCompile Include="..\..\src\Settings\SettingsSync.cpp" />
-    <ClCompile Include="..\..\src\Theme\SystemTheme.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Model\LayerModel.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Model\WindowInfo.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Policy\WindowFilter.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Policy\ZOrderPlanner.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Tracking\WindowManager.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Tracking\WindowMonitor.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Tracking\WindowRegistry.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Win32\Win32EventSource.cpp" />
-    <ClCompile Include="..\..\src\Windowing\Win32\Win32WindowSystem.cpp" />
   </ItemGroup>
   <ItemGroup Label="GoogleTest">
     <ClCompile Include="..\..\external\googletest\googletest\src\gtest-all.cc">
@@ -102,6 +76,11 @@
     <ClCompile Include="..\..\external\googletest\googletest\src\gtest_main.cc">
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
     </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Foca.Overlay.Core.vcxproj">
+      <Project>{b7d1c0a4-52f3-4e0c-9c1e-6a7f0e3d9b21}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Target Name="InitializeSubmodules" BeforeTargets="PrepareForBuild" Condition="!Exists('$(GoogleTestDir)src\gtest-all.cc') Or !Exists('$(OverlayDir)external\spdlog\include')">

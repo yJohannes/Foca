@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Target Name="InitializeSubmodules" BeforeTargets="PrepareForBuild">
-    <Exec Command="git submodule update --init --recursive" WorkingDirectory="$(ProjectDir)" />
-  </Target>
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -125,9 +122,6 @@
  %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
       <TreatAngleIncludeAsExternal>false</TreatAngleIncludeAsExternal>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -154,9 +148,6 @@
  %(AdditionalOptions)</AdditionalOptions>
       <ExternalWarningLevel>TurnOffAllWarnings</ExternalWarningLevel>
       <TreatAngleIncludeAsExternal>false</TreatAngleIncludeAsExternal>
-      <PrecompiledHeader>Use</PrecompiledHeader>
-      <MultiProcessorCompilation>true</MultiProcessorCompilation>
-      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -170,89 +161,10 @@
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\App\App.cpp" />
-    <ClCompile Include="src\Core\Audio.cpp" />
-    <ClCompile Include="src\Core\Assert.cpp" />
-    <ClCompile Include="src\Core\Color.cpp" />
-    <ClCompile Include="src\Core\SingleInstance.cpp" />
-    <ClCompile Include="src\Core\Paths.cpp" />
-    <ClCompile Include="src\Input\InputManager.cpp" />
-    <ClCompile Include="src\Input\MouseHook.cpp" />
-    <ClCompile Include="src\Ipc\RpcServer.cpp" />
-    <ClCompile Include="src\pch.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="src\Settings\SettingsSync.cpp" />
-    <ClCompile Include="src\Settings\SettingsPatch.cpp" />
-    <ClCompile Include="src\Settings\AppSettings.cpp" />
-    <ClCompile Include="src\Settings\SettingsManager.cpp" />
-    <ClCompile Include="src\Overlay\OverlayController.cpp" />
-    <ClCompile Include="src\Overlay\OverlayRpc.cpp" />
-    <ClCompile Include="src\Overlay\OverlayWindow.cpp" />
-    <ClCompile Include="src\Overlay\Backdrop.cpp" />
-    <ClCompile Include="src\Core\Log.cpp" />
     <ClCompile Include="src\main.cpp" />
-    <ClCompile Include="src\Theme\SystemTheme.cpp" />
-    <ClCompile Include="src\App\TrayIcon.cpp" />
-    <ClCompile Include="src\Overlay\CompositionApi.cpp" />
-    <ClCompile Include="src\Windowing\Model\Layer.cpp" />
-    <ClCompile Include="src\Windowing\Model\LayerModel.cpp" />
-    <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp" />
-    <ClCompile Include="src\Windowing\Win32\Win32WindowSystem.cpp" />
-    <ClCompile Include="src\Windowing\Model\WindowInfo.cpp" />
-    <ClCompile Include="src\Windowing\Tracking\WindowMonitor.cpp" />
-    <ClCompile Include="src\Windowing\Tracking\WindowManager.cpp" />
-    <ClCompile Include="src\Windowing\Tracking\WindowRegistry.cpp" />
-    <ClCompile Include="src\Windowing\Win32\Win32EventSource.cpp" />
-    <ClCompile Include="src\Windowing\Policy\ZOrderPlanner.cpp" />
-    <ClCompile Include="src\Windowing\Policy\WindowFilter.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="resource.h" />
-    <ClInclude Include="src\App\App.h" />
-    <ClInclude Include="src\Core\Audio.h" />
-    <ClInclude Include="src\Core\Assert.h" />
-    <ClInclude Include="src\Core\Color.h" />
-    <ClInclude Include="src\App\GuiLauncher.h" />
-    <ClInclude Include="src\Input\InputEvent.h" />
-    <ClInclude Include="src\Input\InputManager.h" />
-    <ClInclude Include="src\Input\MouseHook.h" />
-    <ClInclude Include="src\Ipc\RpcServer.h" />
-    <ClInclude Include="src\Overlay\Material.h" />
-    <ClInclude Include="src\pch.h" />
-    <ClInclude Include="src\Settings\SettingsSync.h" />
-    <ClInclude Include="src\Settings\SettingsPatch.h" />
-    <ClInclude Include="src\Settings\AppSettings.h" />
-    <ClInclude Include="src\Settings\JsonReader.h" />
-    <ClInclude Include="src\Settings\SettingsManager.h" />
-    <ClInclude Include="src\Overlay\OverlayController.h" />
-    <ClInclude Include="src\Overlay\OverlayRpc.h" />
-    <ClInclude Include="src\Overlay\OverlayWindow.h" />
-    <ClInclude Include="src\Overlay\Backdrop.h" />
-    <ClInclude Include="src\Core\Log.h" />
-    <ClInclude Include="src\Theme\SystemTheme.h" />
-    <ClInclude Include="src\Theme\Mode.h" />
-    <ClInclude Include="src\Core\Paths.h" />
-    <ClInclude Include="src\Core\SingleInstance.h" />
-    <ClInclude Include="src\App\TrayIcon.h" />
-    <ClInclude Include="src\Core\Strings.h" />
-    <ClInclude Include="src\Overlay\CompositionApi.h" />
-    <ClInclude Include="src\Windowing\IWindowSystem.h" />
-    <ClInclude Include="src\Windowing\Model\LayerModel.h" />
-    <ClInclude Include="src\Windowing\Model\Types.h" />
-    <ClInclude Include="src\Windowing\Model\Layer.h" />
-    <ClInclude Include="src\Windowing\Win32\Win32WindowSystem.h" />
-    <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h" />
-    <ClInclude Include="src\Windowing\Model\WindowInfo.h" />
-    <ClInclude Include="src\Windowing\Tracking\WindowMonitor.h" />
-    <ClInclude Include="src\Windowing\Model\Window.h" />
-    <ClInclude Include="src\Windowing\Tracking\WindowManager.h" />
-    <ClInclude Include="src\Windowing\Tracking\WindowRegistry.h" />
-    <ClInclude Include="src\Windowing\Win32\Win32EventSource.h" />
-    <ClInclude Include="src\Windowing\Policy\ZOrderPlanner.h" />
-    <ClInclude Include="external\nlohmann\json.hpp" />
-    <ClInclude Include="src\Windowing\Policy\WindowFilter.h" />
   </ItemGroup>
   <ItemGroup>
     <Font Include="assets\fonts\Inter.ttf">
@@ -278,6 +190,12 @@
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Foca.Overlay.rc" />
+  </ItemGroup>
+  <!-- Everything except main.cpp is compiled there. Add new source files to that project. -->
+  <ItemGroup>
+    <ProjectReference Include="Foca.Overlay.Core.vcxproj">
+      <Project>{b7d1c0a4-52f3-4e0c-9c1e-6a7f0e3d9b21}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

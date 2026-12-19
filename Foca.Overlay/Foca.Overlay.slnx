@@ -3,9 +3,11 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
+  <Project Path="Foca.Overlay.Core.vcxproj" Id="b7d1c0a4-52f3-4e0c-9c1e-6a7f0e3d9b21">
+    <Platform Project="x64" />
+  </Project>
   <Project Path="Foca.Overlay.vcxproj" Id="558134ed-0991-4bd0-b20c-ba2d55182f05" />
   <Project Path="tests/Foca.Overlay.Tests/Foca.Overlay.Tests.vcxproj" Id="3f0a5f0e-6c1b-4b0e-9a53-6eff903d5084">
-    <BuildDependency Project="Foca.Overlay.vcxproj" />
     <Platform Project="x64" />
   </Project>
 </Solution>
