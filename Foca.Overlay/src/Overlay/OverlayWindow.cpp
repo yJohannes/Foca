@@ -108,6 +108,15 @@ namespace Foca::Overlay
             }
         );
 
+        Services::WindowManager().SetOpenWindowsChangedCallback(
+            [this]()
+            {
+                // Runs on the window event thread.
+                if (const HWND hwnd = hwnd_)
+                    ::PostMessageW(hwnd, WM_OPEN_WINDOWS_CHANGED, 0, 0);
+            }
+        );
+
         const auto select_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/select.mp3");
         const auto deselect_path = Foca::Core::Paths::GetResourcePath("assets/sounds/zen/deselect.mp3");
 
@@ -132,7 +141,7 @@ namespace Foca::Overlay
         }
 
         ApplySettings();
-        Show(); // Must be applied after applying settings.
+        UpdateVisibility(); // Must be applied after applying settings.
 
         StartRpc();
 
@@ -194,12 +203,12 @@ namespace Foca::Overlay
             FOCA_LOG_INFO("WM_HOTKEY");
             if (wParam == close_hotkey_id_)
                 ::DestroyWindow(hwnd);
-            else if (wParam == toggle_overlay_hotkey_id_)
+            else if (wParam == toggle_overlay_hotkey_id_ && Services::WindowManager().HasOpenWindow())
             {
-                if (::IsWindowVisible(hwnd))
-                    ::ShowWindow(hwnd, SW_HIDE);
-                else
-                    Show();
+                // Ignored while no window is open: the overlay is hidden then, so toggling
+                // it would change nothing on the screen.
+                enabled_ = !enabled_;
+                UpdateVisibility();
             }
 
             return 0;
@@ -210,6 +219,10 @@ namespace Foca::Overlay
 
         case WM_SETTINGS_PATCH_QUEUED:
             ApplyQueuedSettingsPatches();
+            return 0;
+
+        case WM_OPEN_WINDOWS_CHANGED:
+            UpdateVisibility();
             return 0;
 
         case WM_SETTINGCHANGE: // React live if the user flips Windows between light/dark mode.
@@ -290,6 +303,24 @@ namespace Foca::Overlay
             SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE);
 
         TriggerRedraw();
+    }
+
+    void OverlayWindow::UpdateVisibility() const
+    {
+        if (!hwnd_)
+            return;
+
+        // With every window minimized there is nothing to put the overlay behind,
+        // so show the desktop as it is.
+        const bool visible = enabled_ && Services::WindowManager().HasOpenWindow();
+
+        if (visible == (::IsWindowVisible(hwnd_) != FALSE))
+            return;
+
+        if (visible)
+            Show();
+        else
+            ::ShowWindow(hwnd_, SW_HIDE);
     }
 
     void OverlayWindow::TriggerRedraw() const

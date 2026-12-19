@@ -13,6 +13,7 @@ namespace Foca::Windowing
         WindowInfo window_info{};
 
         window_info.hwnd = hwnd;
+        window_info.minimized = ::IsIconic(hwnd) != FALSE;
 
         /*
          * Process ID

@@ -87,9 +87,6 @@ namespace Foca::Windowing
         const ActiveSourceScope active_scope(this);
 
         // Maybe even include EVENT_OBJECT_REORDER.
-        // Also If you also want minimized windows to drop out of tracking,
-        // you'd need EVENT_SYSTEM_MINIMIZESTART and EVENT_SYSTEM_MINIMIZEEND.
-        // I skip minimized windows when raising, but they stay in their layer.
         HWINEVENTHOOK object_event_hook = ::SetWinEventHook(
             EVENT_OBJECT_CREATE, EVENT_OBJECT_HIDE,
             nullptr,
@@ -112,6 +109,23 @@ namespace Foca::Windowing
 
         if (!foreground_event_hook)
         {
+            ::UnhookWinEvent(object_event_hook);
+            return;
+        }
+
+        HWINEVENTHOOK minimize_event_hook = ::SetWinEventHook(
+            EVENT_SYSTEM_MINIMIZESTART,
+            EVENT_SYSTEM_MINIMIZEEND,
+            nullptr,
+            &WinEventSource::WinEventHookProc,
+            0,
+            0,
+            WINEVENT_OUTOFCONTEXT
+        );
+
+        if (!minimize_event_hook)
+        {
+            ::UnhookWinEvent(foreground_event_hook);
             ::UnhookWinEvent(object_event_hook);
             return;
         }
@@ -149,6 +163,7 @@ namespace Foca::Windowing
             ::Sleep(1);
         }
 
+        ::UnhookWinEvent(minimize_event_hook);
         ::UnhookWinEvent(foreground_event_hook);
         ::UnhookWinEvent(object_event_hook);
     }
@@ -185,6 +200,20 @@ namespace Foca::Windowing
         {
             if (hwnd)
                 Emit(EventKind::ForegroundChanged, hwnd);
+
+            return;
+        }
+
+        if (event == EVENT_SYSTEM_MINIMIZESTART || event == EVENT_SYSTEM_MINIMIZEEND)
+        {
+            if (hwnd)
+            {
+                Emit(
+                    event == EVENT_SYSTEM_MINIMIZESTART
+                        ? EventKind::MinimizeStarted
+                        : EventKind::MinimizeEnded,
+                    hwnd);
+            }
 
             return;
         }

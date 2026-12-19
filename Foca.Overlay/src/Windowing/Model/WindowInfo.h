@@ -11,6 +11,7 @@ namespace Foca::Windowing
     {
         HWND hwnd = nullptr;
         DWORD process_id = 0;
+        bool minimized = false;
 
         std::wstring title;
         std::wstring class_name;

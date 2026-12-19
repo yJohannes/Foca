@@ -24,6 +24,8 @@ namespace Foca::Windowing
             WindowHidden,
             WindowDestroyed,
             ForegroundChanged,
+            MinimizeStarted,
+            MinimizeEnded,  // restored
         };
 
         struct Event

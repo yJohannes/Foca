@@ -38,11 +38,15 @@ namespace Foca::Windowing
         using WindowForegroundCallback =
             std::function<void(const WindowInfo&)>;
 
+        using WindowMinimizedCallback =
+            std::function<void(HWND, bool minimized)>;
+
         struct Callbacks
         {
             WindowAddedCallback on_window_added;
             WindowRemovedCallback on_window_removed;
             WindowForegroundCallback on_window_foreground;
+            WindowMinimizedCallback on_window_minimized; // also called when restored
         };
 
         explicit WindowMonitor(WindowFilter filter = WindowFilter{});
@@ -61,6 +65,7 @@ namespace Foca::Windowing
         void Stop();
 
         bool IsTrackedWindow(HWND hwnd) const;
+        bool HasOpenWindow() const;
 
         std::vector<WindowInfo> GetTrackedWindows() const;
         std::unordered_map<HWND, WindowInfo> GetTrackedWindowsMap() const;
@@ -80,6 +85,7 @@ namespace Foca::Windowing
     private:
         void HandleSourceEvent(const WinEventSource::Event& event);
         void HandleForegroundChange(HWND hwnd);
+        void HandleMinimizeChange(HWND hwnd, bool minimized);
 
         /// @return true if the window was newly added.
         bool TrackWindow(HWND hwnd);
@@ -89,6 +95,7 @@ namespace Foca::Windowing
         WindowAddedCallback window_added_callback_ = nullptr;
         WindowRemovedCallback window_removed_callback_ = nullptr;
         WindowForegroundCallback window_foreground_callback_ = nullptr;
+        WindowMinimizedCallback window_minimized_callback_ = nullptr;
 
         WindowFilter filter_;
 

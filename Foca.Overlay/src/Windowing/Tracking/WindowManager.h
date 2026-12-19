@@ -59,6 +59,7 @@ namespace Foca::Windowing
     {
     public:
         using LayersChangedCallback = std::function<void()>;
+        using OpenWindowsChangedCallback = std::function<void()>;
 
         WindowManager();
 
@@ -67,6 +68,9 @@ namespace Foca::Windowing
 
         /// Can be set at any time. Called WITHOUT mutex_ held, on whichever thread caused the change.
         void SetLayersChangedCallback(LayersChangedCallback callback);
+
+        /// Called when HasOpenWindow() may have changed. Same rules as SetLayersChangedCallback().
+        void SetOpenWindowsChangedCallback(OpenWindowsChangedCallback callback);
 
         void Initialize(HWND overlay_hwnd);
 
@@ -116,6 +120,9 @@ namespace Foca::Windowing
         HWND GetPreviouslyFocusedWindow(HWND hwnd) const;
         HWND GetFocusedWindow() const;
 
+        /// @return false if there are no windows, or all of them are minimized.
+        bool HasOpenWindow() const;
+
         /*
          * Queries. A window or layer that doesn't exist is a normal answer
          * (nullopt / empty / false), not an assertion.
@@ -141,6 +148,7 @@ namespace Foca::Windowing
         void OnWindowAdded(const WindowInfo& window_info);
         void OnWindowRemoved(HWND hwnd);
         void OnWindowForeground(const WindowInfo& window_info);
+        void OnWindowMinimized(HWND hwnd, bool minimized);
 
         /* ------------------------------------------------------------------ */
         /*  Level 2: combinations of primitives. Caller must hold mutex_.      */
@@ -184,6 +192,7 @@ namespace Foca::Windowing
         /* ------------------------------------------------------------------ */
 
         void NotifyLayersChanged() const;   // call only while NOT holding mutex_
+        void NotifyOpenWindowsChanged() const;   // call only while NOT holding mutex_
 
         /// @brief Locks internally. Call WITHOUT mutex_ held.
         void ApplyLayerZOrder(HWND focused_hwnd);
@@ -209,6 +218,7 @@ namespace Foca::Windowing
         HWND overlay_hwnd_ = nullptr;
 
         LayersChangedCallback on_layers_changed_;
+        OpenWindowsChangedCallback on_open_windows_changed_;
 
         std::vector<HWND> ignored_windows_;
         LayerModel layer_model_;

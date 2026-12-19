@@ -42,6 +42,12 @@ namespace Foca::Windowing
 
         void ClearFocus();
 
+        /// @return false if nothing changed or the window isn't tracked.
+        bool SetMinimized(HWND hwnd, bool minimized);
+
+        /// @return true if at least one tracked window isn't minimized.
+        bool HasOpenWindow() const;
+
         bool IsTracked(HWND hwnd) const;
         std::optional<WindowInfo> Find(HWND hwnd) const;
 

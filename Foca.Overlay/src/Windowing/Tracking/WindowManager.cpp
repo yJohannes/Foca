@@ -31,6 +31,12 @@ namespace Foca::Windowing
         on_layers_changed_ = std::move(callback);
     }
 
+    void WindowManager::SetOpenWindowsChangedCallback(OpenWindowsChangedCallback callback)
+    {
+        std::lock_guard lock(mutex_);
+        on_open_windows_changed_ = std::move(callback);
+    }
+
     void WindowManager::Initialize(HWND overlay_hwnd)
     {
         FOCA_LOG_DEBUG("Initializing WindowManager");
@@ -48,7 +54,8 @@ namespace Foca::Windowing
         window_monitor_.Initialize({
             .on_window_added = std::bind_front(&WindowManager::OnWindowAdded, this),
             .on_window_removed = std::bind_front(&WindowManager::OnWindowRemoved, this),
-            .on_window_foreground = std::bind_front(&WindowManager::OnWindowForeground, this) });
+            .on_window_foreground = std::bind_front(&WindowManager::OnWindowForeground, this),
+            .on_window_minimized = std::bind_front(&WindowManager::OnWindowMinimized, this) });
 
         FOCA_LOG_DEBUG("window_monitor_.Start()");
         window_monitor_.Start();
@@ -371,6 +378,11 @@ namespace Foca::Windowing
         return window_monitor_.GetFocusedWindow();
     }
 
+    bool WindowManager::HasOpenWindow() const
+    {
+        return window_monitor_.HasOpenWindow();
+    }
+
     std::optional<LayerId> WindowManager::GetWindowLayerId(HWND hwnd) const
     {
         std::lock_guard lock(mutex_);
@@ -464,6 +476,7 @@ namespace Foca::Windowing
         }
 
         NotifyLayersChanged();
+        NotifyOpenWindowsChanged();
 
         // Dont do this because not all newly opened windows should be brought to foreground.
         // ApplyFocusedLayerZOrder();
@@ -478,6 +491,17 @@ namespace Foca::Windowing
         }
 
         NotifyLayersChanged();
+        NotifyOpenWindowsChanged();
+    }
+
+    void WindowManager::OnWindowMinimized(HWND /*hwnd*/, bool minimized)
+    {
+        // Restoring a window that still counts as focused causes no foreground event,
+        // so put the overlay back below its layer here.
+        if (!minimized)
+            ApplyFocusedLayerZOrder();
+
+        NotifyOpenWindowsChanged();
     }
 
     void WindowManager::OnWindowForeground(const WindowInfo& window_info)
@@ -525,6 +549,18 @@ namespace Foca::Windowing
         }
 
         // Called without the lock: the callback reads the layers.
+        if (callback)
+            callback();
+    }
+
+    void WindowManager::NotifyOpenWindowsChanged() const
+    {
+        OpenWindowsChangedCallback callback;
+        {
+            std::lock_guard lock(mutex_);
+            callback = on_open_windows_changed_;
+        }
+
         if (callback)
             callback();
     }

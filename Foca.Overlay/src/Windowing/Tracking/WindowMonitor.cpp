@@ -23,6 +23,7 @@ namespace Foca::Windowing
         window_added_callback_ = std::move(callbacks.on_window_added);
         window_removed_callback_ = std::move(callbacks.on_window_removed);
         window_foreground_callback_ = std::move(callbacks.on_window_foreground);
+        window_minimized_callback_ = std::move(callbacks.on_window_minimized);
     }
 
     void WindowMonitor::TrackAllExistingWindows()
@@ -85,6 +86,13 @@ namespace Foca::Windowing
         return registry_.IsTracked(hwnd);
     }
 
+    bool WindowMonitor::HasOpenWindow() const
+    {
+        std::lock_guard lock(mutex_);
+
+        return registry_.HasOpenWindow();
+    }
+
     std::vector<WindowMonitor::WindowInfo> WindowMonitor::GetTrackedWindows() const
     {
         std::lock_guard lock(mutex_);
@@ -129,7 +137,31 @@ namespace Foca::Windowing
         case WinEventSource::EventKind::ForegroundChanged:
             HandleForegroundChange(event.hwnd);
             break;
+
+        case WinEventSource::EventKind::MinimizeStarted:
+            HandleMinimizeChange(event.hwnd, true);
+            break;
+
+        case WinEventSource::EventKind::MinimizeEnded:
+            HandleMinimizeChange(event.hwnd, false);
+            break;
         }
+    }
+
+    void WindowMonitor::HandleMinimizeChange(HWND hwnd, bool minimized)
+    {
+        // The event is used instead of IsIconic(), which can still return the old state here.
+        bool changed = false;
+
+        {
+            std::lock_guard lock(mutex_);
+
+            changed = registry_.SetMinimized(hwnd, minimized);
+        }
+
+        // Do not invoke callbacks while holding mutex_.
+        if (changed && window_minimized_callback_)
+            window_minimized_callback_(hwnd, minimized);
     }
 
     void WindowMonitor::HandleForegroundChange(HWND hwnd)

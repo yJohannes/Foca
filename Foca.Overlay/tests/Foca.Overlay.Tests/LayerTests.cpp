@@ -132,6 +132,27 @@ TEST(WindowRegistry, FocusHistoryIsNewestFirstWithoutDuplicates)
     EXPECT_EQ(registry.GetFocusHistory(), (std::deque<HWND>{ C, A })) << "Limited to 2.";
 }
 
+TEST(WindowRegistry, KnowsIfAnyWindowIsOpen)
+{
+    WindowRegistry registry;
+    EXPECT_FALSE(registry.HasOpenWindow());
+
+    registry.Track({ .hwnd = A });
+    registry.Track({ .hwnd = B, .minimized = true });
+    EXPECT_TRUE(registry.HasOpenWindow());
+
+    EXPECT_TRUE(registry.SetMinimized(A, true));
+    EXPECT_FALSE(registry.SetMinimized(A, true)) << "Already minimized.";
+    EXPECT_FALSE(registry.SetMinimized(C, false)) << "Not tracked.";
+    EXPECT_FALSE(registry.HasOpenWindow());
+
+    registry.SetMinimized(B, false);
+    EXPECT_TRUE(registry.HasOpenWindow());
+
+    registry.Untrack(B);
+    EXPECT_FALSE(registry.HasOpenWindow());
+}
+
 TEST(WindowRegistry, UntrackingForgetsTheFocus)
 {
     WindowRegistry registry;

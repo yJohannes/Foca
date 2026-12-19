@@ -33,6 +33,7 @@ namespace Foca::Overlay
         RECT ComputeOverlayRect() const;
 
         void Show() const;
+        void UpdateVisibility() const; // window thread only
         void TriggerRedraw() const;
         void ApplySettings() const;
         bool RegisterHotkey(int id, const Foca::Settings::Hotkey& hotkey, std::string_view name) const; // MUST BE CALLED INSIDE MESSAGE LOOP !!
@@ -53,12 +54,15 @@ namespace Foca::Overlay
 
         static constexpr UINT WM_HOTKEY_CHANGED = WM_APP + 10;
         static constexpr UINT WM_SETTINGS_PATCH_QUEUED = WM_APP + 11;
+        static constexpr UINT WM_OPEN_WINDOWS_CHANGED = WM_APP + 12;
 
         static constexpr const wchar_t* class_name_ = L"Foca.Overlay.Class";
         static constexpr int close_hotkey_id_ = 1;
         static constexpr int toggle_overlay_hotkey_id_ = 2;
 
         Foca::Settings::AppSettings settings_; // window thread only, so it needs no lock
+
+        bool enabled_ = true; // toggled with the hotkey; window thread only
 
         // Changes from the pipe thread, waiting for the window thread.
         std::mutex queued_patches_mutex_;

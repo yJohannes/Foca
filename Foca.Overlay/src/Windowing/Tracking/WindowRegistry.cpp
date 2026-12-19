@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "WindowRegistry.h"
 
+#include <algorithm>
+
 #include "Windowing/Model/WindowInfo.h"
 
 
@@ -67,6 +69,25 @@ namespace Foca::Windowing
     void WindowRegistry::ClearFocus()
     {
         focused_hwnd_ = nullptr;
+    }
+
+    bool WindowRegistry::SetMinimized(HWND hwnd, bool minimized)
+    {
+        const auto it = tracked_windows_.find(hwnd);
+
+        if (it == tracked_windows_.end() || it->second.minimized == minimized)
+            return false;
+
+        it->second.minimized = minimized;
+
+        return true;
+    }
+
+    bool WindowRegistry::HasOpenWindow() const
+    {
+        return std::ranges::any_of(
+            tracked_windows_,
+            [](const auto& entry) { return !entry.second.minimized; });
     }
 
     bool WindowRegistry::IsTracked(HWND hwnd) const
