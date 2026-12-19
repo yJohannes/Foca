@@ -431,13 +431,11 @@ namespace Foca::Overlay
             Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
             return true;
         });
-        rpc_.Register("layers.new_layer",   [](const Json& p) -> Json
+        // Returns the id of the layer the window is in now, or null if it isn't in any.
+        rpc_.Register("layers.new_layer", [](const Json& p) -> Json
         {
-            // HWND
             if (p.at(0).is_null())
-            {
-                return false;
-            }
+                return nullptr;
 
             HWND hwnd = reinterpret_cast<HWND>(
                 static_cast<intptr_t>(p.at(0).get<int64_t>())
