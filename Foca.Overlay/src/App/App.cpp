@@ -4,11 +4,31 @@
 
 #include "Core/Log.h"
 #include "Core/Paths.h"
+#include "Settings/SettingsManager.h"
 #include "GuiLauncher.h"
 
 
 namespace Foca
 {
+    namespace
+    {
+        Settings::AppSettings LoadSettings()
+        {
+            try
+            {
+                FOCA_LOG_INFO("Loading settings...");
+                auto settings = Settings::SettingsManager::Load(Core::Paths::GetSettingsFile());
+                FOCA_LOG_INFO("Loaded settings.");
+                return settings;
+            }
+            catch (const std::exception& e)
+            {
+                FOCA_LOG_CRITICAL("{}", e.what());
+                return {};
+            }
+        }
+    }
+
     App::Bootstrap::Bootstrap()
     {
         Core::Log::Initialize(Core::Paths::GetLogFile());
@@ -70,10 +90,15 @@ namespace Foca
 
     bool App::Initialize()
     {
-        if (!overlay_window_.Create(hinstance_))
+        if (!overlay_controller_.Start(hinstance_, LoadSettings()))
         {
-            FOCA_LOG_CRITICAL("Failed to create overlay window.");
+            FOCA_LOG_CRITICAL("Failed to start the overlay.");
             return false;
+        }
+
+        if (!overlay_rpc_.Start())
+        {
+            FOCA_LOG_ERROR("Failed to start the pipe; continuing without a connection to the GUI.");
         }
 
         SetupAudio();
@@ -119,9 +144,15 @@ namespace Foca
 
     int App::RunMessageLoop()
     {
-        const int exit_code = overlay_window_.RunMessageLoop();
+        MSG msg{};
+        while (::GetMessageW(&msg, nullptr, 0, 0) > 0)
+        {
+            ::TranslateMessage(&msg);
+            ::DispatchMessageW(&msg);
+        }
+
         Shutdown();
-        return exit_code;
+        return static_cast<int>(msg.wParam);
     }
 
     void App::Shutdown()
@@ -133,6 +164,12 @@ namespace Foca
         shut_down_ = true;
 
         tray_.Stop();
+        input_manager_.Stop();
+
+        // The controller before the pipe: the pipe thread can be waiting for the overlay
+        // window to answer a message, and destroying the window releases it.
+        overlay_controller_.Stop();
+        overlay_rpc_.Stop();
     }
 
     void App::OpenSettings()

@@ -187,6 +187,8 @@
     <ClCompile Include="src\Settings\SettingsPatch.cpp" />
     <ClCompile Include="src\Settings\AppSettings.cpp" />
     <ClCompile Include="src\Settings\SettingsManager.cpp" />
+    <ClCompile Include="src\Overlay\OverlayController.cpp" />
+    <ClCompile Include="src\Overlay\OverlayRpc.cpp" />
     <ClCompile Include="src\Overlay\OverlayWindow.cpp" />
     <ClCompile Include="src\Overlay\Backdrop.cpp" />
     <ClCompile Include="src\Core\Log.cpp" />
@@ -224,6 +226,8 @@
     <ClInclude Include="src\Settings\AppSettings.h" />
     <ClInclude Include="src\Settings\JsonReader.h" />
     <ClInclude Include="src\Settings\SettingsManager.h" />
+    <ClInclude Include="src\Overlay\OverlayController.h" />
+    <ClInclude Include="src\Overlay\OverlayRpc.h" />
     <ClInclude Include="src\Overlay\OverlayWindow.h" />
     <ClInclude Include="src\Overlay\Backdrop.h" />
     <ClInclude Include="src\Core\Log.h" />

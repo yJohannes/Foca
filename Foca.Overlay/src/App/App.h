@@ -3,7 +3,8 @@
 #include "Core/Audio.h"
 #include "Core/SingleInstance.h"
 #include "Input/InputManager.h"
-#include "Overlay/OverlayWindow.h"
+#include "Overlay/OverlayController.h"
+#include "Overlay/OverlayRpc.h"
 #include "Windowing/Tracking/WindowManager.h"
 #include "TrayIcon.h"
 
@@ -49,10 +50,12 @@ namespace Foca
 
         // Each object comes after the ones it uses. Members are destroyed in reverse order,
         // so nothing is used after it is gone. Creating them does nothing visible: a second
-        // instance creates them too and exits without starting them.
+        // instance creates them too and exits without starting them. Initialize() starts
+        // them and Shutdown() stops them.
         Audio audio_;
         Windowing::WindowManager window_manager_;
-        Overlay::OverlayWindow overlay_window_{window_manager_};
+        Overlay::OverlayController overlay_controller_{window_manager_};
+        Overlay::OverlayRpc overlay_rpc_{overlay_controller_, window_manager_};
         Input::InputManager input_manager_{window_manager_, audio_};
         TrayIcon tray_;
     };

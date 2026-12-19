@@ -1,67 +1,35 @@
 #include "pch.h"
 #include "OverlayWindow.h"
 
-#include <format>
+#include <utility>
 
-#include "Core/Log.h"
-#include "Core/Paths.h"
 #include "Core/Color.h"
+#include "Core/Log.h"
 #include "Theme/SystemTheme.h"
-#include "Settings/SettingsManager.h"
-#include "Settings/SettingsSync.h"
-#include "Windowing/Model/Types.h"
-#include "Windowing/Policy/ZOrderPlanner.h"
-#include "Windowing/Tracking/WindowManager.h"
 #include "Backdrop.h"
-
-#pragma comment(lib, "Shell32.lib")
 
 
 namespace Foca::Overlay
 {
-    OverlayWindow::OverlayWindow(Windowing::WindowManager& window_manager)
-        : window_manager_(window_manager)
-    {
-        try
-        {
-            FOCA_LOG_INFO("Loading settings...");
-            settings_ = Foca::Settings::SettingsManager::Load(Foca::Core::Paths::GetSettingsFile());
-            FOCA_LOG_INFO("Loaded settings.");
-        }
-        catch (const std::exception& e)
-        {
-            FOCA_LOG_CRITICAL("{}", e.what());
-        }
-    }
-
     OverlayWindow::~OverlayWindow()
     {
-        // The pipe and window event threads use this object, so both have to stop before it
-        // goes away. They can also be inside a call that waits for this window to answer a
-        // message, which would deadlock the joins. After a tray quit the window still exists;
-        // destroying it releases any call that is waiting.
-        if (hwnd_)
-            ::DestroyWindow(hwnd_);
-
-        rpc_.Stop();
-
-        window_manager_.Shutdown();
-        window_manager_.SetLayersChangedCallback(nullptr);
-        window_manager_.SetOpenWindowsChangedCallback(nullptr);
+        Destroy();
     }
 
-    bool OverlayWindow::Create(HINSTANCE instance)
+    bool OverlayWindow::Create(HINSTANCE instance, Callbacks callbacks)
     {
+        callbacks_ = std::move(callbacks);
+
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
         wc.style = CS_HREDRAW | CS_VREDRAW;
         wc.lpfnWndProc = &OverlayWindow::WindowProc;
         wc.hInstance = instance;
         wc.hCursor = ::LoadCursorW(nullptr, IDC_ARROW);
-        wc.hbrBackground = nullptr; // no opaque brush — would hide the acrylic
+        wc.hbrBackground = nullptr; // no opaque brush: it would hide the acrylic
         wc.lpszClassName = class_name_;
 
-        if (!::RegisterClassExW(&wc))
+        if (!::RegisterClassExW(&wc) && ::GetLastError() != ERROR_CLASS_ALREADY_EXISTS)
         {
             FOCA_LOG_CRITICAL(
                 "Failed to register window class. Error code: {}",
@@ -71,11 +39,9 @@ namespace Foca::Overlay
 
         // WS_EX_LAYERED: required for SetLayeredWindowAttributes
         // WS_EX_NOACTIVATE: never takes the focus, and isn't on the taskbar
-        DWORD exStyle = WS_EX_LAYERED | WS_EX_NOACTIVATE;
-        if (settings_.overlay.click_through)
-            exStyle |= WS_EX_TRANSPARENT;
+        const DWORD exStyle = WS_EX_LAYERED | WS_EX_NOACTIVATE;
 
-        RECT rect = ComputeOverlayRect();
+        const RECT rect = ComputeOverlayRect();
 
         hwnd_ = ::CreateWindowExW(
             exStyle,
@@ -95,49 +61,21 @@ namespace Foca::Overlay
             return false;
         }
 
-        // Start below every window (but above the desktop), so nothing is covered while no window
-        // is focused. If one is, the window manager moves the overlay up to just below its layer.
+        // Start below every window (but above the desktop), so nothing is covered
+        // while no window is focused.
         ::SetWindowPos(
             hwnd_,
             HWND_BOTTOM,
             0, 0, 0, 0,
             SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
 
-        window_manager_.Initialize(hwnd_);
-
-        window_manager_.SetLayersChangedCallback(
-            [this]()
-            {
-                PublishLayers();
-            }
-        );
-
-        window_manager_.SetOpenWindowsChangedCallback(
-            [this]()
-            {
-                // Runs on the window event thread.
-                if (const HWND hwnd = hwnd_)
-                    ::PostMessageW(hwnd, WM_OPEN_WINDOWS_CHANGED, 0, 0);
-            }
-        );
-
-        ApplySettings();
-        UpdateVisibility(); // Must be applied after applying settings.
-
-        StartRpc();
-
         return true;
     }
 
-    int OverlayWindow::RunMessageLoop()
+    void OverlayWindow::Destroy()
     {
-        MSG msg;
-        while (::GetMessageW(&msg, nullptr, 0, 0))
-        {
-            ::TranslateMessage(&msg);
-            ::DispatchMessageW(&msg);
-        }
-        return static_cast<int>(msg.wParam);
+        if (hwnd_)
+            ::DestroyWindow(hwnd_);
     }
 
     LRESULT CALLBACK OverlayWindow::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -165,13 +103,12 @@ namespace Foca::Overlay
     {
         switch (msg)
         {
-        case WM_CREATE:
-            ApplySettings();
-            return 0;
-
         case WM_DESTROY:
             FOCA_LOG_INFO("WM_DESTROY");
-            UnregisterHotkeys();
+
+            for (const int id : registered_hotkeys_)
+                ::UnregisterHotKey(hwnd, id);
+            registered_hotkeys_.clear();
 
             ::PostQuitMessage(0);
             return 0;
@@ -182,28 +119,13 @@ namespace Foca::Overlay
 
         case WM_HOTKEY:
             FOCA_LOG_INFO("WM_HOTKEY");
-            if (wParam == close_hotkey_id_)
-                ::DestroyWindow(hwnd);
-            else if (wParam == toggle_overlay_hotkey_id_ && window_manager_.HasOpenWindow())
-            {
-                // Ignored while no window is open: the overlay is hidden then, so toggling
-                // it would change nothing on the screen.
-                enabled_ = !enabled_;
-                UpdateVisibility();
-            }
-
+            if (callbacks_.on_hotkey)
+                callbacks_.on_hotkey(static_cast<int>(wParam));
             return 0;
 
-        case WM_HOTKEY_CHANGED:
-            RegisterHotkeys();
-            return 0;
-
-        case WM_SETTINGS_PATCH_QUEUED:
-            ApplyQueuedSettingsPatches();
-            return 0;
-
-        case WM_OPEN_WINDOWS_CHANGED:
-            UpdateVisibility();
+        case WM_UPDATE_REQUESTED:
+            if (callbacks_.on_update)
+                callbacks_.on_update();
             return 0;
 
         case WM_SETTINGCHANGE: // React live if the user flips Windows between light/dark mode.
@@ -212,42 +134,17 @@ namespace Foca::Overlay
 
             if (setting
                 && ::lstrcmpiW(setting, L"ImmersiveColorSet") == 0
-                && settings_.overlay.theme == Foca::Theme::Mode::System)
+                && appearance_.theme == Foca::Theme::Mode::System)
             {
-                Backdrop::Apply(hwnd, settings_.overlay);
+                Backdrop::Apply(hwnd, appearance_);
             }
 
             return 0;
         }
 
         case WM_PAINT:
-        {
-            if (settings_.overlay.backdrop_material == Foca::Backdrop::Material::Acrylic)
-            {
-                PAINTSTRUCT ps; // Acrylic is drawn by the accent policy; no GDI painting needed.
-                ::BeginPaint(hwnd, &ps);
-                ::EndPaint(hwnd, &ps);
-                return 0;
-            }
-
-            bool darkMode =
-                settings_.overlay.theme == Foca::Theme::Mode::Dark ||
-                settings_.overlay.theme == Foca::Theme::Mode::System && Foca::Theme::SystemTheme::PrefersDarkMode();
-
-            const COLORREF tint = Foca::Core::ParseHexColor(darkMode
-                ? settings_.overlay.dark_mode_color
-                : settings_.overlay.light_mode_color).value_or(RGB(0, 0, 0));
-
-            PAINTSTRUCT ps;
-            HDC hdc = ::BeginPaint(hwnd, &ps);
-
-            HBRUSH brush = ::CreateSolidBrush(tint);
-            ::FillRect(hdc, &ps.rcPaint, brush);
-            ::DeleteObject(brush);
-
-            ::EndPaint(hwnd, &ps);
+            Paint(hwnd);
             return 0;
-        }
 
         case WM_ERASEBKGND:
             return 1; // Let the accent policy paint the background instead of GDI.
@@ -255,6 +152,30 @@ namespace Foca::Overlay
         }
 
         return ::DefWindowProcW(hwnd, msg, wParam, lParam);
+    }
+
+    void OverlayWindow::Paint(HWND hwnd) const
+    {
+        PAINTSTRUCT ps;
+        HDC hdc = ::BeginPaint(hwnd, &ps);
+
+        // Acrylic is drawn by the accent policy; no GDI painting needed.
+        if (appearance_.backdrop_material != Foca::Backdrop::Material::Acrylic)
+        {
+            const bool dark_mode =
+                appearance_.theme == Foca::Theme::Mode::Dark ||
+                (appearance_.theme == Foca::Theme::Mode::System && Foca::Theme::SystemTheme::PrefersDarkMode());
+
+            const COLORREF tint = Foca::Core::ParseHexColor(dark_mode
+                ? appearance_.dark_mode_color
+                : appearance_.light_mode_color).value_or(RGB(0, 0, 0));
+
+            HBRUSH brush = ::CreateSolidBrush(tint);
+            ::FillRect(hdc, &ps.rcPaint, brush);
+            ::DeleteObject(brush);
+        }
+
+        ::EndPaint(hwnd, &ps);
     }
 
     RECT OverlayWindow::ComputeOverlayRect() const
@@ -270,10 +191,16 @@ namespace Foca::Overlay
         return rect;
     }
 
-    void OverlayWindow::Show() const
+    void OverlayWindow::SetVisible(bool visible) const
     {
-        if (!hwnd_)
+        if (!hwnd_ || visible == (::IsWindowVisible(hwnd_) != FALSE))
             return;
+
+        if (!visible)
+        {
+            ::ShowWindow(hwnd_, SW_HIDE);
+            return;
+        }
 
         // Not ShowWindow(SW_SHOW): it would take the focus and cover the focused layer.
         // The z-order is kept up to date by WindowManager, also while the overlay is hidden.
@@ -283,113 +210,8 @@ namespace Foca::Overlay
             0, 0, 0, 0,
             SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE);
 
-        TriggerRedraw();
-    }
-
-    void OverlayWindow::UpdateVisibility() const
-    {
-        if (!hwnd_)
-            return;
-
-        // With every window minimized there is nothing to put the overlay behind,
-        // so show the desktop as it is.
-        const bool visible = enabled_ && window_manager_.HasOpenWindow();
-
-        if (visible == (::IsWindowVisible(hwnd_) != FALSE))
-            return;
-
-        if (visible)
-            Show();
-        else
-            ::ShowWindow(hwnd_, SW_HIDE);
-    }
-
-    void OverlayWindow::TriggerRedraw() const
-    {
         ::UpdateWindow(hwnd_);
     }
-
-    void OverlayWindow::ApplySettings() const
-    {
-        SetClickThrough(settings_.overlay.click_through);
-
-        Backdrop::Apply(hwnd_, settings_.overlay);
-
-        ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
-
-        TriggerRedraw();
-    }
-
-    bool OverlayWindow::RegisterHotkey(int id, const Foca::Settings::Hotkey& hotkey, std::string_view name) const
-    {
-        const auto [mods, vk] = ParseHotkeyWin(hotkey);
-
-        if (::RegisterHotKey(
-            hwnd_,
-            id,
-            mods | MOD_NOREPEAT,
-            vk))
-        {
-            FOCA_LOG_INFO(
-                "Registered {} hotkey: {}",
-                name,
-                Foca::Settings::GetHotkeyString(hotkey));
-
-            return true;
-        }
-
-        const auto error = ::GetLastError();
-
-        FOCA_LOG_WARN(
-            "Failed to register {} hotkey '{}'. Error: {}",
-            name,
-            Foca::Settings::GetHotkeyString(hotkey),
-            Foca::Core::Log::HrToString(error));
-
-        return false;
-    }
-
-
-    void OverlayWindow::RegisterHotkeys() const
-    {
-        UnregisterHotkeys();
-
-        const auto& quit_hotkey = settings_.system.hotkeys.quit;
-        const auto& toggle_hotkey = settings_.system.hotkeys.toggle_overlay;
-
-        if (quit_hotkey)
-        {
-            RegisterHotkey(
-                close_hotkey_id_,
-                *quit_hotkey,
-                "quit");
-        }
-
-        if (toggle_hotkey)
-        {
-            RegisterHotkey(
-                toggle_overlay_hotkey_id_,
-                *toggle_hotkey,
-                "toggle overlay");
-        }
-    }
-
-    void OverlayWindow::UnregisterHotkeys() const
-    {
-        const auto unregister = [this](int id, const char* name)
-        {
-            if (::UnregisterHotKey(hwnd_, id))
-                return;
-
-            // Expected when the hotkey was cleared or never registered.
-            if (const auto error = ::GetLastError(); error != ERROR_HOTKEY_NOT_REGISTERED)
-                FOCA_LOG_WARN("Failed to unregister {} hotkey. Error: {}", name, error);
-        };
-
-        unregister(close_hotkey_id_, "quit");
-        unregister(toggle_overlay_hotkey_id_, "toggle overlay");
-    }
-
 
     void OverlayWindow::SetClickThrough(bool enabled) const
     {
@@ -404,213 +226,67 @@ namespace Foca::Overlay
         ::SetWindowLongPtrW(hwnd_, GWL_EXSTYLE, exStyle);
     }
 
-
-    using Json = Foca::Ipc::RpcServer::Json;
-
-
-    bool OverlayWindow::StartRpc()
+    void OverlayWindow::SetAppearance(const Foca::Settings::OverlaySettings& settings)
     {
-        RegisterRpcMethods();
-        return rpc_.Start();
+        appearance_ = settings;
+
+        if (!hwnd_)
+            return;
+
+        Backdrop::Apply(hwnd_, appearance_);
+        ::UpdateWindow(hwnd_);
     }
 
-
-    void OverlayWindow::RegisterRpcMethods()
+    void OverlayWindow::SetHotkey(
+        int id,
+        const std::optional<Foca::Settings::Hotkey>& hotkey,
+        std::string_view name)
     {
-        rpc_.Register("ping", [](const Json&) { return "pong"; });
+        if (!hwnd_)
+            return;
 
-        rpc_.Register("overlay.close", [this](const Json&)
+        if (registered_hotkeys_.erase(id) && !::UnregisterHotKey(hwnd_, id))
+            FOCA_LOG_WARN("Failed to unregister {} hotkey. Error: {}", name, ::GetLastError());
+
+        if (!hotkey)
+            return;
+
+        const auto [mods, vk] = ParseHotkeyWin(*hotkey);
+
+        if (::RegisterHotKey(hwnd_, id, mods | MOD_NOREPEAT, vk))
         {
-            const HWND hwnd = hwnd_;
+            registered_hotkeys_.insert(id);
 
-            if (!hwnd || !::PostMessageW(hwnd, WM_CLOSE, 0, 0))
-            {
-                FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
-                return false;
-            }
-            return true;   // the reply is sent before the window closes, since WM_CLOSE is only posted
-        });
-
-        // The patch arrives as params[0]. True means it was accepted: the window thread applies it
-        // right after, so this thread never waits for the window.
-        rpc_.Register("settings.apply", [this](const Json& params)
-        {
-            try
-            {
-                return QueueSettingsPatch(Foca::Settings::SettingsSync::Parse(params.at(0).dump()));
-            }
-            catch (const std::exception& e)
-            {
-                FOCA_LOG_WARN("settings.apply failed: {}", e.what());
-                return false;
-            }
-        });
-
-        // Built on demand: windows that were open before the overlay started don't trigger a layers.changed.
-        rpc_.Register("layers.get", [this](const Json&)
-        {
-            return BuildLayersSnapshot();
-        });
-        rpc_.Register("layers.move_window", [this](const Json& p)
-        {
-            if (p.at(0).is_null())
-                return false;
-
-            const auto hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(p.at(0).get<int64_t>()));
-            const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());
-
-            window_manager_.MoveWindowToExistingLayer(hwnd, layer_id);
-            window_manager_.ApplyFocusedLayerZOrder();
-            return true;
-        });
-        // Returns the id of the layer the window is in now, or null if it isn't in any.
-        rpc_.Register("layers.new_layer", [this](const Json& p) -> Json
-        {
-            if (p.at(0).is_null())
-                return nullptr;
-
-            HWND hwnd = reinterpret_cast<HWND>(
-                static_cast<intptr_t>(p.at(0).get<int64_t>())
-            );
-
-            const auto id = window_manager_.MoveWindowToNewLayer(hwnd);
-            window_manager_.ApplyFocusedLayerZOrder();
-            return id ? Json(*id) : Json(nullptr);
-        });
-        rpc_.Register("layers.break_layer", [this](const Json& p)
-        {
-            HWND hwnd = nullptr;
-
-            if (!p.at(0).is_null())
-            {
-                hwnd = reinterpret_cast<HWND>(
-                    static_cast<intptr_t>(p.at(0).get<int64_t>())
-                );
-            }
-
-            const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());
-
-            window_manager_.BreakLayer(hwnd, layer_id);
-            return true;
-        });
-    }
-
-
-    OverlayWindow::Json OverlayWindow::BuildLayersSnapshot()
-    {
-        // Held while reading the layers, so a higher rev always means newer contents.
-        std::lock_guard lock(snapshot_mutex_);
-
-        const auto snapshot = window_manager_.GetLayersSnapshot();
-
-        Json layers = Json::array();
-        for (const Windowing::LayerView& layer_view : snapshot.layers_top_to_bottom)
-        {
-            Json windows = Json::array();
-            for (HWND h : layer_view.windows_top_to_bottom)
-            {
-                windows.push_back(static_cast<int64_t>(reinterpret_cast<intptr_t>(h)));
-            }
-
-            Json layer = Json::object();
-            layer["id"] = layer_view.id;
-            layer["windows"] = std::move(windows);
-            layers.push_back(std::move(layer));
+            FOCA_LOG_INFO(
+                "Registered {} hotkey: {}",
+                name,
+                Foca::Settings::GetHotkeyString(*hotkey));
+            return;
         }
 
-        const auto focused_layer_id = window_manager_.GetFocusedLayerId();
-        const uint64_t focused_window_hwnd =
-            static_cast<int64_t>(reinterpret_cast<intptr_t>(window_manager_.GetFocusedWindow()));
+        const auto error = ::GetLastError();
 
-        Json snapshot_json = Json::object();
-        snapshot_json["rev"] = ++snapshot_rev_;
-        snapshot_json["focused_window_hwnd"] = focused_window_hwnd;
-        snapshot_json["focused_layer_id"] =
-            focused_layer_id
-                ? nlohmann::json(*focused_layer_id)
-                : nlohmann::json(nullptr);
-        snapshot_json["layers"] = std::move(layers);
-
-        return snapshot_json;
+        FOCA_LOG_WARN(
+            "Failed to register {} hotkey '{}'. Error: {}",
+            name,
+            Foca::Settings::GetHotkeyString(*hotkey),
+            Foca::Core::Log::HrToString(error));
     }
 
-
-    void OverlayWindow::PublishLayers()
+    bool OverlayWindow::RequestClose() const
     {
-        Json params = Json::array();
-        params.push_back(BuildLayersSnapshot());                       // exactly ONE element: the snapshot object
-        FOCA_LOG_INFO("layers.changed params: {}", params.dump());
-        rpc_.Notify("layers.changed", params);
+        return Post(WM_CLOSE);
     }
 
-
-    bool OverlayWindow::QueueSettingsPatch(Foca::Settings::SettingsPatch patch)
+    bool OverlayWindow::RequestUpdate() const
     {
-        // Posting to a null window would post to this thread instead.
+        return Post(WM_UPDATE_REQUESTED);
+    }
+
+    bool OverlayWindow::Post(UINT msg) const
+    {
+        // Posting to a null window would post to the calling thread instead.
         const HWND hwnd = hwnd_;
-
-        if (!hwnd)
-            return false;
-
-        std::lock_guard lock(queued_patches_mutex_);
-        queued_patches_.push_back(std::move(patch));
-
-        // One message is enough for everything in the queue. Posting more could keep the
-        // window thread too busy to get to its other messages, such as quitting.
-        if (queued_patches_.size() > 1 || ::PostMessageW(hwnd, WM_SETTINGS_PATCH_QUEUED, 0, 0))
-            return true;
-
-        queued_patches_.pop_back();
-        return false;
-    }
-
-
-    void OverlayWindow::ApplyQueuedSettingsPatches()
-    {
-        std::vector<Foca::Settings::SettingsPatch> patches;
-
-        {
-            std::lock_guard lock(queued_patches_mutex_);
-            patches.swap(queued_patches_);
-        }
-
-        bool backdrop_changed = false;
-        bool click_through_changed = false;
-        bool hotkeys_changed = false;
-
-        for (const auto& patch : patches)
-        {
-            Foca::Settings::SettingsSync::Apply(settings_, patch);
-
-            if (patch.overlay)
-            {
-                const auto& overlay = *patch.overlay;
-
-                backdrop_changed |= overlay.backdrop_material
-                    || overlay.theme
-                    || overlay.acrylic_opacity
-                    || overlay.overlay_opacity
-                    || overlay.dark_mode_color
-                    || overlay.light_mode_color;
-
-                click_through_changed |= overlay.click_through.has_value();
-            }
-
-            if (patch.system && patch.system->hotkeys)
-                hotkeys_changed |= patch.system->hotkeys->quit || patch.system->hotkeys->toggle_overlay;
-        }
-
-        // Update the window once, however many patches there were (dragging a slider sends many).
-        if (backdrop_changed)
-        {
-            Backdrop::Apply(hwnd_, settings_.overlay);
-            TriggerRedraw();
-        }
-
-        if (click_through_changed)
-            SetClickThrough(settings_.overlay.click_through);
-
-        if (hotkeys_changed)
-            RegisterHotkeys();
+        return hwnd && ::PostMessageW(hwnd, msg, 0, 0);
     }
 }
