@@ -73,11 +73,7 @@ namespace Foca::Backdrop
 
         BYTE alpha = static_cast<BYTE>((options.backdrop_opacity * 255 + 50) / 100); // Round to nearest integer
 
-        if (!::SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA))
-        {
-            //FOCA_LOG_ERROR("Failed to SetLayeredWindowAttributes.");
-        }
-
+        ::SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA);
     }
 
     void Apply(HWND hwnd, const Foca::Settings::OverlaySettings& settings)

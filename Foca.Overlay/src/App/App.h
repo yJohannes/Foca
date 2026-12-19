@@ -1,7 +1,5 @@
 #pragma once
 
-#include <atomic>
-
 #include "Core/SingleInstance.h"
 #include "Overlay/OverlayWindow.h"
 #include "TrayIcon.h"
@@ -40,7 +38,6 @@ namespace Foca
 
         HINSTANCE hinstance_;
         DWORD main_thread_id_;
-        std::atomic<bool> quit_requested_{false};
         bool shut_down_{false};
 
         Bootstrap bootstrap_; // initialize bootstrap first

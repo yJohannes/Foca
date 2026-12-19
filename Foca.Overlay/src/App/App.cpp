@@ -117,14 +117,10 @@ namespace Foca
     void App::OpenSettings()
     {
         Foca::LaunchGui();
-
-        // Option B: custom protocol registered by the GUI (also works if packaged)
-        // ::ShellExecuteW(nullptr, L"open", L"foca://settings", nullptr, nullptr, SW_SHOWNORMAL);
     }
 
     void App::RequestQuit()
     {
-        quit_requested_ = true;
         ::PostThreadMessageW(main_thread_id_, WM_QUIT, 0, 0);
     }
 }

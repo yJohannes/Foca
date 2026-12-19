@@ -8,9 +8,7 @@ namespace Foca::Windowing
     {
         DetachWindow(hwnd);
 
-        // const LayerId new_layer_id = next_layer_id_++;
         const LayerId new_layer_id = NextAvailableLayerId();
-
 
         layer_windows_.emplace(new_layer_id, std::unordered_set<HWND>{ hwnd });
         window_to_layer_[hwnd] = new_layer_id;

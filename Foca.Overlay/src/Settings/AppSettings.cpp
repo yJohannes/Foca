@@ -37,14 +37,6 @@ namespace Foca::Settings
 
         UINT vk = hotkey.key;
 
-        //UINT vk = 0;
-
-        //if (hotkey.key.size() == 1)
-        //{
-        //    vk = static_cast<UINT>(std::toupper(
-        //        static_cast<unsigned char>(hotkey.key[0])));
-        //}
-
         return { modifiers, vk };
     }
 

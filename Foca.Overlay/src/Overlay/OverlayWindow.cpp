@@ -20,14 +20,11 @@
 namespace Foca::Overlay
 {
     OverlayWindow::OverlayWindow()
-        : settings_path_(Foca::Core::Paths::GetSettingsFile())
-        , settings_()
     {
-
         try
         {
             FOCA_LOG_INFO("Loading settings...");
-            settings_ = Foca::Settings::SettingsManager::Load(settings_path_);
+            settings_ = Foca::Settings::SettingsManager::Load(Foca::Core::Paths::GetSettingsFile());
             FOCA_LOG_INFO("Loaded settings.");
         }
         catch (const std::exception& e)
@@ -51,9 +48,6 @@ namespace Foca::Overlay
 
     bool OverlayWindow::Create(HINSTANCE instance)
     {
-
-        hinstance_ = instance;
-
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
         wc.style = CS_HREDRAW | CS_VREDRAW;
@@ -71,11 +65,9 @@ namespace Foca::Overlay
             return false;
         }
 
-        // WS_EX_TOOLWINDOW: hidden from the taskbar and Alt+Tab
-        // WS_EX_TOPMOST: stays above other windows
         // WS_EX_LAYERED: required for SetLayeredWindowAttributes
-        DWORD exStyle = WS_EX_LAYERED
-            | WS_EX_NOACTIVATE; //
+        // WS_EX_NOACTIVATE: never takes the focus, and isn't on the taskbar
+        DWORD exStyle = WS_EX_LAYERED | WS_EX_NOACTIVATE;
         if (settings_.overlay.click_through)
             exStyle |= WS_EX_TRANSPARENT;
 
@@ -148,64 +140,6 @@ namespace Foca::Overlay
             ::DispatchMessageW(&msg);
         }
         return static_cast<int>(msg.wParam);
-    }
-
-    std::string OverlayWindow::HandlePipeMessage(const std::string& message)
-    {
-        if (message == "PING")
-            return "PONG";
-        else if (message == "CLOSE")
-        {
-            if (!::PostMessageW(hwnd_, WM_CLOSE, 0, 0))
-            {
-                FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
-                return "OK"; // TODO?
-            }
-
-            return "OK";
-        }
-
-        auto patch = Foca::Settings::SettingsSync::Parse(message);
-        Foca::Settings::SettingsSync::Apply(settings_, patch);
-
-        if (patch.overlay)
-        {
-            const auto& overlay = *patch.overlay;
-
-            if (overlay.backdrop_material
-                || overlay.theme
-                || overlay.acrylic_opacity
-                || overlay.overlay_opacity)
-                Backdrop::Apply(hwnd_, settings_.overlay);
-
-            if (overlay.dark_mode_color ||
-                overlay.light_mode_color)
-            {
-                Backdrop::Apply(hwnd_, settings_.overlay); // test this hasnt applied
-                TriggerRedraw();
-            }
-
-            if (overlay.click_through)
-                SetClickThrough(settings_.overlay.click_through);
-        }
-
-        if (patch.system)
-        {
-            const auto& system = *patch.system;
-
-            if (system.hotkeys)
-            {
-                const auto& hotkeys = *system.hotkeys;
-
-                if (hotkeys.quit ||
-                    hotkeys.toggle_overlay)
-                {
-                    ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
-                }
-            }
-        }
-
-        return "OK";
     }
 
     LRESULT CALLBACK OverlayWindow::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -281,8 +215,6 @@ namespace Foca::Overlay
 
         case WM_PAINT:
         {
-            FOCA_LOG_INFO("WM_PAINT received. Backdrop material: {}", static_cast<int>(settings_.overlay.backdrop_material));
-
             if (settings_.overlay.backdrop_material == Foca::Backdrop::Material::Acrylic)
             {
                 PAINTSTRUCT ps; // Acrylic is drawn by the accent policy; no GDI painting needed.
@@ -311,7 +243,7 @@ namespace Foca::Overlay
         }
 
         case WM_ERASEBKGND:
-            return 1; // // Let the accent policy paint the background instead of GDI.
+            return 1; // Let the accent policy paint the background instead of GDI.
 
         }
 
@@ -340,14 +272,6 @@ namespace Foca::Overlay
         TriggerRedraw();
     }
 
-    void OverlayWindow::Hide() const
-    {
-        if (!hwnd_)
-            return;
-
-        ::ShowWindow(hwnd_, SW_HIDE);
-    }
-
     void OverlayWindow::TriggerRedraw() const
     {
         ::UpdateWindow(hwnd_);
@@ -355,7 +279,7 @@ namespace Foca::Overlay
 
     void OverlayWindow::ApplySettings() const
     {
-        SetClickThrough(settings_.overlay.click_through); // clickThrough
+        SetClickThrough(settings_.overlay.click_through);
 
         Backdrop::Apply(hwnd_, settings_.overlay);
 
@@ -461,10 +385,8 @@ namespace Foca::Overlay
 
     void OverlayWindow::RegisterRpcMethods()
     {
-        // Replaces "PING" -> "PONG". The GUI now expects lowercase "pong".
         rpc_.Register("ping", [](const Json&) { return "pong"; });
 
-        // Replaces "CLOSE".
         rpc_.Register("overlay.close", [this](const Json&)
         {
             const HWND hwnd = hwnd_;
@@ -499,14 +421,11 @@ namespace Foca::Overlay
         });
         rpc_.Register("layers.move_window", [](const Json& p)
         {
-            // HWND
             if (p.at(0).is_null())
-            {
                 return false;
-            }
 
             const auto hwnd = reinterpret_cast<HWND>(static_cast<intptr_t>(p.at(0).get<int64_t>()));
-            const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());   // use your real LayerId type
+            const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());
 
             Foca::Services::WindowManager().MoveWindowToExistingLayer(hwnd, layer_id);
             Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
@@ -526,10 +445,7 @@ namespace Foca::Overlay
 
             const auto id = Foca::Services::WindowManager().MoveWindowToNewLayer(hwnd);
             Foca::Services::WindowManager().ApplyFocusedLayerZOrder();
-            return id ? Json(*id) : Json(nullptr);       // the id of the layer the window is in now
-
-            // Foca::Services::WindowManager().MoveWindowToNewLayer(hwnd);
-            // return true;
+            return id ? Json(*id) : Json(nullptr);
         });
         rpc_.Register("layers.break_layer", [](const Json& p)
         {
@@ -542,7 +458,7 @@ namespace Foca::Overlay
                 );
             }
 
-            const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());   // use your real LayerId type
+            const auto layer_id = static_cast<Windowing::LayerId>(p.at(1).get<uint64_t>());
 
             Foca::Services::WindowManager().BreakLayer(hwnd, layer_id);
             return true;

@@ -73,7 +73,5 @@ namespace Foca::Windowing
     private:
         LayerMap layer_windows_;
         std::unordered_map<HWND, LayerId> window_to_layer_;
-
-        LayerId next_layer_id_ = 0;
     };
 }

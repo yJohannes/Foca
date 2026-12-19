@@ -219,7 +219,6 @@
     <ClInclude Include="src\Input\MouseHook.h" />
     <ClInclude Include="src\Ipc\RpcServer.h" />
     <ClInclude Include="src\Overlay\Material.h" />
-    <ClInclude Include="src\Paths.h" />
     <ClInclude Include="src\pch.h" />
     <ClInclude Include="src\App\Services.h" />
     <ClInclude Include="src\Settings\SettingsSync.h" />
@@ -240,7 +239,6 @@
     <ClInclude Include="src\Windowing\IWindowSystem.h" />
     <ClInclude Include="src\Windowing\Model\LayerModel.h" />
     <ClInclude Include="src\Windowing\Model\Types.h" />
-    <ClInclude Include="src\Windowing\Utils.h" />
     <ClInclude Include="src\Windowing\Model\Layer.h" />
     <ClInclude Include="src\Windowing\Win32\Win32WindowSystem.h" />
     <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h" />
