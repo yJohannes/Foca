@@ -2,6 +2,7 @@
 
 #include <filesystem>
 #include <fstream>
+#include <thread>
 
 #include <gtest/gtest.h>
 
@@ -56,21 +57,134 @@ TEST(Settings, SurviveARoundTripThroughJson)
     EXPECT_EQ(json(saved.get<AppSettings>()), saved);
 }
 
-TEST(SettingsManager, SavesAndLoadsAFile)
+TEST(Settings, MissingValuesAreTheDefaults)
 {
-    const auto directory = std::filesystem::temp_directory_path()
+    const json defaults = AppSettings{};
+
+    EXPECT_EQ(json(json::parse("{}").get<AppSettings>()), defaults);
+    EXPECT_EQ(json(json::parse(R"({"overlay": {}, "system": {"hotkeys": {}}, "window": {}})").get<AppSettings>()), defaults);
+}
+
+TEST(Settings, OpacityIsLimited)
+{
+    const auto settings = json::parse(R"({"overlay": {"acrylic_opacity": -5, "overlay_opacity": 130}})").get<AppSettings>();
+
+    EXPECT_EQ(settings.overlay.acrylic_opacity, 0);
+    EXPECT_EQ(settings.overlay.overlay_opacity, 100);
+}
+
+
+// Each of these is wrong on its own. Everything else has to keep working.
+class InvalidSetting : public testing::TestWithParam<const char*> {};
+
+TEST_P(InvalidSetting, InTheFileBecomesTheDefault)
+{
+    const json defaults = AppSettings{};
+
+    EXPECT_EQ(json(json::parse(GetParam()).get<AppSettings>()), defaults);
+}
+
+TEST_P(InvalidSetting, InAPatchIsSkippedButTheRestIsApplied)
+{
+    // Not the defaults, so a reset to the default would be noticed too.
+    AppSettings settings;
+    settings.overlay = { Foca::Backdrop::Material::DwmBlur, 11, 12, Foca::Theme::Mode::Dark, "#010203", "#040506", false };
+    settings.system.hotkeys.quit = Hotkey{ .win = true, .key = 'X' };
+
+    json patch = json::parse(GetParam());
+    patch["system"]["language"] = "fi-FI";
+
+    json expected = settings;
+    expected["system"]["language"] = "fi-FI";
+
+    EXPECT_EQ(json(Patched(patch.dump().c_str(), settings)), expected);
+}
+
+INSTANTIATE_TEST_SUITE_P(Settings, InvalidSetting, testing::Values(
+    R"({"overlay": 5})",
+    R"({"overlay": null})",
+    R"({"overlay": {"backdrop_material": "glass"}})",
+    R"({"overlay": {"backdrop_material": 1}})",
+    R"({"overlay": {"theme": null}})",
+    R"({"overlay": {"overlay_opacity": "50"}})",
+    R"({"overlay": {"overlay_opacity": 5000000000}})",
+    R"({"overlay": {"overlay_opacity": 18446744073709551615}})",
+    R"({"overlay": {"dark_mode_color": 0}})",
+    R"({"overlay": {"light_mode_color": "#80112233"}})",
+    R"({"overlay": {"click_through": "yes"}})",
+    R"({"system": {"hotkeys": []}})",
+    R"({"system": {"hotkeys": {"quit": "Ctrl+Q"}}})",
+    R"({"system": {"hotkeys": {"quit": {"ctrl": true}}}})",
+    R"({"system": {"hotkeys": {"quit": {"ctrl": true, "key": "Q"}}}})",
+    R"({"system": {"hotkeys": {"quit": {"ctrl": "true", "key": 81}}}})"));
+
+
+class SettingsManagerTest : public testing::Test
+{
+protected:
+    void SetUp() override { std::filesystem::create_directories(directory_); }
+    void TearDown() override { std::filesystem::remove_all(directory_); }
+
+    void Write(const char* text) const { std::ofstream(path_) << text; }
+
+    /// Opens the file without sharing it, as another program could.
+    HANDLE Lock() const
+    {
+        return ::CreateFileW(path_.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);
+    }
+
+    const std::filesystem::path directory_ = std::filesystem::temp_directory_path()
         / ("Foca.Overlay.Tests." + std::to_string(::GetCurrentProcessId()));
-    const auto path = directory / "settings.json";
+    const std::filesystem::path path_ = directory_ / "settings.json";
+};
 
-    EXPECT_EQ(json(SettingsManager::Load(path)), json(AppSettings{})) << "A missing file means defaults.";
+TEST_F(SettingsManagerTest, MissingFileMeansDefaults)
+{
+    EXPECT_EQ(json(SettingsManager::Load(path_)), json(AppSettings{}));
+}
 
+TEST_F(SettingsManagerTest, SavesAndLoadsAFile)
+{
     AppSettings settings;
     settings.overlay.overlay_opacity = 12;
-    SettingsManager::Save(path, settings);
+    SettingsManager::Save(path_, settings);
 
-    EXPECT_EQ(SettingsManager::Load(path).overlay.overlay_opacity, 12);
+    EXPECT_EQ(json(SettingsManager::Load(path_)), json(settings));
+}
 
-    std::filesystem::remove_all(directory);
+TEST_F(SettingsManagerTest, WaitsForAFileThatIsInUse)
+{
+    Write(R"({"overlay": {"overlay_opacity": 12}})");
+    const HANDLE lock = Lock();
+    ASSERT_NE(lock, INVALID_HANDLE_VALUE);
+
+    std::thread other_program([lock] { ::Sleep(120); ::CloseHandle(lock); });
+
+    int opacity = 0;
+    EXPECT_NO_THROW(opacity = SettingsManager::Load(path_).overlay.overlay_opacity);
+    other_program.join();
+
+    EXPECT_EQ(opacity, 12);
+}
+
+TEST_F(SettingsManagerTest, GivesUpOnAFileThatStaysInUse)
+{
+    Write("{}");
+    const HANDLE lock = Lock();
+    ASSERT_NE(lock, INVALID_HANDLE_VALUE);
+
+    EXPECT_THROW(SettingsManager::Load(path_), std::system_error);
+
+    ::CloseHandle(lock);
+}
+
+TEST_F(SettingsManagerTest, RejectsAFileThatIsNotSettings)
+{
+    Write("{\"overlay\": {");
+    EXPECT_THROW(SettingsManager::Load(path_), std::exception);
+
+    Write("[]");
+    EXPECT_THROW(SettingsManager::Load(path_), std::exception);
 }
 
 
@@ -93,6 +207,11 @@ TEST(SettingsPatch, SkipsAnInvalidColorButAppliesTheRest)
     EXPECT_EQ(patched.overlay.light_mode_color, "#ABCDEF");
     EXPECT_EQ(patched.overlay.dark_mode_color, "#010203");
     EXPECT_EQ(patched.overlay.overlay_opacity, 7);
+}
+
+TEST(SettingsPatch, OpacityIsLimited)
+{
+    EXPECT_EQ(Patched(R"({"overlay": {"overlay_opacity": 130}})").overlay.overlay_opacity, 100);
 }
 
 TEST(SettingsPatch, HotkeyCanBeReplacedClearedOrLeftAlone)
