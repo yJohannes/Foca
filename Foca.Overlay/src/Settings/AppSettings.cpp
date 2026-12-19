@@ -1,9 +1,7 @@
 #include "pch.h"
 #include "AppSettings.h"
 
-#include "Overlay/Material.h"
-#include "Core/Color.h"
-#include "Core/Log.h"
+#include "JsonReader.h"
 
 
 namespace Foca::Settings
@@ -14,32 +12,6 @@ namespace Foca::Settings
         json hotkey_to_json(const std::optional<Hotkey>& hotkey)
         {
             return hotkey ? json(*hotkey) : json(nullptr);
-        }
-
-        // Key missing -> fallback (default), explicit null -> no hotkey.
-        std::optional<Hotkey> hotkey_from_json(
-            const json& j,
-            const char* key,
-            const std::optional<Hotkey>& fallback)
-        {
-            auto it = j.find(key);
-
-            if (it == j.end())
-                return fallback;
-
-            if (it->is_null())
-                return std::nullopt;
-
-            return it->get<Hotkey>();
-        }
-
-        void replace_invalid_color(std::string& color, const std::string& replacement, const char* key)
-        {
-            if (Foca::Core::ParseHexColor(color))
-                return;
-
-            FOCA_LOG_WARN("Invalid {} '{}' in the settings. Using {}.", key, color, replacement);
-            color = replacement;
         }
     }
 
@@ -116,11 +88,9 @@ namespace Foca::Settings
 
     void from_json(const json& j, HotkeySettings& h)
     {
-        const HotkeySettings defaults{};
-
-        h.quit = hotkey_from_json(j, "quit", defaults.quit);
-        h.toggle_overlay = hotkey_from_json(j, "toggle_overlay", defaults.toggle_overlay);
-        // h.toggle_click_through = hotkey_from_json(j, "toggle_click_through", defaults.toggle_click_through);
+        JsonReader::ReadHotkey(j, "quit", [&](const auto& hotkey) { h.quit = hotkey; });
+        JsonReader::ReadHotkey(j, "toggle_overlay", [&](const auto& hotkey) { h.toggle_overlay = hotkey; });
+        // JsonReader::ReadHotkey(j, "toggle_click_through", [&](const auto& hotkey) { h.toggle_click_through = hotkey; });
     }
 
     //-------------------------------------------------
@@ -141,12 +111,12 @@ namespace Foca::Settings
 
     void from_json(const json& j, SystemSettings& s)
     {
-        s.hotkeys = j.value("hotkeys", HotkeySettings{});
-        s.language = j.value("language", std::string("en-US"));
-        s.theme = j.value("theme", Foca::Theme::Mode::System);
-        s.launch_on_startup = j.value("launch_on_startup", false);
-        s.auto_check_for_updates = j.value("auto_check_for_updates", true);
-        s.auto_update = j.value("auto_update", true);
+        JsonReader::ReadSection<HotkeySettings>(j, "hotkeys", s.hotkeys);
+        JsonReader::Read(j, "language", s.language);
+        JsonReader::Read(j, "theme", s.theme);
+        JsonReader::Read(j, "launch_on_startup", s.launch_on_startup);
+        JsonReader::Read(j, "auto_check_for_updates", s.auto_check_for_updates);
+        JsonReader::Read(j, "auto_update", s.auto_update);
     }
 
     //-------------------------------------------------
@@ -165,10 +135,10 @@ namespace Foca::Settings
 
     void from_json(const json& j, WindowSettings& w)
     {
-        w.x = j.value("x", 0);
-        w.y = j.value("y", 0);
-        w.width = j.value("width", 1040);
-        w.height = j.value("height", 1280);
+        JsonReader::Read(j, "x", w.x);
+        JsonReader::Read(j, "y", w.y);
+        JsonReader::Read(j, "width", w.width);
+        JsonReader::Read(j, "height", w.height);
     }
 
     //-------------------------------------------------
@@ -190,17 +160,13 @@ namespace Foca::Settings
 
     void from_json(const json& j, OverlaySettings& s)
     {
-        s.backdrop_material = j.value("backdrop_material", Foca::Backdrop::Material::Acrylic);
-        s.acrylic_opacity = j.value("acrylic_opacity", 50);
-        s.overlay_opacity = j.value("overlay_opacity", 50);
-        s.theme = j.value("theme", Foca::Theme::Mode::System);
-        s.dark_mode_color = j.value("dark_mode_color", "#000000");
-        s.light_mode_color = j.value("light_mode_color", "#FFFFFF");
-        s.click_through = j.value("click_through", true);
-
-        const OverlaySettings defaults{};
-        replace_invalid_color(s.dark_mode_color, defaults.dark_mode_color, "dark_mode_color");
-        replace_invalid_color(s.light_mode_color, defaults.light_mode_color, "light_mode_color");
+        JsonReader::Read(j, "backdrop_material", s.backdrop_material);
+        JsonReader::ReadOpacity(j, "acrylic_opacity", s.acrylic_opacity);
+        JsonReader::ReadOpacity(j, "overlay_opacity", s.overlay_opacity);
+        JsonReader::Read(j, "theme", s.theme);
+        JsonReader::ReadColor(j, "dark_mode_color", s.dark_mode_color);
+        JsonReader::ReadColor(j, "light_mode_color", s.light_mode_color);
+        JsonReader::Read(j, "click_through", s.click_through);
     }
 
     //-------------------------------------------------
@@ -219,9 +185,9 @@ namespace Foca::Settings
 
     void from_json(const json& j, AppSettings& s)
     {
-        s.version = j.value("version", std::string("1.0.0"));
-        s.overlay = j.value("overlay", OverlaySettings{});
-        s.system = j.value("system", SystemSettings{});
-        s.window = j.value("window", WindowSettings{});
+        JsonReader::Read(j, "version", s.version);
+        JsonReader::ReadSection<OverlaySettings>(j, "overlay", s.overlay);
+        JsonReader::ReadSection<SystemSettings>(j, "system", s.system);
+        JsonReader::ReadSection<WindowSettings>(j, "window", s.window);
     }
 }
