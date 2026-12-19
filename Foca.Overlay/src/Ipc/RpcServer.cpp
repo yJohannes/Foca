@@ -15,9 +15,9 @@ namespace Foca::Ipc
 
     namespace
     {
-        constexpr size_t kMaxHeaderBytes = 8 * 1024;
-        constexpr size_t kMaxBodyBytes = 16 * 1024 * 1024;
-        constexpr DWORD kWriteTimeoutMs = 500;
+        constexpr size_t max_header_bytes = 8 * 1024;
+        constexpr size_t max_body_bytes = 16 * 1024 * 1024;
+        constexpr DWORD write_timeout_ms = 500;
 
         /// Pulls one "Content-Length: N\r\n\r\n<body>" frame out of `buffer`.
         /// Returns false if more data is needed. Throws on a malformed header (caller drops the client).
@@ -26,7 +26,7 @@ namespace Foca::Ipc
             const size_t header_end = buffer.find("\r\n\r\n");
             if (header_end == std::string::npos)
             {
-                if (buffer.size() > kMaxHeaderBytes)
+                if (buffer.size() > max_header_bytes)
                     throw std::runtime_error("header too large");
                 return false;
             }
@@ -35,13 +35,13 @@ namespace Foca::Ipc
             std::transform(header.begin(), header.end(), header.begin(),
                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
-            constexpr char kKey[] = "content-length:";
-            const size_t key = header.find(kKey);
+            constexpr char header_name[] = "content-length:";
+            const size_t key = header.find(header_name);
             if (key == std::string::npos)
                 throw std::runtime_error("missing Content-Length");
 
-            const size_t length = std::strtoull(header.c_str() + key + sizeof(kKey) - 1, nullptr, 10);
-            if (length > kMaxBodyBytes)
+            const size_t length = std::strtoull(header.c_str() + key + sizeof(header_name) - 1, nullptr, 10);
+            if (length > max_body_bytes)
                 throw std::runtime_error("message too large");
 
             const size_t total = header_end + 4 + length;
@@ -332,7 +332,7 @@ namespace Foca::Ipc
                 return false;
             }
 
-            if (::WaitForSingleObject(write_event_, kWriteTimeoutMs) != WAIT_OBJECT_0)
+            if (::WaitForSingleObject(write_event_, write_timeout_ms) != WAIT_OBJECT_0)
             {
                 // GUI is not draining the pipe: cancel everything so the reader wakes up and ends the session.
                 FOCA_LOG_WARN("Client too slow; dropping it.");

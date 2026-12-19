@@ -14,10 +14,10 @@ namespace Foca
 
     namespace {
 
-    constexpr UINT    WM_TRAYICON = WM_APP + 1;
-    constexpr UINT    kTrayUid    = 1;
-    constexpr UINT    kFirstCmdId = 1000;
-    constexpr wchar_t kWndClass[] = L"FocaOverlayTrayWindow";
+    constexpr UINT    WM_TRAYICON  = WM_APP + 1;
+    constexpr UINT    tray_uid     = 1;
+    constexpr UINT    first_cmd_id = 1000;
+    constexpr wchar_t wnd_class[]  = L"FocaOverlayTrayWindow";
 
     // ---------------------------------------------------------------------------
     // Dark mode for Win32 popup menus (undocumented uxtheme ordinals; fails soft).
@@ -111,12 +111,12 @@ namespace Foca
         WNDCLASSEXW wc{ sizeof(wc) };
         wc.lpfnWndProc   = &TrayIcon::WndProc;
         wc.hInstance     = hInst;
-        wc.lpszClassName = kWndClass;
+        wc.lpszClassName = wnd_class;
         ::RegisterClassExW(&wc); // OK if it already exists
 
         // Hidden *top-level* window (not HWND_MESSAGE) so we receive broadcasts
         // such as TaskbarCreated and WM_SETTINGCHANGE.
-        hwnd_ = ::CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, kWndClass, L"Foca Tray",
+        hwnd_ = ::CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, wnd_class, L"Foca Tray",
                                 WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, hInst, this);
 
         if (!hwnd_ || !AddIcon()) {
@@ -134,14 +134,14 @@ namespace Foca
             ::DispatchMessageW(&msg);
         }
 
-        ::UnregisterClassW(kWndClass, hInst);
+        ::UnregisterClassW(wnd_class, hInst);
     }
 
     bool TrayIcon::AddIcon()
     {
         NOTIFYICONDATAW nid{ sizeof(nid) };
         nid.hWnd             = hwnd_;
-        nid.uID              = kTrayUid;
+        nid.uID              = tray_uid;
         nid.uFlags           = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
         nid.uCallbackMessage = WM_TRAYICON;
         nid.hIcon            = icon_ ? icon_ : ::LoadIconW(nullptr, IDI_APPLICATION);
@@ -158,7 +158,7 @@ namespace Foca
     {
         NOTIFYICONDATAW nid{ sizeof(nid) };
         nid.hWnd = hwnd_;
-        nid.uID  = kTrayUid;
+        nid.uID  = tray_uid;
         ::Shell_NotifyIconW(NIM_DELETE, &nid);
     }
 
@@ -172,7 +172,7 @@ namespace Foca
             if (items_[i].separator)
                 ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
             else
-                ::AppendMenuW(menu, MF_STRING, kFirstCmdId + static_cast<UINT>(i),
+                ::AppendMenuW(menu, MF_STRING, first_cmd_id + static_cast<UINT>(i),
                             items_[i].text.c_str());
         }
 
@@ -189,8 +189,8 @@ namespace Foca
         ::DestroyMenu(menu);
         menu_open_ = false;
 
-        if (cmd >= kFirstCmdId) {
-            const size_t idx = cmd - kFirstCmdId;
+        if (cmd >= first_cmd_id) {
+            const size_t idx = cmd - first_cmd_id;
             if (idx < items_.size() && items_[idx].action)
                 items_[idx].action();
         }
