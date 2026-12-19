@@ -71,3 +71,5 @@ Only the main thread may change the overlay window or its settings. Other thread
 ## Settings and logs
 
 Both are in `%LocalAppData%\Foca`. For the installed app, Windows may keep them in the package's own folder instead. The overlay reads the settings file once, when it starts. After that, the settings app sends the changes over the pipe and saves the file itself.
+
+Debug builds log everything, including window titles. Release builds leave out the details, because titles can be private. So log a title only with `FOCA_LOG_DEBUG` or `FOCA_LOG_TRACE`.

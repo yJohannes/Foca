@@ -57,6 +57,7 @@
     <ClCompile Include="ContractTests.cpp" />
     <ClCompile Include="LayerTests.cpp" />
     <ClCompile Include="LifetimeTests.cpp" />
+    <ClCompile Include="LogTests.cpp" />
     <ClCompile Include="OverlayTests.cpp" />
     <ClCompile Include="RpcServerTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />

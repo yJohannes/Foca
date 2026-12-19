@@ -540,7 +540,7 @@ namespace Foca::Windowing
 
     void WindowManager::NotifyLayersChanged() const
     {
-        FOCA_LOG_INFO("NotifyLayersChanged fired");
+        FOCA_LOG_DEBUG("NotifyLayersChanged fired");
 
         LayersChangedCallback callback;
         {

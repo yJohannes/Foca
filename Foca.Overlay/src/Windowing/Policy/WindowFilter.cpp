@@ -47,7 +47,8 @@ namespace Foca::Windowing
                     reinterpret_cast<std::uintptr_t>(hwnd),
                     reason);
 
-                LogWindowInfo(QueryWindowInfo(hwnd));
+                if (Core::Log::IsEnabled(spdlog::level::debug))
+                    LogWindowInfo(QueryWindowInfo(hwnd));
 
                 FOCA_LOG_TRACE("");
 

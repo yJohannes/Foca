@@ -5,6 +5,17 @@
 
 namespace Foca::Core
 {
+    namespace
+    {
+        // The debug and trace messages contain window titles, which can be private.
+        // So don't turn them on in Release builds.
+#ifdef _DEBUG
+        constexpr auto kLevel = spdlog::level::trace;
+#else
+        constexpr auto kLevel = spdlog::level::info;
+#endif
+    }
+
     std::shared_ptr<spdlog::logger>& Log::GetCoreLogger()
     {
         // Leaked on purpose: never destroyed, so it outlives every other static.
@@ -33,7 +44,7 @@ namespace Foca::Core
         sinks.push_back(std::make_shared<spdlog::sinks::msvc_sink_mt>());
 
         auto logger = std::make_shared<spdlog::logger>("OL", sinks.begin(), sinks.end());
-        logger->set_level(spdlog::level::trace);
+        logger->set_level(kLevel);
         logger->flush_on(spdlog::level::debug);
 
         // Registers by name and makes it the default logger.
@@ -41,7 +52,7 @@ namespace Foca::Core
 
         GetCoreLogger() = std::move(logger);
 
-        FOCA_LOG_INFO("Logger created and configured (level=trace, flush_on=debug)");
+        FOCA_LOG_INFO("Logger created and configured (level={})", spdlog::level::to_string_view(kLevel));
     }
 
     void Log::Shutdown()

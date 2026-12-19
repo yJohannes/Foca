@@ -29,16 +29,24 @@ namespace Foca::Core
 
         // Raw pointer, or nullptr if Initialize() has not run yet.
         static spdlog::logger* Logger() { return GetCoreLogger().get(); }
+
+        static bool IsEnabled(spdlog::level::level_enum level)
+        {
+            const auto* logger = Logger();
+            return logger && logger->should_log(level);
+        }
     };
 }
 
 // Null-safe: logging before Initialize() is a no-op instead of a crash.
-#define FOCA_LOG_IMPL(level, ...)                                          \
+// The arguments are evaluated only if the message is logged.
+#define FOCA_LOG_IMPL(log_level, ...)                                      \
     do                                                                     \
     {                                                                      \
-        if (auto* foca_logger_ = ::Foca::Core::Log::Logger())              \
+        if (::Foca::Core::Log::IsEnabled(::spdlog::level::log_level))      \
         {                                                                  \
-            foca_logger_->level(__VA_ARGS__);                              \
+            ::Foca::Core::Log::Logger()->log(                              \
+                ::spdlog::level::log_level, __VA_ARGS__);                  \
         }                                                                  \
     } while (0)
 
@@ -46,13 +54,14 @@ namespace Foca::Core
 #define FOCA_LOG_DEBUG(...)    FOCA_LOG_IMPL(debug, __VA_ARGS__)
 #define FOCA_LOG_INFO(...)     FOCA_LOG_IMPL(info, __VA_ARGS__)
 #define FOCA_LOG_WARN(...)     FOCA_LOG_IMPL(warn, __VA_ARGS__)
-#define FOCA_LOG_ERROR(...)    FOCA_LOG_IMPL(error, __VA_ARGS__)
+#define FOCA_LOG_ERROR(...)    FOCA_LOG_IMPL(err, __VA_ARGS__)
 #define FOCA_LOG_CRITICAL(...) FOCA_LOG_IMPL(critical, __VA_ARGS__)
 
 /*
 LOG LEVELS
 
-TRACE    - Extremely detailed diagnostics (internal flow, per-frame updates). Usually off in production.
+TRACE    - Extremely detailed diagnostics (internal flow, per-frame updates). Debug builds only.
+DEBUG    - Details for development. Debug builds only, so window titles may be logged here but nowhere else.
 INFO     - Normal application events (startup complete, subsystem initialized).
 WARN     - Unexpected but safe to continue (missing optional resource, fallback used).
 ERROR    - A failure that affects functionality (failed to load texture, invalid state).

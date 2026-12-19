@@ -143,7 +143,7 @@ namespace Foca::Overlay
     {
         Json params = Json::array();
         params.push_back(BuildLayers()); // exactly ONE element: the snapshot object
-        FOCA_LOG_INFO("layers.changed params: {}", params.dump());
+        FOCA_LOG_DEBUG("layers.changed params: {}", params.dump());
         server_.Notify("layers.changed", params);
     }
 
