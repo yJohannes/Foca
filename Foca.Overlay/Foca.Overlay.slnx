@@ -4,4 +4,8 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="Foca.Overlay.vcxproj" Id="558134ed-0991-4bd0-b20c-ba2d55182f05" />
+  <Project Path="tests/Foca.Overlay.Tests/Foca.Overlay.Tests.vcxproj" Id="3f0a5f0e-6c1b-4b0e-9a53-6eff903d5084">
+    <BuildDependency Project="Foca.Overlay.vcxproj" />
+    <Platform Project="x64" />
+  </Project>
 </Solution>
