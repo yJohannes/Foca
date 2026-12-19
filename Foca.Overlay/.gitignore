@@ -30,7 +30,6 @@ x86/
 [Ww][Ii][Nn]32/
 # ...but not source folders with that name
 !/src/**/[Ww][Ii][Nn]32/
-!src/Win32/
 
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
