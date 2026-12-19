@@ -55,9 +55,11 @@
     <ClCompile Include="ColorTests.cpp" />
     <ClCompile Include="LayerTests.cpp" />
     <ClCompile Include="LifetimeTests.cpp" />
+    <ClCompile Include="OverlayTests.cpp" />
     <ClCompile Include="RpcServerTests.cpp" />
     <ClCompile Include="SettingsTests.cpp" />
     <ClCompile Include="WindowMonitorTests.cpp" />
+    <ClInclude Include="RpcClient.h" />
   </ItemGroup>
   <!-- The overlay is an exe, which can't be linked, so the tested files are compiled again here. -->
   <ItemGroup Label="Overlay">
@@ -71,10 +73,16 @@
     <ClCompile Include="..\..\src\Input\InputManager.cpp" />
     <ClCompile Include="..\..\src\Input\MouseHook.cpp" />
     <ClCompile Include="..\..\src\Ipc\RpcServer.cpp" />
+    <ClCompile Include="..\..\src\Overlay\Backdrop.cpp" />
+    <ClCompile Include="..\..\src\Overlay\CompositionApi.cpp" />
+    <ClCompile Include="..\..\src\Overlay\OverlayController.cpp" />
+    <ClCompile Include="..\..\src\Overlay\OverlayRpc.cpp" />
+    <ClCompile Include="..\..\src\Overlay\OverlayWindow.cpp" />
     <ClCompile Include="..\..\src\Settings\AppSettings.cpp" />
     <ClCompile Include="..\..\src\Settings\SettingsManager.cpp" />
     <ClCompile Include="..\..\src\Settings\SettingsPatch.cpp" />
     <ClCompile Include="..\..\src\Settings\SettingsSync.cpp" />
+    <ClCompile Include="..\..\src\Theme\SystemTheme.cpp" />
     <ClCompile Include="..\..\src\Windowing\Model\LayerModel.cpp" />
     <ClCompile Include="..\..\src\Windowing\Model\WindowInfo.cpp" />
     <ClCompile Include="..\..\src\Windowing\Policy\WindowFilter.cpp" />
