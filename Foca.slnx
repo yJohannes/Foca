@@ -17,6 +17,9 @@
     <Platform Solution="*|x86" Project="x86" />
     <Deploy />
   </Project>
+  <Project Path="Foca.Gui/tests/Foca.Gui.Tests/Foca.Gui.Tests.csproj">
+    <Platform Project="AnyCPU" />
+  </Project>
   <Project Path="Foca.Overlay/Foca.Overlay.vcxproj" Id="558134ed-0991-4bd0-b20c-ba2d55182f05">
     <Platform Solution="*|ARM" Project="x64" />
     <Platform Solution="*|ARM64" Project="x64" />
