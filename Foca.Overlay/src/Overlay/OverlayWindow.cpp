@@ -91,6 +91,14 @@ namespace Foca::Overlay
             return false;
         }
 
+        // Start below every window (but above the desktop), so nothing is covered while no window
+        // is focused. If one is, Services::Initialize() moves the overlay up to just below its layer.
+        ::SetWindowPos(
+            hwnd_,
+            HWND_BOTTOM,
+            0, 0, 0, 0,
+            SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOSIZE);
+
         Services::Initialize(hwnd_);
 
         Services::WindowManager().SetLayersChangedCallback(
