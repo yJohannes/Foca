@@ -41,6 +41,8 @@ namespace Foca::Settings
 {
     using json = nlohmann::json;
 
+    // The values below are the only defaults. Keep them the same as the GUI's AppSettings.cs.
+
     struct OverlaySettings
     {
         Foca::Backdrop::Material backdrop_material = Foca::Backdrop::Material::Opaque;
