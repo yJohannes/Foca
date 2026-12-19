@@ -23,15 +23,15 @@ namespace Foca::Ipc
         /// Returns false if more data is needed. Throws on a malformed header (caller drops the client).
         bool TryExtractFrame(std::string& buffer, std::string& body)
         {
-            const size_t headerEnd = buffer.find("\r\n\r\n");
-            if (headerEnd == std::string::npos)
+            const size_t header_end = buffer.find("\r\n\r\n");
+            if (header_end == std::string::npos)
             {
                 if (buffer.size() > kMaxHeaderBytes)
                     throw std::runtime_error("header too large");
                 return false;
             }
 
-            std::string header = buffer.substr(0, headerEnd);
+            std::string header = buffer.substr(0, header_end);
             std::transform(header.begin(), header.end(), header.begin(),
                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 
@@ -44,11 +44,11 @@ namespace Foca::Ipc
             if (length > kMaxBodyBytes)
                 throw std::runtime_error("message too large");
 
-            const size_t total = headerEnd + 4 + length;
+            const size_t total = header_end + 4 + length;
             if (buffer.size() < total)
                 return false;
 
-            body.assign(buffer, headerEnd + 4, length);
+            body.assign(buffer, header_end + 4, length);
             buffer.erase(0, total);
             return true;
         }
@@ -60,44 +60,44 @@ namespace Foca::Ipc
         }
     }
 
-    RpcServer::RpcServer(std::wstring pipeName)
-        : m_pipeName(std::wstring(LR"(\\.\pipe\)") + std::move(pipeName))
+    RpcServer::RpcServer(std::wstring pipe_name)
+        : pipe_name_(std::wstring(LR"(\\.\pipe\)") + std::move(pipe_name))
     {
-        m_stopEvent = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
-        m_writeEvent = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        stop_event_ = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        write_event_ = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
     }
 
     RpcServer::~RpcServer()
     {
         Stop();
-        ::CloseHandle(m_stopEvent);
-        ::CloseHandle(m_writeEvent);
+        ::CloseHandle(stop_event_);
+        ::CloseHandle(write_event_);
     }
 
     void RpcServer::Register(std::string name, Method handler)
     {
-        m_methods[std::move(name)] = std::move(handler);
+        methods_[std::move(name)] = std::move(handler);
     }
 
     bool RpcServer::Start()
     {
-        if (m_running.exchange(true))
+        if (running_.exchange(true))
             return true;
 
-        ::ResetEvent(m_stopEvent);
-        m_thread = std::thread(&RpcServer::ThreadProc, this);
+        ::ResetEvent(stop_event_);
+        thread_ = std::thread(&RpcServer::ThreadProc, this);
         return true;
     }
 
     void RpcServer::Stop()
     {
-        if (!m_running.exchange(false))
+        if (!running_.exchange(false))
             return;
 
-        ::SetEvent(m_stopEvent);
+        ::SetEvent(stop_event_);
 
-        if (m_thread.joinable())
-            m_thread.join();
+        if (thread_.joinable())
+            thread_.join();
     }
 
     // ------------------------------------------------------------------
@@ -108,13 +108,13 @@ namespace Foca::Ipc
     {
         FOCA_LOG_INFO("RPC pipe thread started.");
 
-        HANDLE connectEvent = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
-        HANDLE readEvent = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        HANDLE connect_event = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
+        HANDLE read_event = ::CreateEventW(nullptr, TRUE, FALSE, nullptr);
 
-        while (m_running)
+        while (running_)
         {
             HANDLE pipe = ::CreateNamedPipeW(
-                m_pipeName.c_str(),
+                pipe_name_.c_str(),
                 PIPE_ACCESS_DUPLEX | FILE_FLAG_OVERLAPPED,   // overlapped: reads and writes can overlap
                 PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT,
                 1,           // one GUI per overlay
@@ -126,14 +126,14 @@ namespace Foca::Ipc
             if (pipe == INVALID_HANDLE_VALUE)
             {
                 FOCA_LOG_ERROR("CreateNamedPipe failed: {}", static_cast<uint32_t>(::GetLastError()));
-                ::WaitForSingleObject(m_stopEvent, 1000);
+                ::WaitForSingleObject(stop_event_, 1000);
                 continue;
             }
 
-            if (WaitForClient(pipe, connectEvent))
+            if (WaitForClient(pipe, connect_event))
             {
                 FOCA_LOG_INFO("Client connected.");
-                Session(pipe, readEvent);
+                Session(pipe, read_event);
                 FOCA_LOG_INFO("Client session ended.");
             }
 
@@ -141,17 +141,17 @@ namespace Foca::Ipc
             ::CloseHandle(pipe);
         }
 
-        ::CloseHandle(connectEvent);
-        ::CloseHandle(readEvent);
+        ::CloseHandle(connect_event);
+        ::CloseHandle(read_event);
 
         FOCA_LOG_INFO("RPC pipe thread stopped.");
     }
 
-    bool RpcServer::WaitForClient(HANDLE pipe, HANDLE connectEvent)
+    bool RpcServer::WaitForClient(HANDLE pipe, HANDLE connect_event)
     {
         OVERLAPPED ov{};
-        ov.hEvent = connectEvent;
-        ::ResetEvent(connectEvent);
+        ov.hEvent = connect_event;
+        ::ResetEvent(connect_event);
 
         if (::ConnectNamedPipe(pipe, &ov))
             return true;
@@ -163,7 +163,7 @@ namespace Foca::Ipc
 
         case ERROR_IO_PENDING:
         {
-            HANDLE handles[] = { connectEvent, m_stopEvent };
+            HANDLE handles[] = { connect_event, stop_event_ };
             if (::WaitForMultipleObjects(2, handles, FALSE, INFINITE) == WAIT_OBJECT_0)
                 return true;
 
@@ -175,7 +175,7 @@ namespace Foca::Ipc
 
         default:
             FOCA_LOG_WARN("ConnectNamedPipe failed: {}", static_cast<uint32_t>(::GetLastError()));
-            ::WaitForSingleObject(m_stopEvent, 250);
+            ::WaitForSingleObject(stop_event_, 250);
             return false;
         }
     }
@@ -184,14 +184,14 @@ namespace Foca::Ipc
     // One client session: read frames, dispatch
     // ------------------------------------------------------------------
 
-    void RpcServer::Session(HANDLE pipe, HANDLE readEvent)
+    void RpcServer::Session(HANDLE pipe, HANDLE read_event)
     {
         {
-            std::lock_guard lock(m_writeMutex);
-            m_pipe = pipe;
-            m_dropClient = false;
+            std::lock_guard lock(write_mutex_);
+            pipe_ = pipe;
+            drop_client_ = false;
         }
-        m_connected = true;
+        connected_ = true;
 
         try
         {
@@ -201,7 +201,7 @@ namespace Foca::Ipc
             for (;;)
             {
                 DWORD read = 0;
-                if (!ReadSome(pipe, readEvent, chunk, sizeof(chunk), read))
+                if (!ReadSome(pipe, read_event, chunk, sizeof(chunk), read))
                     break;   // client closed, error, or stopping
 
                 pending.append(chunk, read);
@@ -210,7 +210,7 @@ namespace Foca::Ipc
                 while (TryExtractFrame(pending, body))
                     HandleMessage(body);
 
-                if (m_dropClient)
+                if (drop_client_)
                     break;
             }
         }
@@ -219,23 +219,23 @@ namespace Foca::Ipc
             FOCA_LOG_WARN("Protocol error, dropping client: {}", e.what());
         }
 
-        m_connected = false;
-        std::lock_guard lock(m_writeMutex);
-        m_pipe = nullptr;
+        connected_ = false;
+        std::lock_guard lock(write_mutex_);
+        pipe_ = nullptr;
     }
 
-    bool RpcServer::ReadSome(HANDLE pipe, HANDLE readEvent, char* buffer, DWORD capacity, DWORD& read)
+    bool RpcServer::ReadSome(HANDLE pipe, HANDLE read_event, char* buffer, DWORD capacity, DWORD& read)
     {
         OVERLAPPED ov{};
-        ov.hEvent = readEvent;
-        ::ResetEvent(readEvent);
+        ov.hEvent = read_event;
+        ::ResetEvent(read_event);
 
         if (!::ReadFile(pipe, buffer, capacity, nullptr, &ov))
         {
             if (::GetLastError() != ERROR_IO_PENDING)
                 return false;
 
-            HANDLE handles[] = { readEvent, m_stopEvent };
+            HANDLE handles[] = { read_event, stop_event_ };
             if (::WaitForMultipleObjects(2, handles, FALSE, INFINITE) != WAIT_OBJECT_0)
             {
                 ::CancelIoEx(pipe, &ov);
@@ -263,18 +263,18 @@ namespace Foca::Ipc
         }
 
         // We never send requests, so anything without "method" (a response) is ignored.
-        auto methodIt = msg.find("method");
-        if (methodIt == msg.end() || !methodIt->is_string())
+        auto method_it = msg.find("method");
+        if (method_it == msg.end() || !method_it->is_string())
             return;
 
-        const bool isRequest = msg.contains("id");   // no id => notification, no reply
-        const Json id = isRequest ? msg["id"] : Json(nullptr);
-        const std::string name = methodIt->get<std::string>();
+        const bool is_request = msg.contains("id");   // no id => notification, no reply
+        const Json id = is_request ? msg["id"] : Json(nullptr);
+        const std::string name = method_it->get<std::string>();
 
-        auto handler = m_methods.find(name);
-        if (handler == m_methods.end())
+        auto handler = methods_.find(name);
+        if (handler == methods_.end())
         {
-            if (isRequest) SendError(id, -32601, "Method not found: " + name);
+            if (is_request) SendError(id, -32601, "Method not found: " + name);
             return;
         }
 
@@ -282,13 +282,13 @@ namespace Foca::Ipc
         {
             Json result = handler->second(msg.value("params", Json::array()));
 
-            if (isRequest)
+            if (is_request)
                 WriteFrame(Dump({ { "jsonrpc", "2.0" }, { "id", id }, { "result", result } }));
         }
         catch (const std::exception& e)
         {
             FOCA_LOG_WARN("RPC method '{}' failed: {}", name, e.what());
-            if (isRequest) SendError(id, -32603, e.what());
+            if (is_request) SendError(id, -32603, e.what());
         }
     }
 
@@ -311,37 +311,37 @@ namespace Foca::Ipc
 
         const std::string frame = "Content-Length: " + std::to_string(body.size()) + "\r\n\r\n" + body;
 
-        std::lock_guard lock(m_writeMutex);
-        if (!m_pipe)
+        std::lock_guard lock(write_mutex_);
+        if (!pipe_)
             return false;
 
         OVERLAPPED ov{};
-        ov.hEvent = m_writeEvent;
-        ::ResetEvent(m_writeEvent);
+        ov.hEvent = write_event_;
+        ::ResetEvent(write_event_);
 
         DWORD written = 0;
-        if (!::WriteFile(m_pipe, frame.data(), static_cast<DWORD>(frame.size()), nullptr, &ov))
+        if (!::WriteFile(pipe_, frame.data(), static_cast<DWORD>(frame.size()), nullptr, &ov))
         {
             if (::GetLastError() != ERROR_IO_PENDING)
             {
-                m_dropClient = true;
+                drop_client_ = true;
                 return false;
             }
 
-            if (::WaitForSingleObject(m_writeEvent, kWriteTimeoutMs) != WAIT_OBJECT_0)
+            if (::WaitForSingleObject(write_event_, kWriteTimeoutMs) != WAIT_OBJECT_0)
             {
                 // GUI is not draining the pipe: cancel everything so the reader wakes up and ends the session.
                 FOCA_LOG_WARN("Client too slow; dropping it.");
-                m_dropClient = true;
-                ::CancelIoEx(m_pipe, nullptr);
-                ::GetOverlappedResult(m_pipe, &ov, &written, TRUE);
+                drop_client_ = true;
+                ::CancelIoEx(pipe_, nullptr);
+                ::GetOverlappedResult(pipe_, &ov, &written, TRUE);
                 return false;
             }
         }
 
-        if (!::GetOverlappedResult(m_pipe, &ov, &written, FALSE) || written != frame.size())
+        if (!::GetOverlappedResult(pipe_, &ov, &written, FALSE) || written != frame.size())
         {
-            m_dropClient = true;
+            drop_client_ = true;
             return false;
         }
         return true;

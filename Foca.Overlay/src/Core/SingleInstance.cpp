@@ -4,30 +4,30 @@
 
 namespace Foca::Core
 {
-    SingleInstance::SingleInstance(SingleInstanceType type, const std::wstring& mutexName)
+    SingleInstance::SingleInstance(SingleInstanceType type, const std::wstring& mutex_name)
     {
-        std::wstring fullMutexName = (type == SingleInstanceType::Global ? L"Global\\" : L"Local\\") + mutexName;
+        std::wstring full_mutex_name = (type == SingleInstanceType::Global ? L"Global\\" : L"Local\\") + mutex_name;
 
-        m_mutex = ::CreateMutexW(
+        mutex_ = ::CreateMutexW(
             nullptr,
             TRUE,
-            fullMutexName.c_str());
+            full_mutex_name.c_str());
 
-        m_alreadyRunning =
+        already_running_ =
             (::GetLastError() == ERROR_ALREADY_EXISTS);
     }
 
     SingleInstance::~SingleInstance()
     {
-        if (m_mutex)
+        if (mutex_)
         {
-            ::ReleaseMutex(m_mutex);
-            ::CloseHandle(m_mutex);
+            ::ReleaseMutex(mutex_);
+            ::CloseHandle(mutex_);
         }
     }
 
     bool SingleInstance::AlreadyRunning() const
     {
-        return m_alreadyRunning;
+        return already_running_;
     }
 }

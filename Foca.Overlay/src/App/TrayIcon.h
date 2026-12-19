@@ -69,10 +69,10 @@ namespace Foca
         HWND                hwnd_ = nullptr;
         HICON               icon_ = nullptr;
         std::wstring        tooltip_;
-        Action              defaultAction_;
+        Action              default_action_;
         std::vector<Item>   items_;
-        UINT                taskbarCreatedMsg_ = 0;
-        bool                menuOpen_ = false;
+        UINT                taskbar_created_msg_ = 0;
+        bool                menu_open_ = false;
         std::thread         thread_;
         std::atomic<bool>   running_{false};
     };

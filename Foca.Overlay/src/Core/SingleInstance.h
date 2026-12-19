@@ -14,13 +14,13 @@ namespace Foca::Core
     class SingleInstance
     {
     public:
-        explicit SingleInstance(SingleInstanceType type, const std::wstring& mutexName);
+        explicit SingleInstance(SingleInstanceType type, const std::wstring& mutex_name);
         ~SingleInstance();
 
         bool AlreadyRunning() const;
 
     private:
-        HANDLE m_mutex = nullptr;
-        bool m_alreadyRunning = false;
+        HANDLE mutex_ = nullptr;
+        bool already_running_ = false;
     };
 }

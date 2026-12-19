@@ -51,7 +51,7 @@ namespace Foca
 
     TrayIcon& TrayIcon::SetIcon(HICON icon)            { icon_ = icon; return *this; }
     TrayIcon& TrayIcon::SetTooltip(std::wstring tip)   { tooltip_ = std::move(tip); return *this; }
-    TrayIcon& TrayIcon::SetDefaultAction(Action a)     { defaultAction_ = std::move(a); return *this; }
+    TrayIcon& TrayIcon::SetDefaultAction(Action a)     { default_action_ = std::move(a); return *this; }
 
     TrayIcon& TrayIcon::AddItem(std::wstring text, Action action)
     {
@@ -104,7 +104,7 @@ namespace Foca
         auto& ready = *static_cast<std::promise<bool>*>(readyPromise);
 
         ApplyMenuTheme();
-        taskbarCreatedMsg_ = ::RegisterWindowMessageW(L"TaskbarCreated");
+        taskbar_created_msg_ = ::RegisterWindowMessageW(L"TaskbarCreated");
 
         HINSTANCE hInst = ::GetModuleHandleW(nullptr);
 
@@ -164,8 +164,8 @@ namespace Foca
 
     void TrayIcon::ShowMenu(POINT anchor)
     {
-        if (menuOpen_ || items_.empty()) return;
-        menuOpen_ = true;
+        if (menu_open_ || items_.empty()) return;
+        menu_open_ = true;
 
         HMENU menu = ::CreatePopupMenu();
         for (size_t i = 0; i < items_.size(); ++i) {
@@ -187,7 +187,7 @@ namespace Foca
 
         ::PostMessageW(hwnd_, WM_NULL, 0, 0); // classic tray-menu focus fix
         ::DestroyMenu(menu);
-        menuOpen_ = false;
+        menu_open_ = false;
 
         if (cmd >= kFirstCmdId) {
             const size_t idx = cmd - kFirstCmdId;
@@ -209,7 +209,7 @@ namespace Foca
     LRESULT TrayIcon::HandleMessage(HWND h, UINT m, WPARAM w, LPARAM l)
     {
         // Explorer restarted: the icon is gone, add it again.
-        if (taskbarCreatedMsg_ && m == taskbarCreatedMsg_) {
+        if (taskbar_created_msg_ && m == taskbar_created_msg_) {
             AddIcon();
             return 0;
         }
@@ -225,7 +225,7 @@ namespace Foca
             }
             case NIN_SELECT:
             case NIN_KEYSELECT:
-                if (defaultAction_) defaultAction_();
+                if (default_action_) default_action_();
                 break;
             }
             return 0;

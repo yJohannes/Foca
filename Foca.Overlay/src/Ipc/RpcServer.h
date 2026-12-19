@@ -27,7 +27,7 @@ namespace Foca::Ipc
         using Json = nlohmann::json;
         using Method = std::function<Json(const Json& params)>;
 
-        explicit RpcServer(std::wstring pipeName);
+        explicit RpcServer(std::wstring pipe_name);
         ~RpcServer();
 
         RpcServer(const RpcServer&) = delete;
@@ -39,32 +39,32 @@ namespace Foca::Ipc
         bool Start();
         void Stop();
 
-        bool IsConnected() const { return m_connected; }
+        bool IsConnected() const { return connected_; }
 
         /// `params` must be a JSON array (positional). Returns false if no client / write failed.
         bool Notify(const std::string& method, const Json& params);
 
     private:
         void ThreadProc();
-        bool WaitForClient(HANDLE pipe, HANDLE connectEvent);
-        void Session(HANDLE pipe, HANDLE readEvent);
-        bool ReadSome(HANDLE pipe, HANDLE readEvent, char* buffer, DWORD capacity, DWORD& read);
+        bool WaitForClient(HANDLE pipe, HANDLE connect_event);
+        void Session(HANDLE pipe, HANDLE read_event);
+        bool ReadSome(HANDLE pipe, HANDLE read_event, char* buffer, DWORD capacity, DWORD& read);
         void HandleMessage(const std::string& body);
         void SendError(const Json& id, int code, const std::string& message);
         bool WriteFrame(const std::string& body);
 
-        std::wstring m_pipeName;
-        std::unordered_map<std::string, Method> m_methods;
+        std::wstring pipe_name_;
+        std::unordered_map<std::string, Method> methods_;
 
-        std::thread m_thread;
-        std::atomic<bool> m_running{ false };
-        std::atomic<bool> m_connected{ false };
-        std::atomic<bool> m_dropClient{ false };
+        std::thread thread_;
+        std::atomic<bool> running_{ false };
+        std::atomic<bool> connected_{ false };
+        std::atomic<bool> drop_client_{ false };
 
-        HANDLE m_stopEvent = nullptr;    // manual-reset
-        HANDLE m_writeEvent = nullptr;   // used by WriteFrame, guarded by m_writeMutex
+        HANDLE stop_event_ = nullptr;    // manual-reset
+        HANDLE write_event_ = nullptr;   // used by WriteFrame, guarded by write_mutex_
 
-        std::mutex m_writeMutex;         // also guards m_pipe
-        HANDLE m_pipe = nullptr;         // non-null only while a client is connected
+        std::mutex write_mutex_;         // also guards pipe_
+        HANDLE pipe_ = nullptr;          // non-null only while a client is connected
     };
 }

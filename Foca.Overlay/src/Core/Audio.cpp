@@ -14,10 +14,10 @@ namespace Foca
 
     bool Audio::Initialize()
     {
-        if (ma_engine_init(nullptr, &engine) != MA_SUCCESS)
+        if (ma_engine_init(nullptr, &engine_) != MA_SUCCESS)
             return false;
 
-        initialized = true;
+        initialized_ = true;
         return true;
     }
 
@@ -25,13 +25,13 @@ namespace Foca
         const std::string& name,
         const std::filesystem::path& path)
     {
-        if (!initialized)
+        if (!initialized_)
             return false;
 
         auto sound = std::make_unique<Sound>();
 
         ma_result result = ma_sound_init_from_file(
-            &engine,
+            &engine_,
             path.string().c_str(),
             MA_SOUND_FLAG_DECODE,
             nullptr,
@@ -43,16 +43,16 @@ namespace Foca
             return false;
 
         sound->loaded = true;
-        sounds.emplace(name, std::move(sound));
+        sounds_.emplace(name, std::move(sound));
 
         return true;
     }
 
     void Audio::Play(const std::string& name)
     {
-        auto it = sounds.find(name);
+        auto it = sounds_.find(name);
 
-        if (it == sounds.end())
+        if (it == sounds_.end())
             return;
 
         ma_sound_seek_to_pcm_frame(
@@ -64,24 +64,24 @@ namespace Foca
 
     void Audio::SetVolume(float volume)
     {
-        if (initialized)
-            ma_engine_set_volume(&engine, volume);
+        if (initialized_)
+            ma_engine_set_volume(&engine_, volume);
     }
 
     void Audio::Shutdown()
     {
-        for (auto& [name, sound] : sounds)
+        for (auto& [name, sound] : sounds_)
         {
             if (sound->loaded)
                 ma_sound_uninit(&sound->sound);
         }
 
-        sounds.clear();
+        sounds_.clear();
 
-        if (initialized)
+        if (initialized_)
         {
-            ma_engine_uninit(&engine);
-            initialized = false;
+            ma_engine_uninit(&engine_);
+            initialized_ = false;
         }
     }
 } // namespace Foca

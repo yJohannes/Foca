@@ -30,8 +30,8 @@ namespace Foca
         void SetVolume(float volume);
 
     private:
-        ma_engine engine{};
-        bool initialized = false;
+        ma_engine engine_{};
+        bool initialized_ = false;
 
         struct Sound
         {
@@ -39,7 +39,7 @@ namespace Foca
             bool loaded = false;
         };
 
-        std::unordered_map<std::string, std::unique_ptr<Sound>> sounds;
+        std::unordered_map<std::string, std::unique_ptr<Sound>> sounds_;
     };
 
 } // namespace Foca
