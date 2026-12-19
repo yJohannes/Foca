@@ -31,6 +31,8 @@ dotnet test tests/Foca.Gui.Tests/Foca.Gui.Tests.csproj
 
 The tests need neither the overlay nor a window, and never touch your real settings.
 
+`ContractTests` checks that the app and the overlay use the same JSON. It reads the samples in `Foca.Contract` in the main repository, and is skipped if you cloned only this one.
+
 ## Where things are
 
 | Folder | Contents |
