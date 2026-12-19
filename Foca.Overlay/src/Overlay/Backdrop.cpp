@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Backdrop.h"
 
-#include "Win32/CompositionApi.h"
+#include "CompositionAPI.h"
 #include "Theme/SystemTheme.h"
 #include "Theme/Mode.h"
 #include "Core/Color.h"
@@ -21,14 +21,14 @@ namespace Foca::Backdrop
 {
     namespace
     {
-        Foca::Win32::AccentState ToAccentState(Material material)
+        Foca::Overlay::AccentState ToAccentState(Material material)
         {
             switch (material)
             {
-            case Material::DwmBlur: return Foca::Win32::AccentState::EnableBlurBehind;
-            case Material::Acrylic: return Foca::Win32::AccentState::EnableAcrylicBlurBehind;
+            case Material::DwmBlur: return Foca::Overlay::AccentState::EnableBlurBehind;
+            case Material::Acrylic: return Foca::Overlay::AccentState::EnableAcrylicBlurBehind;
             case Material::Opaque:
-            default:                return Foca::Win32::AccentState::Disabled;
+            default:                return Foca::Overlay::AccentState::Disabled;
             }
         }
     }
@@ -63,7 +63,7 @@ namespace Foca::Backdrop
         MARGINS margins{ 0, 0, 0, 0 };
         ::DwmExtendFrameIntoClientArea(hwnd, &margins);
 
-        Foca::Win32::CompositionApi::SetAccentPolicy(
+        Foca::Overlay::CompositionApi::SetAccentPolicy(
             hwnd,
             ToAccentState(options.material),
             options.TintColor(),
