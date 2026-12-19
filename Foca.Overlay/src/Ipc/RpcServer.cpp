@@ -137,7 +137,11 @@ namespace Foca::Ipc
                 FOCA_LOG_INFO("Client session ended.");
             }
 
-            ::DisconnectNamedPipe(pipe);
+            // Disconnecting discards what the client hasn't read yet. When stopping, only close
+            // the pipe, so the client still gets the last message.
+            if (running_)
+                ::DisconnectNamedPipe(pipe);
+
             ::CloseHandle(pipe);
         }
 

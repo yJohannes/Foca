@@ -30,8 +30,8 @@ public sealed class OverlayControllerTests : IAsyncLifetime
         var clientConnected = _pipe.WaitForConnectionAsync();
 
         var connection = new OverlayConnection(pipeName);
-        connection.Start();
         _controller = new OverlayController(connection, Settings);
+        connection.Start();
 
         await clientConnected.WaitAsync(TimeSpan.FromSeconds(10));
         var rpc = new JsonRpc(new HeaderDelimitedMessageHandler(_pipe, new SystemTextJsonFormatter()));

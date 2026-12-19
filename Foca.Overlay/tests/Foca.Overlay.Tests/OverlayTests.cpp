@@ -161,6 +161,27 @@ TEST_F(OverlayTest, TheGuiCanCloseTheOverlay)
     EXPECT_EQ(gui.Call("settings.apply", LanguagePatch("fi-FI")).at("result"), false);
 }
 
+TEST_F(OverlayTest, TheGuiIsToldWhenFocaQuits)
+{
+    const Json expected = Foca::Tests::Contract::Read("rpc.json").at("notifications").at(1);
+
+    rpc_.NotifyQuit(); // Nobody is connected, which must not matter.
+
+    RunWith([&](Client& gui)
+    {
+        gui.Call("ping"); // The session has started once this returns.
+        rpc_.NotifyQuit();
+
+        // layers.changed can come first, if a window opens during the test.
+        Json message;
+        do message = gui.Receive();
+        while (message.at("method") == "layers.changed");
+
+        EXPECT_EQ(message.at("method"), expected.at("method"));
+        EXPECT_EQ(message.at("params"), expected.at("params"));
+    });
+}
+
 TEST_F(OverlayTest, NewLayerWithoutAWindowReturnsNull)
 {
     RunWith([](Client& gui)

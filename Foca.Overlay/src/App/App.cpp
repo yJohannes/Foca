@@ -179,6 +179,7 @@ namespace Foca
 
     void App::RequestQuit()
     {
+        overlay_rpc_.NotifyQuit();
         ::PostThreadMessageW(main_thread_id_, WM_QUIT, 0, 0);
     }
 }

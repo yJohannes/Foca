@@ -88,6 +88,20 @@ TEST_F(RpcServerTest, NotifiesTheConnectedClientOnly)
     EXPECT_FALSE(message.contains("id"));
 }
 
+TEST_F(RpcServerTest, AClientCanReadTheLastMessageAfterTheServerStopped)
+{
+    server_.Register("ping", [](const Json&) { return "pong"; });
+    server_.Start();
+    Client client(name_);
+    client.Call("ping");
+
+    EXPECT_TRUE(server_.Notify("app.quit", Json::array()));
+    server_.Stop();
+
+    EXPECT_EQ(client.Receive().at("method"), "app.quit");
+    EXPECT_THROW(client.Receive(), std::runtime_error) << "The pipe is closed.";
+}
+
 // OverlayWindow destroys what the handlers use right after Stop().
 TEST_F(RpcServerTest, StopWaitsForARunningMethod)
 {

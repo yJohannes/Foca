@@ -144,12 +144,20 @@ public class ContractTests
         await Until(() => overlay.Calls.Count(call => call["method"]!.GetValue<string>() == "settings.apply") > 0);
         Assert.Equal(expected, overlay.Calls.Select(Call).Distinct().Order());
 
-        // There is only one notification. A new one needs its own check.
-        await overlay.SendAsync(Assert.Single(rpc["notifications"]!.AsArray())!);
+        // A new notification needs its own check.
+        var notifications = rpc["notifications"]!.AsArray();
+        Assert.Equal(2, notifications.Count);
+
+        await overlay.SendAsync(notifications[0]!);
         await Until(() => layers.Current?.Rev == 6);
         Assert.Equal(0, layers.Current.FocusedWindowHwnd);
         Assert.Null(layers.Current.FocusedLayerId);
         Assert.Empty(layers.Current.Layers);
+
+        var quit = new TaskCompletionSource();
+        controller.QuitRequested += quit.SetResult;
+        await overlay.SendAsync(notifications[1]!);
+        await quit.Task.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     private static async Task Until(Func<bool> condition)

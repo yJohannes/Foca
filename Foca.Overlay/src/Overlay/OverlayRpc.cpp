@@ -60,6 +60,11 @@ namespace Foca::Overlay
         window_manager_.SetLayersChangedCallback(nullptr);
     }
 
+    void OverlayRpc::NotifyQuit()
+    {
+        server_.Notify("app.quit", Json::array());
+    }
+
     void OverlayRpc::RegisterMethods()
     {
         server_.Register("ping", [](const Json&) { return "pong"; });

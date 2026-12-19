@@ -55,6 +55,7 @@ public sealed partial class MainWindow : Window, IThemeService
 
         var overlay = ServiceLocator.OverlayController;
         overlay.ConnectionChanged += OnOverlayConnectionChanged;
+        overlay.QuitRequested += () => DispatcherQueue.TryEnqueue(SaveAndClose);
         SetFocaRunToggleButtonState(overlay.IsConnected);
 
         // The button text is set from code, so the localizer doesn't update it.
@@ -93,7 +94,7 @@ public sealed partial class MainWindow : Window, IThemeService
         AppWindow.Closing += AppWindow_Closing;
     }
 
-    private async void AppWindow_Closing(
+    private void AppWindow_Closing(
         AppWindow sender,
         AppWindowClosingEventArgs args)
     {
@@ -104,7 +105,12 @@ public sealed partial class MainWindow : Window, IThemeService
         // Hold the window open until the async shutdown work is done,
         // otherwise the process can exit mid-save.
         args.Cancel = true;
+        SaveAndClose();
+    }
 
+    /// <summary>Finishes the shutdown work, then closes the window and with it the app.</summary>
+    private async void SaveAndClose()
+    {
         // Ignore repeated close requests while shutdown is already running.
         if (_isAppWindowClosing)
             return;

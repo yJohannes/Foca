@@ -38,7 +38,7 @@ namespace Foca
         void SetupAudio();
         void SetupTray();
         void OpenSettings();
-        void RequestQuit();
+        void RequestQuit(); // Closes the GUI too.
         int RunMessageLoop();
 
         HINSTANCE hinstance_;

@@ -39,6 +39,10 @@ namespace Foca::Overlay
         /// the window event thread uses this object.
         void Stop();
 
+        /// Tells the GUI that the user quit all of Foca, so it closes too.
+        /// Call it from any thread, before Stop(). Does nothing if the GUI isn't running.
+        void NotifyQuit();
+
     private:
         using Json = Foca::Ipc::RpcServer::Json;
 

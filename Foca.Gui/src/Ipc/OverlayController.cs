@@ -5,6 +5,8 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
+using StreamJsonRpc;
+
 using Foca.Core;
 using Foca.Helpers;
 using Foca.Settings;
@@ -23,8 +25,9 @@ namespace Foca.Ipc;
 ///   layers.move_window(hwnd, layerId)   -> true/false
 ///   layers.new_layer(hwnd)              -> layer id
 ///   layers.break_layer(null, layerId)   -> true/false
-/// Pushed by the overlay (notification):
+/// Pushed by the overlay (notifications):
 ///   layers.changed(LayerSnapshot)
+///   app.quit()                          the user quit all of Foca from the tray icon
 /// </summary>
 public sealed class OverlayController : ILayerCommands, IAsyncDisposable
 {
@@ -35,6 +38,7 @@ public sealed class OverlayController : ILayerCommands, IAsyncDisposable
     {
         _connection = connection;
         _settings = settings;
+        _connection.AddTarget(new QuitNotification(this));
         _settings.Changed += OnSettingsChanged;
     }
 
@@ -44,6 +48,16 @@ public sealed class OverlayController : ILayerCommands, IAsyncDisposable
     {
         add => _connection.ConnectionChanged += value;
         remove => _connection.ConnectionChanged -= value;
+    }
+
+    /// <summary>Raised on a thread-pool thread when the user quits all of Foca from the overlay's tray icon.</summary>
+    public event Action? QuitRequested;
+
+    // Separate, because StreamJsonRpc inspects every public member of a registered target.
+    private sealed class QuitNotification(OverlayController owner)
+    {
+        [JsonRpcMethod("app.quit")]
+        public void OnQuit() => owner.QuitRequested?.Invoke();
     }
 
     // ------------------------------------------------------------------
