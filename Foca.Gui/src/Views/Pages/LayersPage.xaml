@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Foca.Views.Pages.LayersPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Foca.Views.Pages"
+    xmlns:models="using:Foca.Models"
+    xmlns:foca="using:Foca.Views.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    xmlns:l="using:WinUI3Localizer"
+    NavigationCacheMode="Disabled">
+
+    <Page.Resources>
+
+        <!-- Keyboard key look for the help flyout -->
+        <Style x:Key="KeyCapStyle" TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1,1,1,2" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="MinWidth" Value="28" />
+        </Style>
+
+        <!-- A window, in the pool or in a layer -->
+        <DataTemplate x:Key="WindowTemplate" x:DataType="models:WindowItem">
+            <foca:WindowCard
+                Window="{x:Bind}"
+                Tag="{x:Bind}"
+                CanDrag="True"
+                DragStarting="Card_DragStarting"
+                DropCompleted="Card_DropCompleted" />
+        </DataTemplate>
+
+        <!-- One user layer -->
+        <DataTemplate x:Key="LayerTemplate" x:DataType="models:LayerItem">
+            <Border
+                Tag="{x:Bind}"
+                AllowDrop="True"
+                DragEnter="Layer_DragEnter"
+                DragOver="Layer_DragOver"
+                DragLeave="Layer_DragLeave"
+                Drop="Layer_Drop"
+                PointerEntered="Layer_PointerEntered"
+                PointerExited="Layer_PointerExited"
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="10,8,10,10">
+
+                <Grid>
+                    <StackPanel Spacing="8">
+
+                        <Grid MinHeight="28">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="10"
+                                VerticalAlignment="Center">
+                                <TextBlock
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    VerticalAlignment="Center"
+                                    Text="{x:Bind local:LayersPage.FormatLayerName(Number), Mode=OneWay}" />
+                                <Rectangle
+                                    Width="1"
+                                    Height="14"
+                                    VerticalAlignment="Center"
+                                    Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                <TextBlock
+                                    FontSize="13"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="{x:Bind local:LayersPage.FormatWindowCount(WindowCount), Mode=OneWay}" />
+                            </StackPanel>
+
+                            <!-- Delete: only while hovering the layer -->
+                            <Button
+                                Grid.Column="1"
+                                Tag="{x:Bind}"
+                                Click="DeleteLayer_Click"
+                                Visibility="{x:Bind IsHovered, Mode=OneWay}"
+                                Padding="6"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                ToolTipService.ToolTip="{x:Bind local:LayersPage.DeleteTooltip}">
+                                <FontIcon Glyph="&#xE711;" FontSize="12" />
+                            </Button>
+                        </Grid>
+
+                        <ItemsRepeater
+                            ItemsSource="{x:Bind Windows}"
+                            ItemTemplate="{StaticResource WindowTemplate}">
+                            <ItemsRepeater.Layout>
+                                <UniformGridLayout
+                                    MinItemWidth="190"
+                                    MinRowSpacing="6"
+                                    MinColumnSpacing="6"
+                                    ItemsStretch="Fill" />
+                            </ItemsRepeater.Layout>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <!-- Drop highlight -->
+                    <Border
+                        Visibility="{x:Bind IsDropTarget, Mode=OneWay}"
+                        IsHitTestVisible="False"
+                        BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                        Background="{ThemeResource AccentFillColorSecondaryBrush}"
+                        BorderThickness="2"
+                        Opacity="0.25"
+                        CornerRadius="8"
+                        Margin="-10,-8,-10,-10" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+    </Page.Resources>
+
+    <ScrollViewer
+        x:Name="RootScrollViewer"
+        VerticalScrollBarVisibility="Auto"
+        HorizontalContentAlignment="Center"
+        AllowDrop="True"
+        DragOver="RootScrollViewer_DragOver">
+
+        <Grid>
+
+            <StackPanel
+                Spacing="8"
+                Margin="20,24"
+                MaxWidth="1000">
+
+                <InfoBar
+                    l:Uids.Uid="/LayersPage/OfflineBar"
+                    Severity="Informational"
+                    IsOpen="{x:Bind ViewModel.IsOffline, Mode=OneWay}"
+                    IsClosable="False" />
+
+                <!-- Title row with the "How it works" help flyout -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock
+                        l:Uids.Uid="/LayersPage/PageHeader"
+                        Style="{StaticResource FocaTitleTextBlockStyle}" />
+
+                    <Button Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon Glyph="&#xE897;" FontSize="14" />
+                            <TextBlock l:Uids.Uid="/LayersPage/HowItWorksButton" />
+                        </StackPanel>
+
+                        <Button.Flyout>
+                            <Flyout Placement="BottomEdgeAlignedRight">
+                                <StackPanel Width="360" Spacing="14">
+
+                                    <TextBlock
+                                        l:Uids.Uid="/LayersPage/IntroText"
+                                        TextWrapping="Wrap" />
+
+                                    <StackPanel Spacing="6">
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/AddRemoveTipTitle"
+                                            FontWeight="SemiBold" />
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Border Style="{StaticResource KeyCapStyle}">
+                                                <TextBlock Text="Ctrl" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="+" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource KeyCapStyle}">
+                                                <TextBlock Text="Shift" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="+" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource KeyCapStyle}">
+                                                <TextBlock l:Uids.Uid="/LayersPage/KeyLeftClick" HorizontalAlignment="Center" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/AddRemoveTipBody"
+                                            TextWrapping="Wrap"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="6">
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/SplitTipTitle"
+                                            FontWeight="SemiBold" />
+                                        <Border Style="{StaticResource KeyCapStyle}" HorizontalAlignment="Left">
+                                            <TextBlock l:Uids.Uid="/LayersPage/KeyRightClick" HorizontalAlignment="Center" />
+                                        </Border>
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/SplitTipBody"
+                                            TextWrapping="Wrap"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
+
+                <!-- Pool of running apps -->
+                <TextBlock
+                    l:Uids.Uid="/LayersPage/PoolHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}"
+                    Margin="0,8,0,0" />
+
+                <TextBlock
+                    l:Uids.Uid="/LayersPage/PoolHint"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="Wrap" />
+
+                <Border
+                    AllowDrop="True"
+                    DragEnter="Pool_DragEnter"
+                    DragOver="Pool_DragOver"
+                    DragLeave="Pool_DragLeave"
+                    Drop="Pool_Drop"
+                    MinHeight="64"
+                    Padding="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+
+                    <Grid>
+                        <ScrollViewer
+                            MaxHeight="300"
+                            VerticalScrollBarVisibility="Auto">
+                            <ItemsRepeater
+                                ItemsSource="{x:Bind ViewModel.Pool}"
+                                ItemTemplate="{StaticResource WindowTemplate}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout
+                                        MinItemWidth="190"
+                                        MinRowSpacing="6"
+                                        MinColumnSpacing="6"
+                                        ItemsStretch="Fill" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </ScrollViewer>
+
+                        <TextBlock
+                            l:Uids.Uid="/LayersPage/PoolEmpty"
+                            Visibility="{x:Bind ViewModel.IsPoolEmpty, Mode=OneWay}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            IsHitTestVisible="False"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                        <Border
+                            Visibility="{x:Bind ViewModel.IsPoolDropTarget, Mode=OneWay}"
+                            IsHitTestVisible="False"
+                            BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                            Background="{ThemeResource AccentFillColorSecondaryBrush}"
+                            BorderThickness="2"
+                            Opacity="0.25"
+                            CornerRadius="8"
+                            Margin="-8" />
+                    </Grid>
+                </Border>
+
+                <!-- Drop zone: start a new layer -->
+                <Grid
+                    Height="48"
+                    AllowDrop="True"
+                    Background="Transparent"
+                    DragEnter="NewLayer_DragEnter"
+                    DragOver="NewLayer_DragOver"
+                    DragLeave="NewLayer_DragLeave"
+                    Drop="NewLayer_Drop">
+
+                    <Rectangle
+                        RadiusX="8"
+                        RadiusY="8"
+                        Stroke="{ThemeResource ControlStrokeColorSecondaryBrush}"
+                        StrokeThickness="1"
+                        StrokeDashArray="4,4" />
+
+                    <Rectangle
+                        Visibility="{x:Bind ViewModel.IsNewLayerDropTarget, Mode=OneWay}"
+                        RadiusX="8"
+                        RadiusY="8"
+                        Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                        Fill="{ThemeResource AccentFillColorSecondaryBrush}"
+                        StrokeThickness="2"
+                        Opacity="0.25" />
+
+                    <StackPanel
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False">
+                        <FontIcon Glyph="&#xE710;" FontSize="14" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock
+                            l:Uids.Uid="/LayersPage/NewLayerZone"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- User layers -->
+                <TextBlock
+                    l:Uids.Uid="/LayersPage/LayersHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}"
+                    Margin="0,8,0,0" />
+
+                <TextBlock
+                    l:Uids.Uid="/LayersPage/NoLayers"
+                    Visibility="{x:Bind ViewModel.HasNoLayers, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+
+                <ItemsRepeater
+                    ItemsSource="{x:Bind ViewModel.Layers}"
+                    ItemTemplate="{StaticResource LayerTemplate}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Spacing="8" />
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
+
+            </StackPanel>
+
+        </Grid>
+
+    </ScrollViewer>
+</Page>

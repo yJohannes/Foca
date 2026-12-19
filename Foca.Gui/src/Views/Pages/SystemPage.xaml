@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Foca.Views.Pages.SystemPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:foca="using:Foca.Views.Controls"
+    xmlns:converters="using:Foca.Views.Converters"
+    xmlns:l="using:WinUI3Localizer"
+    mc:Ignorable="d"
+    NavigationCacheMode="Disabled">
+
+    <Page.Resources>
+        <converters:EnumToStringConverter x:Key="EnumToString"/>
+    </Page.Resources>
+
+    <ScrollViewer
+        HorizontalContentAlignment="Center"
+        VerticalScrollBarVisibility="Auto">
+
+        <Grid>
+
+            <StackPanel Spacing="2"
+                    Margin="20, 24"
+                    MaxWidth="1000">
+
+                <TextBlock
+                    l:Uids.Uid="/SystemPage/PageHeader"
+
+                    Style="{StaticResource FocaTitleTextBlockStyle}" />
+
+                <TextBlock
+                    l:Uids.Uid="/SystemPage/HotkeysHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+                <controls:SettingsExpander
+                        l:Uids.Uid="/SystemPage/HotkeysExpander"
+                        VerticalAlignment="Top"
+                        IsEnabled="True"
+                        IsExpanded="True">
+                    
+                    <controls:SettingsExpander.HeaderIcon>
+                        <FontIcon Glyph="&#xF73D;" />
+                    </controls:SettingsExpander.HeaderIcon>
+
+                    <controls:SettingsExpander.Items>
+
+                        <controls:SettingsCard
+                            l:Uids.Uid="/SystemPage/ToggleOverlayCard">
+
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xED1A;" />
+                            </controls:SettingsCard.HeaderIcon>
+
+                            <foca:HotkeyPicker x:Name="VisibilityHotkeyPicker"
+                                Width="200"
+                                Hotkey="{x:Bind ViewModel.ToggleOverlayHotkey, Mode=TwoWay}"/>
+
+                        </controls:SettingsCard>
+
+                        <controls:SettingsCard
+                            l:Uids.Uid="/SystemPage/QuitOverlayCard">
+
+                            <controls:SettingsCard.HeaderIcon>
+                                <SymbolIcon Symbol="Cancel" />
+                            </controls:SettingsCard.HeaderIcon>
+
+                            <foca:HotkeyPicker x:Name="QuitHotkeyPicker"
+                                Width="200"
+                                Hotkey="{x:Bind ViewModel.QuitHotkey, Mode=TwoWay}"/>
+
+                        </controls:SettingsCard>
+
+                    </controls:SettingsExpander.Items>
+                    
+                </controls:SettingsExpander>
+
+                <TextBlock
+                    l:Uids.Uid="/SystemPage/AppearanceAndBehaviorHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+                
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/LanguageCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <SymbolIcon Symbol="Globe" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ComboBox Header=""
+                              PlaceholderText=""
+                              Width="150"
+                              SelectedValuePath="Tag"
+                              SelectedValue="{x:Bind ViewModel.Language, Mode=TwoWay}">
+
+                        <ComboBoxItem
+                            Tag="system"
+                            l:Uids.Uid="/SystemPage/LanguageSystem">
+                        </ComboBoxItem>
+
+                        <ComboBoxItem Tag="en-US">
+                            English (US)
+                        </ComboBoxItem>
+
+                        <ComboBoxItem Tag="fi-FI">
+                            suomi
+                        </ComboBoxItem>
+                    </ComboBox>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/AppThemeCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE790;"/>
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <foca:ToggleButtonRow
+                        x:Name="AppThemeButtons"
+                        SelectedValue="{x:Bind ViewModel.Theme, Mode=TwoWay, Converter={StaticResource EnumToString}}">
+
+                        <ToggleButton l:Uids.Uid="/SystemPage/SystemButton" Tag="System"/>
+                        <ToggleButton l:Uids.Uid="/SystemPage/LightButton" Tag="Light"/>
+                        <ToggleButton l:Uids.Uid="/SystemPage/DarkButton" Tag="Dark"/>
+
+                    </foca:ToggleButtonRow>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/LaunchOnStartUpCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xF71C;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <controls:SettingsCard.Description>
+                        <TextBlock TextWrapping="Wrap">
+                            
+                            <Run 
+                                l:Uids.Uid="/SystemPage/LaunchOnStartUpDescription"
+                                Text="Start the overlay minimized to the tray when you log in to Windows. If this isn't working correctly, see" />
+                            
+                                <Hyperlink
+                                    Click="StartupAppsHyperlink_Click">
+                                
+                                    <Run
+                                        l:Uids.Uid="/SystemPage/StartupAppsLink"
+                                        Text="Startup Apps" />
+                                
+                                </Hyperlink>
+                            
+                            <Run
+                                l:Uids.Uid="/SystemPage/LaunchOnStartUpDescriptionEnd"
+                                Text="to enable or disable it." />
+                        
+                        </TextBlock>
+                    </controls:SettingsCard.Description>
+
+                    <ToggleSwitch OnContent=""
+                                  OffContent=""
+                                  IsOn="{x:Bind ViewModel.LaunchOnStartup, Mode=TwoWay}"
+                                  IsEnabled="{x:Bind ViewModel.CanChangeLaunchOnStartup, Mode=OneWay}"/>
+
+                </controls:SettingsCard>
+
+
+                <controls:SettingsCard
+                    Header="Send anonymous usage data"
+                    Description="Help improve the app by sending anonymous diagnostics (crashes, app version, Windows version, and feature usage). No personal information is collected."
+                    Visibility="Collapsed">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xEBE8;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ToggleSwitch x:Name="SendAnonymousDataSwitch"
+                                  OnContent=""
+                                  OffContent=""/>
+
+                </controls:SettingsCard>
+
+                <TextBlock
+                    l:Uids.Uid="/SystemPage/UpdatesHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/AutoCheckUpdatesCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE895;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <!-- Not implemented yet. -->
+                    <ToggleSwitch OnContent=""
+                                  OffContent=""/>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/AutoInstallUpdatesCard"
+                    Description="">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE930;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <!-- Not implemented yet. -->
+                    <ToggleSwitch OnContent=""
+                                  OffContent=""/>
+
+                </controls:SettingsCard>
+
+                <TextBlock
+                    l:Uids.Uid="/SystemPage/BackupRestoreHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
+
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/BackupRestoreCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE777;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+
+                        <Button
+                            l:Uids.Uid="/SystemPage/ExportSettingsButton"
+                            Command="{x:Bind ViewModel.ExportCommand}"/>
+
+                        <Button
+                            l:Uids.Uid="/SystemPage/ImportSettingsButton"
+                            Command="{x:Bind ViewModel.ImportCommand}"/>
+
+                    </StackPanel>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/ResetSettingsCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE7A7;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <Button
+                        l:Uids.Uid="/SystemPage/ResetSettingsButton"
+                        Command="{x:Bind ViewModel.ResetCommand}"/>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/OpenDataFolderCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE838;" />
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <Button
+                        l:Uids.Uid="/SystemPage/OpenDataFolderButton"
+                        Command="{x:Bind ViewModel.OpenDataFolderCommand}"/>
+
+                </controls:SettingsCard>
+
+
+            </StackPanel>
+
+        </Grid>
+
+    </ScrollViewer>
+    
+</Page>

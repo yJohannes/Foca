@@ -1,6 +1,6 @@
-[submodule "Foca.Gui"]
-	path = Foca.Gui
-	url = https://github.com/yJohannes/Foca.Gui.git
-[submodule "Foca.Overlay"]
-	path = Foca.Overlay
-	url = https://github.com/yJohannes/Foca.Overlay.git
+[submodule "Foca.Overlay/external/spdlog"]
+	path = Foca.Overlay/external/spdlog
+	url = https://github.com/gabime/spdlog.git
+[submodule "Foca.Overlay/external/googletest"]
+	path = Foca.Overlay/external/googletest
+	url = https://github.com/google/googletest.git

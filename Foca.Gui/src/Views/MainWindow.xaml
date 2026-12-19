@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="Foca.Views.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:l="using:WinUI3Localizer"
+    mc:Ignorable="d"
+    Title="Foca">
+
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+        <!-- <MicaBackdrop Kind="BaseAlt" /> -->
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="Root"
+          Background="{ThemeResource LayerFillColorDefaultBrush}">
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Custom Title Bar -->
+        <Grid x:Name="TitleBarGrid"
+              Padding="5,0,0,0"
+              Grid.Row="0"
+              Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Button
+                x:Name="FocaRunToggleButton"
+                Grid.Column="0"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Left"
+                Padding="10,8"
+                Background="Transparent"
+                BorderThickness="0"
+                Click="FocaRunToggleButton_Click">
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="12">
+                    <FontIcon
+                        x:Name="FocaRunToggleButtonIcon"
+                        Glyph="&#xE768;"
+                        Foreground="LimeGreen"/>
+
+                    <TextBlock
+                        x:Name="FocaRunToggleButtonText"
+
+
+                        VerticalAlignment="Center"/>
+                </StackPanel>
+
+            </Button>
+
+            <!-- App Title -->
+            <TextBlock x:Name="AppTitleBar"
+                Grid.Column="1"
+                Text="Foca"
+                TextAlignment="Center"
+                Margin="16,0,0,0"
+                VerticalAlignment="Center"
+                FontWeight="SemiBold"
+                FontSize="14" />
+
+            <!-- Reserved for future toolbar buttons -->
+            <Grid Grid.Column="2" Width="120"/>
+
+        </Grid>
+
+        <StackPanel
+            Grid.Row="1"
+            Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+
+            <NavigationView
+                x:Name="MainNavigationView"
+                PaneDisplayMode="Top"
+                SelectedItem="{x:Bind HomeItem}"
+                IsSettingsVisible="False"
+                IsBackEnabled="True"
+                IsBackButtonVisible="Visible"
+                BackRequested="MainNavigationView_BackRequested"
+                SelectionChanged="MainNavigationView_SelectionChanged">
+
+                <NavigationView.MenuItems>
+
+                    <NavigationViewItem
+                        l:Uids.Uid="/MainWindow/NavItemHome"
+                        x:Name="HomeItem"
+                        Tag="Foca.Views.Pages.HomePage">
+                        <NavigationViewItem.Icon>
+                            <FontIcon Glyph="&#xE80F;"/>
+                        </NavigationViewItem.Icon>
+                    </NavigationViewItem>
+
+                    <NavigationViewItem
+                        l:Uids.Uid="/MainWindow/NavItemOverlay"
+                        x:Name="OverlayItem"
+                        Tag="Foca.Views.Pages.OverlayPage">
+                        <NavigationViewItem.Icon>
+                            <FontIcon Glyph="&#xE7C4;"/>
+                        </NavigationViewItem.Icon>
+                    </NavigationViewItem>
+
+                    <NavigationViewItem
+                        l:Uids.Uid="/MainWindow/NavItemLayers"
+                        x:Name="LayersItem"
+                        Tag="Foca.Views.Pages.LayersPage">
+                        <NavigationViewItem.Icon>
+                            <FontIcon Glyph="&#xF156;"/>
+                        </NavigationViewItem.Icon>
+                    </NavigationViewItem>
+
+                    <NavigationViewItem
+                        l:Uids.Uid="/MainWindow/NavItemSystem"
+                        x:Name="SystemItem"
+                        Tag="Foca.Views.Pages.SystemPage">
+                        <NavigationViewItem.Icon>
+                            <SymbolIcon Symbol="Setting"/>
+                        </NavigationViewItem.Icon>
+                    </NavigationViewItem>
+
+                    <NavigationViewItem
+                        l:Uids.Uid="/MainWindow/NavItemAbout"
+                        x:Name="AboutItem"
+                        Content="About"
+                        Visibility="Collapsed"
+                        Tag="Foca.Views.Pages.AboutPage">
+                        <NavigationViewItem.Icon>
+                            <FontIcon Glyph="&#xE946;" />
+                        </NavigationViewItem.Icon>
+                    </NavigationViewItem>
+                </NavigationView.MenuItems>
+
+            </NavigationView>
+
+        </StackPanel>
+
+        <!-- Page Content -->
+        <Frame
+            x:Name="PageHost"
+            Grid.Row="2"
+            HorizontalContentAlignment="Stretch"
+            VerticalContentAlignment="Stretch"
+            Navigated="PageHost_Navigated">
+        </Frame>
+
+    </Grid>
+
+</Window>
