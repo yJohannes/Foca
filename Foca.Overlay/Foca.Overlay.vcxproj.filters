@@ -149,6 +149,9 @@
     <ClInclude Include="src\Settings\SettingsSync.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\Settings\JsonReader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="src\Theme\Mode.h">
       <Filter>Header Files</Filter>
     </ClInclude>
