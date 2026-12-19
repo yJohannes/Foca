@@ -222,7 +222,7 @@ namespace Foca::Windowing
         if (!moved)
         {
             FOCA_LOG_WARN(
-                "MoveWindowToExistingLayer: Layer {} no longer exists. HWND={:#x}",
+                "MoveWindowToExistingLayer: The window or layer {} no longer exists. HWND={:#x}",
                 target_layer_id,
                 reinterpret_cast<std::uintptr_t>(hwnd));
         }

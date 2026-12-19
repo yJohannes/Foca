@@ -42,7 +42,7 @@ namespace Foca::Windowing
 
         /// @brief Moves hwnd into an existing layer. Erases hwnd's old layer
         /// if it becomes empty.
-        /// @return false if the target layer does not exist.
+        /// @return false if hwnd is unknown or the target layer does not exist.
         bool MoveToLayer(HWND hwnd, LayerId target_layer_id);
 
         /// @brief Moves every window of the source layer into the destination

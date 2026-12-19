@@ -39,7 +39,12 @@ namespace Foca::Windowing
         if (target_it == layer_windows_.end())
             return false;
 
-        if (LayerOf(hwnd) == target_layer_id)
+        const auto current_layer_id = LayerOf(hwnd);
+
+        if (!current_layer_id)
+            return false;
+
+        if (current_layer_id == target_layer_id)
             return true;
 
         // Erasing another layer does not invalidate target_it.

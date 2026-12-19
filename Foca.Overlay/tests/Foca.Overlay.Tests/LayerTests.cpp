@@ -77,6 +77,11 @@ TEST(LayerModel, UnknownWindowsAndLayersAreReported)
     EXPECT_FALSE(model.RemoveWindow(B));
     EXPECT_FALSE(model.MoveToLayer(A, a + 1));
     EXPECT_EQ(model.LayerOf(A), a) << "A failed move must not remove the window.";
+
+    // For example a window that closed just before the GUI moved it.
+    EXPECT_FALSE(model.MoveToLayer(B, a));
+    EXPECT_FALSE(model.ContainsWindow(B));
+    EXPECT_EQ(model.WindowsOf(a)->size(), 1u);
 }
 
 
