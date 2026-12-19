@@ -30,6 +30,7 @@ namespace Foca::Input
 
         /// Starts listening to mouse clicks. The calling thread must run a message loop.
         void Start();
+        void Stop();
 
         bool HandleMouseInput(const MouseEvent& event);
 

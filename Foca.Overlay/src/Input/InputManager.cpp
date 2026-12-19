@@ -27,6 +27,11 @@ namespace Foca::Input
 
     InputManager::~InputManager()
     {
+        Stop();
+    }
+
+    void InputManager::Stop()
+    {
         mouse_hook_.Stop();
     }
 
