@@ -65,7 +65,7 @@ namespace Foca::Windowing
         /// @brief For tests: inject a fake window system.
         explicit WindowManager(std::unique_ptr<IWindowSystem> window_system);
 
-        /// Set once, before Initialize(). Called WITHOUT mutex_ held, on whichever thread caused the change.
+        /// Can be set at any time. Called WITHOUT mutex_ held, on whichever thread caused the change.
         void SetLayersChangedCallback(LayersChangedCallback callback);
 
         void Initialize(HWND overlay_hwnd);

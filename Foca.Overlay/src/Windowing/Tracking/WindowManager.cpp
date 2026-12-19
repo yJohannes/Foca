@@ -27,6 +27,7 @@ namespace Foca::Windowing
 
     void WindowManager::SetLayersChangedCallback(LayersChangedCallback callback)
     {
+        std::lock_guard lock(mutex_);
         on_layers_changed_ = std::move(callback);
     }
 
@@ -517,8 +518,15 @@ namespace Foca::Windowing
     {
         FOCA_LOG_INFO("NotifyLayersChanged fired");
 
-        if (on_layers_changed_)
-            on_layers_changed_();
+        LayersChangedCallback callback;
+        {
+            std::lock_guard lock(mutex_);
+            callback = on_layers_changed_;
+        }
+
+        // Called without the lock: the callback reads the layers.
+        if (callback)
+            callback();
     }
 
 

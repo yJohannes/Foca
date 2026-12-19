@@ -2,12 +2,15 @@
 
 #include <Windows.h>
 
+#include <atomic>
 #include <cstddef>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include "Input/InputManager.h"
 #include "Settings/AppSettings.h"
+#include "Settings/SettingsPatch.h"
 #include "Ipc/RpcServer.h"
 
 
@@ -46,14 +49,17 @@ namespace Foca::Overlay
         void RegisterRpcMethods();
         void PublishLayers();
         Foca::Ipc::RpcServer::Json BuildLayersSnapshot();
-        bool ApplySettingsPatch(const std::string& json);   // the old settings half of HandlePipeMessage
+
+        bool QueueSettingsPatch(Foca::Settings::SettingsPatch patch); // any thread
+        void ApplyQueuedSettingsPatches();                            // window thread only
 
     private:
-        HWND          hwnd_ = nullptr;
+        std::atomic<HWND> hwnd_ = nullptr; // set by the window thread, also read by the pipe thread
         HINSTANCE     hinstance_ = nullptr;
 
         static constexpr UINT WM_TRAYICON = WM_APP + 1;
         static constexpr UINT WM_HOTKEY_CHANGED = WM_APP + 10;
+        static constexpr UINT WM_SETTINGS_PATCH_QUEUED = WM_APP + 11;
         NOTIFYICONDATA nid_{};
 
         static constexpr const wchar_t* class_name_ = L"Foca.Overlay.Class";
@@ -61,7 +67,11 @@ namespace Foca::Overlay
         static constexpr int toggle_overlay_hotkey_id_ = 2;
 
         std::filesystem::path settings_path_;
-        Foca::Settings::AppSettings settings_;
+        Foca::Settings::AppSettings settings_; // window thread only, so it needs no lock
+
+        // Changes from the pipe thread, waiting for the window thread.
+        std::mutex queued_patches_mutex_;
+        std::vector<Foca::Settings::SettingsPatch> queued_patches_;
 
         Foca::Input::InputManager input_manager_;
 

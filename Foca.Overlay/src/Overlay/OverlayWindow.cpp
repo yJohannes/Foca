@@ -261,6 +261,10 @@ namespace Foca::Overlay
             RegisterHotkeys();
             return 0;
 
+        case WM_SETTINGS_PATCH_QUEUED:
+            ApplyQueuedSettingsPatches();
+            return 0;
+
         case WM_SETTINGCHANGE: // React live if the user flips Windows between light/dark mode.
         {
             auto setting = reinterpret_cast<LPCWSTR>(lParam);
@@ -463,7 +467,9 @@ namespace Foca::Overlay
         // Replaces "CLOSE".
         rpc_.Register("overlay.close", [this](const Json&)
         {
-            if (!::PostMessageW(hwnd_, WM_CLOSE, 0, 0))
+            const HWND hwnd = hwnd_;
+
+            if (!hwnd || !::PostMessageW(hwnd, WM_CLOSE, 0, 0))
             {
                 FOCA_LOG_ERROR("Failed to post WM_CLOSE.");
                 return false;
@@ -471,12 +477,13 @@ namespace Foca::Overlay
             return true;   // the reply is sent before the window closes, since WM_CLOSE is only posted
         });
 
-        // Replaces the settings-patch path. The patch arrives as params[0].
+        // The patch arrives as params[0]. True means it was accepted: the window thread applies it
+        // right after, so this thread never waits for the window.
         rpc_.Register("settings.apply", [this](const Json& params)
         {
             try
             {
-                return ApplySettingsPatch(params.at(0).dump());
+                return QueueSettingsPatch(Foca::Settings::SettingsSync::Parse(params.at(0).dump()));
             }
             catch (const std::exception& e)
             {
@@ -592,43 +599,73 @@ namespace Foca::Overlay
     }
 
 
-    bool OverlayWindow::ApplySettingsPatch(const std::string& message)
+    bool OverlayWindow::QueueSettingsPatch(Foca::Settings::SettingsPatch patch)
     {
-        auto patch = Foca::Settings::SettingsSync::Parse(message);
-        Foca::Settings::SettingsSync::Apply(settings_, patch);
+        // Posting to a null window would post to this thread instead.
+        const HWND hwnd = hwnd_;
 
-        if (patch.overlay)
+        if (!hwnd)
+            return false;
+
+        std::lock_guard lock(queued_patches_mutex_);
+        queued_patches_.push_back(std::move(patch));
+
+        // One message is enough for everything in the queue. Posting more could keep the
+        // window thread too busy to get to its other messages, such as quitting.
+        if (queued_patches_.size() > 1 || ::PostMessageW(hwnd, WM_SETTINGS_PATCH_QUEUED, 0, 0))
+            return true;
+
+        queued_patches_.pop_back();
+        return false;
+    }
+
+
+    void OverlayWindow::ApplyQueuedSettingsPatches()
+    {
+        std::vector<Foca::Settings::SettingsPatch> patches;
+
         {
-            const auto& overlay = *patch.overlay;
-
-            if (overlay.backdrop_material
-                || overlay.theme
-                || overlay.acrylic_opacity
-                || overlay.overlay_opacity)
-                Backdrop::Apply(hwnd_, settings_.overlay);
-
-            if (overlay.dark_mode_color || overlay.light_mode_color)
-            {
-                Backdrop::Apply(hwnd_, settings_.overlay);
-                TriggerRedraw();
-            }
-
-            if (overlay.click_through)
-                SetClickThrough(settings_.overlay.click_through);
+            std::lock_guard lock(queued_patches_mutex_);
+            patches.swap(queued_patches_);
         }
 
-        if (patch.system)
-        {
-            const auto& system = *patch.system;
+        bool backdrop_changed = false;
+        bool click_through_changed = false;
+        bool hotkeys_changed = false;
 
-            if (system.hotkeys)
+        for (const auto& patch : patches)
+        {
+            Foca::Settings::SettingsSync::Apply(settings_, patch);
+
+            if (patch.overlay)
             {
-                const auto& hotkeys = *system.hotkeys;
-                if (hotkeys.quit || hotkeys.toggle_overlay)
-                    ::PostMessageW(hwnd_, WM_HOTKEY_CHANGED, 0, 0);
+                const auto& overlay = *patch.overlay;
+
+                backdrop_changed |= overlay.backdrop_material
+                    || overlay.theme
+                    || overlay.acrylic_opacity
+                    || overlay.overlay_opacity
+                    || overlay.dark_mode_color
+                    || overlay.light_mode_color;
+
+                click_through_changed |= overlay.click_through.has_value();
             }
+
+            if (patch.system && patch.system->hotkeys)
+                hotkeys_changed |= patch.system->hotkeys->quit || patch.system->hotkeys->toggle_overlay;
         }
 
-        return true;
+        // Update the window once, however many patches there were (dragging a slider sends many).
+        if (backdrop_changed)
+        {
+            Backdrop::Apply(hwnd_, settings_.overlay);
+            TriggerRedraw();
+        }
+
+        if (click_through_changed)
+            SetClickThrough(settings_.overlay.click_through);
+
+        if (hotkeys_changed)
+            RegisterHotkeys();
     }
 }
