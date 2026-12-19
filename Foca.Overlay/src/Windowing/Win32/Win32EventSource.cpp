@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Win32EventSource.h"
 
+#include "Core/Log.h"
+
 #pragma comment(lib, "user32.lib")
 
 
@@ -131,18 +133,29 @@ namespace Foca::Windowing
         }
 
         // Monitoring remains asynchronous from here onward.
-        MSG msg{};
-
-        while (::WaitForSingleObject(
-            stop_event_,
-            0) == WAIT_TIMEOUT)
+        for (;;)
         {
-            while (::PeekMessageW(
-                &msg,
-                nullptr,
-                0,
-                0,
-                PM_REMOVE))
+            // Sleeps until a window event arrives or Stop() is called.
+            const DWORD result = ::MsgWaitForMultipleObjectsEx(
+                1,
+                &stop_event_,
+                INFINITE,
+                QS_ALLINPUT,
+                MWMO_INPUTAVAILABLE);
+
+            if (result == WAIT_OBJECT_0)
+                break;
+
+            if (result == WAIT_FAILED)
+            {
+                FOCA_LOG_ERROR("Waiting for window events failed: {}", ::GetLastError());
+                break;
+            }
+
+            // PeekMessage also calls WinEventHookProc for the events that have arrived.
+            MSG msg{};
+
+            while (::PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
             {
                 /*
                  * WM_QUIT is not expected to be used for stopping
@@ -155,12 +168,6 @@ namespace Foca::Windowing
                 ::TranslateMessage(&msg);
                 ::DispatchMessageW(&msg);
             }
-
-            /*
-             * Avoid spinning at 100% CPU while still keeping
-             * foreground/window notifications responsive.
-             */
-            ::Sleep(1);
         }
 
         ::UnhookWinEvent(minimize_event_hook);

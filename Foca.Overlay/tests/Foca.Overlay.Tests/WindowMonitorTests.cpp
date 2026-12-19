@@ -5,6 +5,7 @@
 #include <gtest/gtest.h>
 
 #include "Windowing/Tracking/WindowMonitor.h"
+#include "Windowing/Win32/Win32EventSource.h"
 
 using namespace Foca::Windowing;
 
@@ -73,5 +74,34 @@ TEST(WindowMonitor, ReportsMinimizingAndRestoring)
     EXPECT_TRUE(monitor.HasOpenWindow());
 
     monitor.Stop();
+    ::DestroyWindow(window);
+}
+
+// The thread sleeps until Windows wakes it, so an event must be a reason to wake up.
+TEST(WinEventSource, AnEventWakesTheSleepingThread)
+{
+    const HWND window = ::CreateWindowExW(
+        WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"Static", L"Foca test", WS_POPUP,
+        0, 0, 10, 10, nullptr, nullptr, nullptr, nullptr);
+    ASSERT_TRUE(window);
+
+    std::atomic<int> shown = 0;
+
+    WinEventSource source;
+    source.Start([&](const WinEventSource::Event& event)
+    {
+        if (event.hwnd == window && event.kind == WinEventSource::EventKind::WindowShown)
+            ++shown;
+    });
+
+    ::Sleep(300); // Time to install the hooks and fall asleep.
+    ::ShowWindow(window, SW_SHOWNOACTIVATE);
+
+    for (int i = 0; i < 200 && shown == 0; ++i)
+        ::Sleep(10);
+
+    EXPECT_EQ(shown, 1);
+
+    source.Stop(); // Never returns if this doesn't wake the thread.
     ::DestroyWindow(window);
 }
