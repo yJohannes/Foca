@@ -1,7 +1,7 @@
 #include "pch.h"
-#include "CompositionApi.h"
+#include "CompositionAPI.h"
 
-namespace Foca::Win32
+namespace Foca::Overlay
 {
     CompositionApi::SetWindowCompositionAttributeFn CompositionApi::Resolve()
     {

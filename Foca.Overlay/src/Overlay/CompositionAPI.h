@@ -10,7 +10,7 @@
 // ---------------------------------------------------------------------------
 
 
-namespace Foca::Win32
+namespace Foca::Overlay
 {
     enum class AccentState : int
     {
