@@ -89,6 +89,26 @@ namespace
         Foca::Overlay::OverlayRpc rpc_{ controller_, window_manager_, pipe_ };
     };
 
+    /// The one this thread created, not that of an overlay that is running.
+    HWND FindOverlayWindow()
+    {
+        HWND found = nullptr;
+
+        ::EnumThreadWindows(::GetCurrentThreadId(), [](HWND hwnd, LPARAM result) -> BOOL
+        {
+            wchar_t name[64]{};
+            ::GetClassNameW(hwnd, name, static_cast<int>(std::size(name)));
+
+            if (std::wstring(name) != L"Foca.Overlay.Class")
+                return TRUE;
+
+            *reinterpret_cast<HWND*>(result) = hwnd;
+            return FALSE;
+        }, reinterpret_cast<LPARAM>(&found));
+
+        return found;
+    }
+
     Json LanguagePatch(const std::string& language)
     {
         return Json::parse(R"([ { "system": { "language": ")" + language + R"(" } } ])");
@@ -146,6 +166,25 @@ TEST_F(OverlayTest, InvalidSettingsChangeNothing)
     });
 
     EXPECT_EQ(Json(controller_.GetSettings()), before);
+}
+
+TEST_F(OverlayTest, CoversTheWholeScreenAfterTheResolutionChanges)
+{
+    const HWND overlay = FindOverlayWindow();
+    ASSERT_NE(overlay, nullptr);
+
+    // As if the screen had been smaller when the overlay started.
+    ::SetWindowPos(overlay, nullptr, 10, 20, 300, 200, SWP_NOZORDER | SWP_NOACTIVATE);
+    const HWND above = ::GetWindow(overlay, GW_HWNDPREV);
+
+    ::SendMessageW(overlay, WM_DISPLAYCHANGE, 32, 0);
+
+    RECT rect{};
+    ::GetWindowRect(overlay, &rect);
+    const RECT screen{ 0, 0, ::GetSystemMetrics(SM_CXSCREEN), ::GetSystemMetrics(SM_CYSCREEN) };
+
+    EXPECT_TRUE(::EqualRect(&rect, &screen)) << rect.right - rect.left << " x " << rect.bottom - rect.top;
+    EXPECT_EQ(::GetWindow(overlay, GW_HWNDPREV), above) << "It must stay below the focused layer.";
 }
 
 TEST_F(OverlayTest, TheGuiCanCloseTheOverlay)

@@ -128,6 +128,25 @@ namespace Foca::Overlay
                 callbacks_.on_update();
             return 0;
 
+        case WM_DISPLAYCHANGE: // The resolution, the rotation or the main display changed.
+        {
+            const RECT rect = ComputeOverlayRect();
+
+            FOCA_LOG_INFO(
+                "The display changed. Resizing the overlay to {}x{}.",
+                rect.right - rect.left,
+                rect.bottom - rect.top);
+
+            ::SetWindowPos(
+                hwnd,
+                nullptr,
+                rect.left, rect.top,
+                rect.right - rect.left, rect.bottom - rect.top,
+                SWP_NOZORDER | SWP_NOACTIVATE);
+
+            return 0;
+        }
+
         case WM_SETTINGCHANGE: // React live if the user flips Windows between light/dark mode.
         {
             auto setting = reinterpret_cast<LPCWSTR>(lParam);
