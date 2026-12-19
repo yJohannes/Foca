@@ -70,6 +70,9 @@ namespace Foca::Windowing
 
         void Initialize(HWND overlay_hwnd);
 
+        /// Stops the window events. No callbacks run after this returns.
+        void Shutdown();
+
         /// @brief Appends the given windows to the ignored windows list.
         void AddIgnoredWindows(const std::vector<HWND>& hwnds);
 

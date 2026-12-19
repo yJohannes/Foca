@@ -38,6 +38,14 @@ namespace Foca::Overlay
 
     OverlayWindow::~OverlayWindow()
     {
+        // The pipe and window event threads use the services, so both have to stop before
+        // the services go away. They can also be inside a call that waits for this window
+        // to answer a message, which would deadlock the joins. After a tray quit the window
+        // still exists; destroying it releases any call that is waiting.
+        if (hwnd_)
+            ::DestroyWindow(hwnd_);
+
+        rpc_.Stop();
         Services::Shutdown();
     }
 

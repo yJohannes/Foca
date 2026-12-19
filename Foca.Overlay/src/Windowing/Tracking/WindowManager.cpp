@@ -55,6 +55,12 @@ namespace Foca::Windowing
         DebugPrintWindowInfos(window_monitor_.GetTrackedWindows());
     }
 
+    void WindowManager::Shutdown()
+    {
+        // Joins the monitor thread, so mutex_ must not be held here.
+        window_monitor_.Stop();
+    }
+
     void WindowManager::AddIgnoredWindows(const std::vector<HWND>& hwnds)
     {
         std::lock_guard lock(mutex_);
