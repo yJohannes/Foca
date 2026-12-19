@@ -35,7 +35,19 @@ namespace Foca
 
     void Services::Shutdown()
     {
-        s_audio->Shutdown();
+        // The services are null if Initialize() never ran: a second instance exits
+        // before creating the window, and Create() can fail.
+        if (s_windowManager)
+        {
+            // Its thread calls back into Services::WindowManager(), which is already
+            // null while reset() runs the destructor. So stop the thread first.
+            s_windowManager->Shutdown();
+        }
+
+        if (s_audio)
+        {
+            s_audio->Shutdown();
+        }
 
         s_inputManager.reset();
         s_audio.reset();
