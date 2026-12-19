@@ -2,7 +2,6 @@
 #include "SettingsSync.h"
 
 #include "AppSettings.h"
-#include "Core/Color.h"
 #include "Core/Log.h"
 
 
@@ -16,23 +15,6 @@ namespace Foca::Settings
         {
             if (change)
                 destination = change->hotkey; // empty = hotkey removed
-        }
-
-        // An invalid color is skipped, so the stored colors can always be parsed.
-        void ApplyColorIfValid(
-            std::string& destination,
-            const std::optional<std::string>& color)
-        {
-            if (!color)
-                return;
-
-            if (!Foca::Core::ParseHexColor(*color))
-            {
-                FOCA_LOG_WARN("Ignoring invalid color '{}'. Expected #RRGGBB.", *color);
-                return;
-            }
-
-            destination = *color;
         }
     }
 
@@ -48,8 +30,8 @@ namespace Foca::Settings
             ApplyIfPresent(settings.overlay.backdrop_material, overlay.backdrop_material);
             ApplyIfPresent(settings.overlay.acrylic_opacity, overlay.acrylic_opacity);
             ApplyIfPresent(settings.overlay.theme, overlay.theme);
-            ApplyColorIfValid(settings.overlay.dark_mode_color, overlay.dark_mode_color);
-            ApplyColorIfValid(settings.overlay.light_mode_color, overlay.light_mode_color);
+            ApplyIfPresent(settings.overlay.dark_mode_color, overlay.dark_mode_color);
+            ApplyIfPresent(settings.overlay.light_mode_color, overlay.light_mode_color);
             ApplyIfPresent(settings.overlay.click_through, overlay.click_through);
         }
 
