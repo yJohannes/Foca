@@ -10,9 +10,9 @@ namespace Foca::Core
         // The debug and trace messages contain window titles, which can be private.
         // So don't turn them on in Release builds.
 #ifdef _DEBUG
-        constexpr auto kLevel = spdlog::level::trace;
+        constexpr auto log_level = spdlog::level::trace;
 #else
-        constexpr auto kLevel = spdlog::level::info;
+        constexpr auto log_level = spdlog::level::info;
 #endif
     }
 
@@ -35,7 +35,7 @@ namespace Foca::Core
         sinks.push_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
         sinks.push_back(
             std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
-                log_file_path.string(),
+                log_file_path.wstring(), // needs SPDLOG_WCHAR_FILENAMES
                 10 * 1024 * 1024, // 10 MB
                 1,                // rotated files to keep
                 false             // don't rotate on startup
@@ -44,7 +44,7 @@ namespace Foca::Core
         sinks.push_back(std::make_shared<spdlog::sinks::msvc_sink_mt>());
 
         auto logger = std::make_shared<spdlog::logger>("OL", sinks.begin(), sinks.end());
-        logger->set_level(kLevel);
+        logger->set_level(log_level);
         logger->flush_on(spdlog::level::debug);
 
         // Registers by name and makes it the default logger.
@@ -52,7 +52,7 @@ namespace Foca::Core
 
         GetCoreLogger() = std::move(logger);
 
-        FOCA_LOG_INFO("Logger created and configured (level={})", spdlog::level::to_string_view(kLevel));
+        FOCA_LOG_INFO("Logger created and configured (level={})", spdlog::level::to_string_view(log_level));
     }
 
     void Log::Shutdown()

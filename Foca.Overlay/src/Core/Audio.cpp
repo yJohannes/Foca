@@ -30,9 +30,9 @@ namespace Foca
 
         auto sound = std::make_unique<Sound>();
 
-        ma_result result = ma_sound_init_from_file(
+        ma_result result = ma_sound_init_from_file_w(
             &engine_,
-            path.string().c_str(),
+            path.c_str(),
             MA_SOUND_FLAG_DECODE,
             nullptr,
             nullptr,

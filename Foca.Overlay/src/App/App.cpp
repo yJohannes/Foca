@@ -4,6 +4,7 @@
 
 #include "Core/Log.h"
 #include "Core/Paths.h"
+#include "Core/Strings.h"
 #include "Settings/SettingsManager.h"
 #include "GuiLauncher.h"
 
@@ -122,7 +123,7 @@ namespace Foca
 
             if (!audio_.LoadSound(name, path))
             {
-                FOCA_LOG_ERROR("Failed to load the {} sound ({}).", name, path.string());
+                FOCA_LOG_ERROR("Failed to load the {} sound ({}).", name, Core::Strings::WideToUtf8(path.wstring()));
             }
         }
     }
