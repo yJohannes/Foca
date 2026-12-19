@@ -1,0 +1,14 @@
+-xc++
+-std=c++20
+--target=x86_64-pc-windows-msvc
+-I.
+-Isrc
+-Iexternal
+-Iexternal/spdlog/include
+-Iexternal/googletest/googletest/include
+-DUNICODE
+-D_UNICODE
+-D_CONSOLE
+-DWIN32_LEAN_AND_MEAN
+-D_CRT_SECURE_NO_WARNINGS
+-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH

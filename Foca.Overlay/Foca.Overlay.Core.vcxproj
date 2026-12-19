@@ -2,7 +2,8 @@
 <!-- All code of the overlay except main.cpp, as a library that the overlay and its tests link.
      The files stay in src; only the compiled library goes to x64\Core. -->
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Target Name="InitializeSubmodules" BeforeTargets="PrepareForBuild">
+  <!-- Only for a fresh clone. After pulling a newer version of a submodule, run the command yourself. -->
+  <Target Name="InitializeSubmodules" BeforeTargets="PrepareForBuild" Condition="!Exists('$(ProjectDir)external\spdlog\include')">
     <Exec Command="git submodule update --init --recursive" WorkingDirectory="$(ProjectDir)" />
   </Target>
   <ItemGroup Label="ProjectConfigurations">

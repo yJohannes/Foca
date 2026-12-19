@@ -1,30 +1,4 @@
-# BRILLIANT I HAVE TO USE ABSOLUTE PATHS BECAUSE WE CANT EVER HAVE NICE THINGS
+# The compiler flags are in compile_flags.txt, because the paths there can be relative.
 
 InlayHints:
   Designators: false
-
-CompileFlags:
-
-  Add:
-    - -std=c++23
-    - -x
-    - c++
-    - -IC:\Dev\Foca.Overlay
-    - -IC:\Dev\Foca.Overlay/src
-    - -IC:\Dev\Foca.Overlay/vendor
-    - -IC:\Dev\Foca.Overlay/vendor/glad/include
-    - -IC:/Tools/vcpkg/installed/x64-windows/include
-    - -DWIN32
-    - -D_WINDOWS
-    - -DNOMINMAX
-    - -DUNICODE
-    - -D_UNICODE
-    - -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
-  Remove:
-    - /MD
-    - /MDd
-    - /EHsc
-    - /GR
-    - /W*
-    - /Zi
-    - /Fd*
