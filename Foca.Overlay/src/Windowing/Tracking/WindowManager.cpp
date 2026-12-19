@@ -6,6 +6,7 @@
 
 #include "Core/Log.h"
 #include "Core/Assert.h"
+#include "Core/Strings.h"
 
 #include "Windowing/Model/Types.h"
 #include "Windowing/Tracking/WindowMonitor.h"
@@ -646,10 +647,10 @@ namespace Foca::Windowing
             "L: {} WindowInfo: hwnd={}, title='{}', processId={}, className='{}', executablePath='{}'",
             layer_id ? std::to_string(static_cast<uint64_t>(*layer_id)) : std::string("<none>"),
             static_cast<void*>(window_info.hwnd),
-            std::string(window_info.title.begin(), window_info.title.end()),
+            Core::Strings::WideToUtf8(window_info.title),
             window_info.process_id,
-            std::string(window_info.class_name.begin(), window_info.class_name.end()),
-            std::string(window_info.executable_path.begin(), window_info.executable_path.end())
+            Core::Strings::WideToUtf8(window_info.class_name),
+            Core::Strings::WideToUtf8(window_info.executable_path)
         );
     }
 }

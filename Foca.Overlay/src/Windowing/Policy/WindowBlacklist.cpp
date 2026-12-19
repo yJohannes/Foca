@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "WindowBlacklist.h"
 
+#include "Core/Strings.h"
+
 
 namespace Foca::Windowing
 {
@@ -50,15 +52,6 @@ namespace Foca::Windowing
         {
             return _wcsicmp(a.c_str(), b.c_str()) == 0;
         }
-
-        std::string Narrow(const std::wstring& w)
-        {
-            if (w.empty()) return {};
-            const int n = ::WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), nullptr, 0, nullptr, nullptr);
-            std::string s(n, '\0');
-            ::WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), s.data(), n, nullptr, nullptr);
-            return s;
-        }
     }
 
     bool WindowBlacklist::Matches(HWND hwnd, std::string* matched_rule) const
@@ -100,7 +93,7 @@ namespace Foca::Windowing
 
     Builder& Builder::ClassName(std::wstring name)
     {
-        auto desc = "class == " + Narrow(name);
+        auto desc = "class == " + Core::Strings::WideToUtf8(name);
         return Where(std::move(desc), [n = std::move(name)](HWND h) { return EqualsI(GetClass(h), n); });
     }
 
@@ -113,13 +106,13 @@ namespace Foca::Windowing
 
     Builder& Builder::ProcessName(std::wstring exe)
     {
-        auto desc = "process == " + Narrow(exe);
+        auto desc = "process == " + Core::Strings::WideToUtf8(exe);
         return Where(std::move(desc), [e = std::move(exe)](HWND h) { return EqualsI(GetProcessName(h), e); });
     }
 
     Builder& Builder::TitleContains(std::wstring text)
     {
-        auto desc = "title contains " + Narrow(text);
+        auto desc = "title contains " + Core::Strings::WideToUtf8(text);
         return Where(std::move(desc), [t = std::move(text)](HWND h)
             {
                 return GetTitle(h).find(t) != std::wstring::npos;
@@ -128,7 +121,7 @@ namespace Foca::Windowing
 
     Builder& Builder::ClassInProcess(std::wstring cls, std::wstring exe)
     {
-        auto desc = "class == " + Narrow(cls) + " in " + Narrow(exe);
+        auto desc = "class == " + Core::Strings::WideToUtf8(cls) + " in " + Core::Strings::WideToUtf8(exe);
         return Where(std::move(desc), [c = std::move(cls), e = std::move(exe)](HWND h)
             {
                 return EqualsI(GetClass(h), c) && EqualsI(GetProcessName(h), e);

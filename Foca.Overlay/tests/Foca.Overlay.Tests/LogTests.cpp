@@ -21,7 +21,7 @@ TEST(Log, OnlyDebugBuildsWriteWindowTitles)
 
     Log::Initialize(file);
     FOCA_LOG_INFO("started");
-    Foca::Windowing::LogWindowInfo({ .title = L"My secret" });
+    Foca::Windowing::LogWindowInfo({ .title = L"My sécret ä 日本" });
 
     // Skipped messages must not cost anything, such as looking up a title.
     bool evaluated = false;
@@ -42,6 +42,6 @@ TEST(Log, OnlyDebugBuildsWriteWindowTitles)
 #endif
 
     EXPECT_TRUE(text.find("started") != std::string::npos) << text;
-    EXPECT_EQ(text.find("My secret") != std::string::npos, expected) << text;
+    EXPECT_EQ(text.find("My sécret ä 日本") != std::string::npos, expected) << text;
     EXPECT_EQ(evaluated, expected);
 }
