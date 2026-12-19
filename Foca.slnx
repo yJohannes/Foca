@@ -24,6 +24,10 @@
     <Platform Solution="*|ARM" Project="x64" />
     <Platform Solution="*|ARM64" Project="x64" />
   </Project>
+  <Project Path="Foca.Overlay/tests/Foca.Overlay.Tests/Foca.Overlay.Tests.vcxproj" Id="3f0a5f0e-6c1b-4b0e-9a53-6eff903d5084">
+    <BuildDependency Project="Foca.Overlay/Foca.Overlay.vcxproj" />
+    <Platform Project="x64" />
+  </Project>
   <Project Path="Foca.Package/Foca.Package.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5">
     <Platform Solution="Debug|Any CPU" Project="x64" />
     <Deploy />
