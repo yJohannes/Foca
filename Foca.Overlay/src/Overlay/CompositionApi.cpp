@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "CompositionAPI.h"
+#include "CompositionApi.h"
 
 namespace Foca::Overlay
 {
