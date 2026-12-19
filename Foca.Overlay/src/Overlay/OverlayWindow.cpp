@@ -187,7 +187,12 @@ namespace Foca::Overlay
             if (wParam == close_hotkey_id_)
                 ::DestroyWindow(hwnd);
             else if (wParam == toggle_overlay_hotkey_id_)
-                ::ShowWindow(hwnd_, !::IsWindowVisible(hwnd_));
+            {
+                if (::IsWindowVisible(hwnd))
+                    ::ShowWindow(hwnd, SW_HIDE);
+                else
+                    Show();
+            }
 
             return 0;
 
@@ -268,7 +273,14 @@ namespace Foca::Overlay
         if (!hwnd_)
             return;
 
-        ::ShowWindow(hwnd_, SW_SHOW);
+        // Not ShowWindow(SW_SHOW): it would take the focus and cover the focused layer.
+        // The z-order is kept up to date by WindowManager, also while the overlay is hidden.
+        ::SetWindowPos(
+            hwnd_,
+            nullptr,
+            0, 0, 0, 0,
+            SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE);
+
         TriggerRedraw();
     }
 

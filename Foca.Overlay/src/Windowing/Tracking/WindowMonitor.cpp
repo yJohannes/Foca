@@ -49,6 +49,9 @@ namespace Foca::Windowing
         // Synchronous initial state.
         TrackAllExistingWindows();
 
+        // The focused window got its focus before we were listening, so no event will report it.
+        HandleForegroundChange(::GetForegroundWindow());
+
         // Asynchronous monitoring.
         event_source_.Start(
             [this](const WinEventSource::Event& event)
