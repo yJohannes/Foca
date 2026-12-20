@@ -63,7 +63,7 @@ These are on purpose, so don't "fix" them:
 - Nothing is dimmed while no window has the focus, or on a screen where every window is minimized.
 - A screen that hasn't been used yet lights its topmost window.
 - Windows shows an auto-hidden taskbar when the last window is minimized. Foca leaves that alone.
-- The update status on Home and the update switches on the System page don't do anything yet.
+- Foca has no update check as of now. The Microsoft Store updates it.
 - Foca has no sounds and no AI libraries. `Foca.Gui.csproj` leaves out the ones that come with the Windows App SDK.
 - Foca doesn't use the network, and the About page promises that.
 
