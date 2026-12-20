@@ -13,7 +13,7 @@ public static class AppLanguage
 
     private const string Fallback = "en-US";
 
-    public static IReadOnlyList<string> Supported { get; } = ["en-US", "fi-FI"];
+    public static IReadOnlyList<string> Supported { get; } = new[] { "en-US", "fi-FI" };
 
     public static string Resolve(string? setting)
         => Resolve(setting, GlobalizationPreferences.Languages);

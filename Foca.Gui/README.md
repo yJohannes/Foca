@@ -8,7 +8,7 @@ Foca has two programs. The overlay (`Foca.Overlay`, C++) does the dimming. This 
 
 - Windows 10 version 1809 or later
 - Visual Studio with the WinUI application development tools, or a recent .NET SDK
-- The .NET 8 runtime, for running the app and the tests
+- The .NET 10 runtime, for running the app and the tests
 - The Windows App SDK 2.0 runtime, for running the app without installing it
 
 ## Build and run

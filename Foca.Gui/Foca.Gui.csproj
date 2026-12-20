@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
     <RootNamespace>Foca</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -46,7 +46,7 @@
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.0.1" />
     <PackageReference Include="StreamJsonRpc" Version="2.26.150" />
     <!-- Keep the major version the same as .NET's. -->
-    <PackageReference Include="System.Drawing.Common" Version="8.0.34" />
+    <PackageReference Include="System.Drawing.Common" Version="10.0.16" />
     <PackageReference Include="WinUI3Localizer" Version="2.3.0" />
   </ItemGroup>
 
