@@ -5,6 +5,7 @@
 #include <functional>
 
 #include "Settings/AppSettings.h"
+#include "Fade.h"
 
 
 namespace Foca::Overlay
@@ -36,7 +37,8 @@ namespace Foca::Overlay
         /// Covers another screen, or the same one after its size changed.
         void SetBounds(const RECT& bounds);
 
-        void SetVisible(bool visible) const;
+        /// @param animate Fade in or out, instead of changing at once.
+        void SetVisible(bool visible, bool animate);
         void SetClickThrough(bool enabled) const;
         void SetAppearance(const Foca::Settings::OverlaySettings& settings);
 
@@ -46,10 +48,18 @@ namespace Foca::Overlay
 
         void Paint(HWND hwnd) const;
 
+        void ApplyAppearance() const;
+        void ApplyOpacity() const;
+        void ContinueFade();
+
         static constexpr const wchar_t* class_name_ = L"Foca.Overlay.Class";
+        static constexpr UINT_PTR fade_timer_ = 1;
 
         HWND hwnd_ = nullptr;
         RECT bounds_{};
+
+        bool visible_ = false; // what was asked for. While fading out, the window still shows
+        Fade fade_;
 
         std::function<void()> on_close_;
         Foca::Settings::OverlaySettings appearance_; // what the window shows now

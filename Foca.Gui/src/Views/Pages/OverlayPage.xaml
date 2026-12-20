@@ -217,6 +217,20 @@
 
             </controls:SettingsCard>
 
+            <controls:SettingsCard
+                l:Uids.Uid="/OverlayPage/FadeCard">
+
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE916;" />
+                </controls:SettingsCard.HeaderIcon>
+
+                <ToggleSwitch
+                    OnContent=""
+                    OffContent=""
+                    IsOn="{x:Bind ViewModel.Fade, Mode=TwoWay}"/>
+
+            </controls:SettingsCard>
+
             <controls:SettingsExpander
                 l:Uids.Uid="/OverlayPage/ScreensExpander"
                 IsExpanded="True"

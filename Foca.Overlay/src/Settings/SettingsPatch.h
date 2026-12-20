@@ -25,6 +25,7 @@ namespace Foca::Settings
         std::optional<std::string> dark_mode_color;
         std::optional<std::string> light_mode_color;
         std::optional<bool> click_through;
+        std::optional<bool> fade;
         std::optional<std::vector<std::string>> undimmed_screens; // replaces the whole list
     };
 

@@ -8,6 +8,7 @@
     "dark_mode_color": "#010203",
     "light_mode_color": "#ABCDEF",
     "click_through": false,
+    "fade": false,
     "undimmed_screens": [ "\\\\?\\DISPLAY#DEL4321#5&1a2b3c&0&UID4352#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}" ]
   },
   "system": {

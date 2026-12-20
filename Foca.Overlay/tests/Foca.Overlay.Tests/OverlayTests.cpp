@@ -1,6 +1,7 @@
 #include "pch.h"
 
 #include <array>
+#include <chrono>
 #include <memory>
 #include <set>
 #include <string>
@@ -185,6 +186,17 @@ namespace
         ::SendMessageW(FindOwnWindow(control_class), WM_DISPLAYCHANGE, 32, 0);
     }
 
+    void WaitForFades()
+    {
+        const auto end = std::chrono::steady_clock::now() + Foca::Overlay::Fade::duration * 2;
+
+        for (MSG msg; std::chrono::steady_clock::now() < end; ::Sleep(1))
+        {
+            while (::PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
+                ::DispatchMessageW(&msg);
+        }
+    }
+
     Json LanguagePatch(const std::string& language)
     {
         return Json::parse(R"([ { "system": { "language": ")" + language + R"(" } } ])");
@@ -302,9 +314,7 @@ TEST_F(OverlayTest, OnlyTheChosenScreensAreDimmed)
         const std::string patch = R"({ "overlay": { "undimmed_screens": )" + ids + " } }";
         ASSERT_TRUE(controller_.QueueSettingsPatch(Foca::Settings::SettingsSync::Parse(patch)));
 
-        MSG msg;
-        while (::PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
-            ::DispatchMessageW(&msg);
+        WaitForFades();
     };
 
     // An overlay also hides while no window is open, which here depends on the real desktop.
@@ -320,6 +330,7 @@ TEST_F(OverlayTest, OnlyTheChosenScreensAreDimmed)
     // The choice belongs to the screen, not to its place in the list.
     screens_ = { { "b", { 300, 0, 500, 100 } }, { "a", { 0, 0, 300, 200 } } };
     ChangeScreens();
+    WaitForFades();
     expect_dimmed(FindOverlayAt(0));
     EXPECT_FALSE(::IsWindowVisible(FindOverlayAt(300)));
 

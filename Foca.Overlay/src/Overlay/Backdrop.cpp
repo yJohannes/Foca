@@ -43,7 +43,6 @@ namespace Foca::Backdrop
         options_.dark_color = Foca::Core::ParseHexColor(settings.dark_mode_color).value_or(options_.dark_color);
         options_.material = settings.backdrop_material;
         options_.acrylic_opacity = settings.acrylic_opacity;
-		options_.backdrop_opacity = settings.overlay_opacity;
         return *this;
     }
 
@@ -68,10 +67,6 @@ namespace Foca::Backdrop
             options.acrylic_opacity);
 
         ::InvalidateRect(hwnd, nullptr, FALSE); // Force a redraw so the overlay color is applied.
-
-        BYTE alpha = static_cast<BYTE>((options.backdrop_opacity * 255 + 50) / 100); // Round to nearest integer
-
-        ::SetLayeredWindowAttributes(hwnd, 0, alpha, LWA_ALPHA);
     }
 
     void Apply(HWND hwnd, const Foca::Settings::OverlaySettings& settings)

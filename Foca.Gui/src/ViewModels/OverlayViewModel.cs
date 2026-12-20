@@ -41,6 +41,9 @@ public sealed partial class OverlayViewModel : ObservableObject
     [ObservableProperty]
     private bool _clickThrough;
 
+    [ObservableProperty]
+    private bool _fade;
+
     public OverlayViewModel(SettingsService settings, ILocalizationService localization)
     {
         _settings = settings;
@@ -55,6 +58,7 @@ public sealed partial class OverlayViewModel : ObservableObject
         _lightModeColor = HexColor.Parse(overlay.LightModeColor);
         _darkModeColor = HexColor.Parse(overlay.DarkModeColor);
         _clickThrough = overlay.ClickThrough;
+        _fade = overlay.Fade;
     }
 
     /// <summary>Empty until <see cref="SetScreens"/> is called.</summary>
@@ -112,4 +116,6 @@ public sealed partial class OverlayViewModel : ObservableObject
     partial void OnDarkModeColorChanged(Color value) => _settings.UpdateOverlay(o => o.DarkModeColor = HexColor.Format(value));
 
     partial void OnClickThroughChanged(bool value) => _settings.UpdateOverlay(o => o.ClickThrough = value);
+
+    partial void OnFadeChanged(bool value) => _settings.UpdateOverlay(o => o.Fade = value);
 }

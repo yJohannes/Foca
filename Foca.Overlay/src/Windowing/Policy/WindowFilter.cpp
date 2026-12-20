@@ -57,7 +57,6 @@ namespace Foca::Windowing
 
         /*
          * Never accept the desktop or the shell's desktop window (Progman).
-         * WorkerW and friends are handled by the blacklist.
          */
         if (hwnd == ::GetDesktopWindow() || hwnd == ::GetShellWindow())
             return reject("shell/desktop window");

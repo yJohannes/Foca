@@ -62,6 +62,7 @@ These are on purpose, so don't "fix" them:
 - Each screen has its own overlay, and using one screen doesn't change what is lit on another. The shortcut that turns the dimming on or off works on all screens.
 - Nothing is dimmed while no window has the focus, or on a screen where every window is minimized.
 - A screen that hasn't been used yet lights its topmost window.
+- The dimming fades when it turns on or off, but not when another window gets the focus. Only Foca's own setting turns fading off, not "Animation effects" in the settings of Windows.
 - Windows shows an auto-hidden taskbar when the last window is minimized. Foca leaves that alone.
 - Foca has no update check as of now. The Microsoft Store updates it.
 - Foca has no sounds and no AI libraries. `Foca.Gui.csproj` leaves out the ones that come with the Windows App SDK.

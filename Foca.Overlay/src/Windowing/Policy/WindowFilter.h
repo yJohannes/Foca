@@ -10,9 +10,8 @@ namespace Foca::Windowing
     /*
      * Decides which windows are worth tracking.
      *
-     * The policy is an injectable predicate, so tests (or a future
-     * ProcessBlacklist-based policy) can replace it without touching
-     * the rest of the monitoring pipeline.
+     * The policy is an injectable predicate, so tests can replace it without
+     * touching the rest of the monitoring pipeline.
      */
     class WindowFilter
     {

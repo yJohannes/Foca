@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "OverlayWindow.h"
 
+#include <cmath>
 #include <utility>
 
 #include "Core/Color.h"
@@ -20,6 +21,8 @@ namespace Foca::Overlay
     {
         bounds_ = bounds;
         on_close_ = std::move(on_close);
+        visible_ = false;
+        fade_ = {};
 
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
@@ -133,11 +136,16 @@ namespace Foca::Overlay
                 && ::lstrcmpiW(setting, L"ImmersiveColorSet") == 0
                 && appearance_.theme == Foca::Theme::Mode::System)
             {
-                Backdrop::Apply(hwnd, appearance_);
+                ApplyAppearance();
             }
 
             return 0;
         }
+
+        case WM_TIMER:
+            if (wParam == fade_timer_)
+                ContinueFade();
+            return 0;
 
         case WM_PAINT:
             Paint(hwnd);
@@ -190,26 +198,48 @@ namespace Foca::Overlay
             SWP_NOZORDER | SWP_NOACTIVATE);
     }
 
-    void OverlayWindow::SetVisible(bool visible) const
+    void OverlayWindow::SetVisible(bool visible, bool animate)
     {
-        if (!hwnd_ || visible == (::IsWindowVisible(hwnd_) != FALSE))
+        if (!hwnd_ || visible == visible_)
             return;
 
-        if (!visible)
+        visible_ = visible;
+        fade_.Start(visible, Fade::Clock::now());
+
+        if (!animate)
+            fade_.SkipToEnd();
+
+        if (visible)
         {
-            ::ShowWindow(hwnd_, SW_HIDE);
-            return;
+            ApplyOpacity(); // first, or it would flash
+
+            // Not ShowWindow(SW_SHOW): it would take the focus and cover the focused layer.
+            // The z-order is kept up to date by WindowManager, also while the overlay is hidden.
+            ::SetWindowPos(
+                hwnd_,
+                nullptr,
+                0, 0, 0, 0,
+                SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE);
+
+            ::UpdateWindow(hwnd_);
         }
 
-        // Not ShowWindow(SW_SHOW): it would take the focus and cover the focused layer.
-        // The z-order is kept up to date by WindowManager, also while the overlay is hidden.
-        ::SetWindowPos(
-            hwnd_,
-            nullptr,
-            0, 0, 0, 0,
-            SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_NOZORDER | SWP_NOMOVE | SWP_NOSIZE);
+        ::SetTimer(hwnd_, fade_timer_, USER_TIMER_MINIMUM, nullptr);
+        ContinueFade();
+    }
 
-        ::UpdateWindow(hwnd_);
+    void OverlayWindow::ContinueFade()
+    {
+        ApplyOpacity();
+
+        if (!fade_.HasEnded(Fade::Clock::now()))
+            return;
+
+        ::KillTimer(hwnd_, fade_timer_);
+        ApplyOpacity(); // it can have ended since the line above
+
+        if (!visible_)
+            ::ShowWindow(hwnd_, SW_HIDE);
     }
 
     void OverlayWindow::SetClickThrough(bool enabled) const
@@ -232,7 +262,20 @@ namespace Foca::Overlay
         if (!hwnd_)
             return;
 
-        Backdrop::Apply(hwnd_, appearance_);
+        ApplyAppearance();
         ::UpdateWindow(hwnd_);
+    }
+
+    void OverlayWindow::ApplyAppearance() const
+    {
+        Backdrop::Apply(hwnd_, appearance_);
+        ApplyOpacity();
+    }
+
+    void OverlayWindow::ApplyOpacity() const
+    {
+        const double opacity = appearance_.overlay_opacity / 100.0 * fade_.GetLevel(Fade::Clock::now());
+
+        ::SetLayeredWindowAttributes(hwnd_, 0, static_cast<BYTE>(std::lround(opacity * 255)), LWA_ALPHA);
     }
 }

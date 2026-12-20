@@ -200,6 +200,12 @@ Voidaan käyttää himmentämiseen ja/tai sävyttämiseen.</value>
   <data name="ChooseColorButton.Content" xml:space="preserve">
     <value>Valitse</value>
   </data>
+  <data name="FadeCard.Header" xml:space="preserve">
+    <value>Häivytys</value>
+  </data>
+  <data name="FadeCard.Description" xml:space="preserve">
+    <value>Häivytä himmennys, kun se menee päälle tai pois.</value>
+  </data>
   <data name="ScreensExpander.Header" xml:space="preserve">
     <value>Himmennettävät näytöt</value>
   </data>

@@ -84,7 +84,6 @@
     <ClCompile Include="src\Windowing\Model\Layer.cpp" />
     <ClCompile Include="src\Windowing\Model\LayerModel.cpp" />
     <ClCompile Include="src\Windowing\Model\WindowInfo.cpp" />
-    <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp" />
     <ClCompile Include="src\Windowing\Policy\WindowFilter.cpp" />
     <ClCompile Include="src\Windowing\Policy\ScreenPlanner.cpp" />
     <ClCompile Include="src\Windowing\Policy\ZOrderPlanner.cpp" />
@@ -111,6 +110,7 @@
     <ClInclude Include="src\Ipc\RpcServer.h" />
     <ClInclude Include="src\Overlay\Backdrop.h" />
     <ClInclude Include="src\Overlay\CompositionApi.h" />
+    <ClInclude Include="src\Overlay\Fade.h" />
     <ClInclude Include="src\Overlay\Material.h" />
     <ClInclude Include="src\Overlay\OverlayController.h" />
     <ClInclude Include="src\Overlay\OverlayRpc.h" />
@@ -129,7 +129,6 @@
     <ClInclude Include="src\Windowing\Model\Types.h" />
     <ClInclude Include="src\Windowing\Model\Window.h" />
     <ClInclude Include="src\Windowing\Model\WindowInfo.h" />
-    <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h" />
     <ClInclude Include="src\Windowing\Policy\WindowFilter.h" />
     <ClInclude Include="src\Windowing\Policy\ScreenPlanner.h" />
     <ClInclude Include="src\Windowing\Policy\ZOrderPlanner.h" />

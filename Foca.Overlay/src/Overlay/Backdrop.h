@@ -17,7 +17,6 @@ namespace Foca::Backdrop
         COLORREF dark_color = RGB(32, 32, 32);
         Material material = Material::Acrylic;
         Opacity  acrylic_opacity = Opacity{};
-		Opacity  backdrop_opacity = Opacity{};
 
         COLORREF TintColor() const;
     };
@@ -30,7 +29,6 @@ namespace Foca::Backdrop
         Builder& DarkColor(COLORREF color) { options_.dark_color = color;      return *this; }
         Builder& BackdropMaterial(Material m) { options_.material = m;            return *this; }
         Builder& AcrylicOpacity(Opacity value) { options_.acrylic_opacity = value; return *this; }
-        Builder& BackdropOpacity(Opacity value) { options_.backdrop_opacity = value; return *this; }
 
         Builder& FromSettings(const Foca::Settings::OverlaySettings& settings);
 

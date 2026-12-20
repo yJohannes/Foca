@@ -125,7 +125,7 @@ namespace Foca::Overlay
     void OverlayController::UpdateVisibility() const
     {
         for (const auto& overlay : overlays_)
-            overlay.window->SetVisible(enabled_ && ShouldDim(overlay));
+            overlay.window->SetVisible(enabled_ && ShouldDim(overlay), settings_.overlay.fade);
     }
 
     std::vector<OverlayController::ScreenOverlay> OverlayController::MatchOverlaysToScreens()

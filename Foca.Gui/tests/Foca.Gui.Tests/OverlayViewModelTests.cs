@@ -36,6 +36,7 @@ public sealed class OverlayViewModelTests : IAsyncLifetime
         LightModeColor = "#112233",
         DarkModeColor = "#445566",
         ClickThrough = false,
+        Fade = false,
         UndimmedScreens = ["tv", "not connected"]
     };
 
@@ -56,6 +57,7 @@ public sealed class OverlayViewModelTests : IAsyncLifetime
         Assert.Equal(HexColor.Parse("#112233"), viewModel.LightModeColor);
         Assert.Equal(HexColor.Parse("#445566"), viewModel.DarkModeColor);
         Assert.False(viewModel.ClickThrough);
+        Assert.False(viewModel.Fade);
         Assert.Empty(_changes);
     }
 
@@ -67,7 +69,8 @@ public sealed class OverlayViewModelTests : IAsyncLifetime
         { v => v.Theme = Mode.Light, """{"theme":"light"}""" },
         { v => v.LightModeColor = HexColor.Parse("#ABCDEF"), """{"light_mode_color":"#ABCDEF"}""" },
         { v => v.DarkModeColor = HexColor.Parse("#FEDCBA"), """{"dark_mode_color":"#FEDCBA"}""" },
-        { v => v.ClickThrough = true, """{"click_through":true}""" }
+        { v => v.ClickThrough = true, """{"click_through":true}""" },
+        { v => v.Fade = true, """{"fade":true}""" }
     };
 
     [Theory]

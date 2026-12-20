@@ -8,6 +8,7 @@
     "dark_mode_color": "#333333",
     "light_mode_color": "#000000",
     "click_through": true,
+    "fade": true,
     "undimmed_screens": []
   },
   "system": {

@@ -88,7 +88,7 @@ TEST_P(InvalidSetting, InAPatchIsSkippedButTheRestIsApplied)
 {
     // Not the defaults, so a reset to the default would be noticed too.
     AppSettings settings;
-    settings.overlay = { Foca::Backdrop::Material::DwmBlur, 11, 12, Foca::Theme::Mode::Dark, "#010203", "#040506", false, { "a" } };
+    settings.overlay = { Foca::Backdrop::Material::DwmBlur, 11, 12, Foca::Theme::Mode::Dark, "#010203", "#040506", false, false, { "a" } };
     settings.system.hotkeys.quit = Hotkey{ .win = true, .key = 'X' };
 
     json patch = json::parse(GetParam());

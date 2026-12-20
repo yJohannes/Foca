@@ -667,11 +667,21 @@ namespace Foca::Windowing
 
     void WindowManager::ApplyZOrderPlan(const std::vector<HWND>& z_order_plan) const
     {
+        if (z_order_plan.empty())
+            return;
+
         /*
          * Top -> bottom.
          */
+        HWND above = z_order_plan.front();
+
         for (size_t i = 1; i < z_order_plan.size(); ++i)
-            window_system_->PlaceWindowAfter(z_order_plan[i], z_order_plan[i - 1]);
+        {
+            // Windows doesn't let us move the window of a program that runs as administrator.
+            // Place the next one as if it wasn't there, or the overlay would end up too low.
+            if (window_system_->PlaceWindowAfter(z_order_plan[i], above))
+                above = z_order_plan[i];
+        }
     }
 
     bool WindowManager::IsOverlayWindow(HWND hwnd) const

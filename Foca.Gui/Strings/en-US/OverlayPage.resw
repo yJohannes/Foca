@@ -200,6 +200,12 @@ Can be used for basic dimming and/or tinting the background.</value>
   <data name="ChooseColorButton.Content" xml:space="preserve">
     <value>Choose</value>
   </data>
+  <data name="FadeCard.Header" xml:space="preserve">
+    <value>Fade animation</value>
+  </data>
+  <data name="FadeCard.Description" xml:space="preserve">
+    <value>Fade in and out when the dimming turns on or off.</value>
+  </data>
   <data name="ScreensExpander.Header" xml:space="preserve">
     <value>Screens to dim</value>
   </data>

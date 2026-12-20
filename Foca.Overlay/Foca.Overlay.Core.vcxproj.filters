@@ -104,9 +104,6 @@
     <ClCompile Include="src\App\TrayIcon.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\Core\Color.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -235,7 +232,7 @@
     <ClInclude Include="src\App\GuiLauncher.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h">
+    <ClInclude Include="src\Overlay\Fade.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Overlay\Material.h">

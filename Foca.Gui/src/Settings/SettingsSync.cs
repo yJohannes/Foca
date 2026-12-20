@@ -25,6 +25,7 @@ public static class SettingsSync
         ApplyIfPresent(patch.DarkModeColor, v => settings.DarkModeColor = v);
         ApplyIfPresent(patch.LightModeColor, v => settings.LightModeColor = v);
         ApplyIfPresent(patch.ClickThrough, v => settings.ClickThrough = v);
+        ApplyIfPresent(patch.Fade, v => settings.Fade = v);
 
         if (patch.UndimmedScreens is { } undimmedScreens)
             settings.UndimmedScreens = undimmedScreens;

@@ -33,6 +33,7 @@ namespace Foca::Settings
             ApplyIfPresent(settings.overlay.dark_mode_color, overlay.dark_mode_color);
             ApplyIfPresent(settings.overlay.light_mode_color, overlay.light_mode_color);
             ApplyIfPresent(settings.overlay.click_through, overlay.click_through);
+            ApplyIfPresent(settings.overlay.fade, overlay.fade);
             ApplyIfPresent(settings.overlay.undimmed_screens, overlay.undimmed_screens);
         }
 

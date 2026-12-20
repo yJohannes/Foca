@@ -16,6 +16,8 @@ public sealed class OverlaySettingsPatch
 
     public bool? ClickThrough { get; set; }
 
+    public bool? Fade { get; set; }
+
     /// <summary>Replaces the whole list.</summary>
     public List<string>? UndimmedScreens { get; set; }
 }
@@ -74,6 +76,7 @@ public sealed class SettingsPatch
             DarkModeColor = settings.Overlay.DarkModeColor,
             LightModeColor = settings.Overlay.LightModeColor,
             ClickThrough = settings.Overlay.ClickThrough,
+            Fade = settings.Overlay.Fade,
             UndimmedScreens = settings.Overlay.UndimmedScreens
         },
         System = new SystemSettingsPatch
