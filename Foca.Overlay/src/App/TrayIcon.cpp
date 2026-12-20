@@ -6,9 +6,6 @@
 #include <strsafe.h>
 #include <future>
 
-#pragma comment(lib, "shell32.lib")
-#pragma comment(lib, "user32.lib")
-
 namespace Foca
 {
 

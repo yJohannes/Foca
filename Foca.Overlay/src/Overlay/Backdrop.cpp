@@ -6,8 +6,6 @@
 #include "Theme/Mode.h"
 #include "Core/Color.h"
 
-#pragma comment(lib, "dwmapi.lib")
-
 // DWM attributes not always present in older SDK headers.
 #ifndef DWMWA_USE_IMMERSIVE_DARK_MODE
 #define DWMWA_USE_IMMERSIVE_DARK_MODE 20

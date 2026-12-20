@@ -8,9 +8,6 @@
 #include "Core/Log.h"
 #include "Windowing/Model/WindowInfo.h"
 
-#pragma comment(lib, "user32.lib")
-#pragma comment(lib, "dwmapi.lib")
-
 
 namespace Foca::Windowing
 {

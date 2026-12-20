@@ -3,8 +3,6 @@
 
 #include "Windowing/Policy/WindowFilter.h"
 
-#pragma comment(lib, "Shell32.lib")
-
 
 namespace Foca::Windowing
 {

@@ -3,8 +3,6 @@
 
 #include "Core/Log.h"
 
-#pragma comment(lib, "user32.lib")
-
 
 namespace
 {

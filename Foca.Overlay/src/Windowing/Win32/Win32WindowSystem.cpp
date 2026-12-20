@@ -4,8 +4,6 @@
 #include "Core/Log.h"
 #include "Core/Assert.h"
 
-#pragma comment(lib, "user32.lib")
-
 
 namespace Foca::Windowing
 {
