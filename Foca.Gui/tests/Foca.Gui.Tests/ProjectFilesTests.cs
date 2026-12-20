@@ -103,7 +103,7 @@ public class ProjectFilesTests
             .Select(name => name == "Microsoft.WindowsAppSDK" ? "Windows App SDK" : name);
         var overlay = Directory.GetDirectories(Path.Combine(repo, "Foca.Overlay", "external"))
             .Select(folder => Path.GetFileName(folder))
-            .Except(["googletest", "miniaudio"]); // Only used by the tests, and in the public domain.
+            .Except(["googletest"]); // Only used by the tests.
 
         Assert.All(packages.Concat(overlay), name => Assert.Contains(name, notices));
     }

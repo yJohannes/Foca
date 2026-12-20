@@ -6,11 +6,6 @@
 #include "MouseHook.h"
 
 
-namespace Foca
-{
-    class Audio;
-}
-
 namespace Foca::Windowing
 {
     class WindowManager;
@@ -21,8 +16,8 @@ namespace Foca::Input
     class InputManager
     {
     public:
-        /// The window manager and the audio must outlive this object.
-        InputManager(Windowing::WindowManager& window_manager, Audio& audio);
+        /// The window manager must outlive this object.
+        explicit InputManager(Windowing::WindowManager& window_manager);
         ~InputManager();
 
         InputManager(const InputManager&) = delete;
@@ -36,7 +31,6 @@ namespace Foca::Input
 
     private:
         Windowing::WindowManager& window_manager_;
-        Audio& audio_;
         MouseHook mouse_hook_;
     };
 }

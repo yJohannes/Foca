@@ -28,7 +28,7 @@ The first build downloads spdlog and GoogleTest if they are missing.
 | Project | Contents |
 |---|---|
 | `Foca.Overlay.Core` | Everything in `src` except `main.cpp`, as a static library. **Add new source files here** |
-| `Foca.Overlay` | The program: `main.cpp`, the icon and the sounds |
+| `Foca.Overlay` | The program: `main.cpp` and the icon |
 | `Foca.Overlay.Tests` | The tests, which use the same library |
 
 ## Tests
@@ -54,8 +54,8 @@ The tests never touch your real settings or a running overlay. The `Contract` te
 | `src/Input` | The mouse hook for Ctrl + Shift + click |
 | `src/Ipc` | JSON-RPC server on a named pipe |
 | `src/Settings` | Reads the settings file and the changes the settings app sends |
-| `src/Theme`, `src/Core` | Light and dark mode, log, sounds, file locations and small helpers |
-| `external` | Libraries: spdlog and GoogleTest (submodules), nlohmann/json and miniaudio |
+| `src/Theme`, `src/Core` | Light and dark mode, log, file locations and small helpers |
+| `external` | Libraries: spdlog and GoogleTest (submodules) and nlohmann/json |
 
 ## Threads
 

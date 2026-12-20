@@ -63,7 +63,6 @@
     <ClCompile Include="src\App\App.cpp" />
     <ClCompile Include="src\App\TrayIcon.cpp" />
     <ClCompile Include="src\Core\Assert.cpp" />
-    <ClCompile Include="src\Core\Audio.cpp" />
     <ClCompile Include="src\Core\Color.cpp" />
     <ClCompile Include="src\Core\Log.cpp" />
     <ClCompile Include="src\Core\Paths.cpp" />
@@ -99,7 +98,6 @@
     <ClInclude Include="src\App\GuiLauncher.h" />
     <ClInclude Include="src\App\TrayIcon.h" />
     <ClInclude Include="src\Core\Assert.h" />
-    <ClInclude Include="src\Core\Audio.h" />
     <ClInclude Include="src\Core\Color.h" />
     <ClInclude Include="src\Core\Log.h" />
     <ClInclude Include="src\Core\Paths.h" />

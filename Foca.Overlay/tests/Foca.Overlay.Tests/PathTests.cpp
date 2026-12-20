@@ -6,7 +6,6 @@
 
 #include <gtest/gtest.h>
 
-#include "Core/Audio.h"
 #include "Core/Log.h"
 #include "Core/Strings.h"
 #include "Settings/SettingsManager.h"
@@ -39,18 +38,6 @@ TEST_F(PathTest, LogFile)
 
     EXPECT_TRUE(fs::exists(file));
     EXPECT_GT(fs::file_size(file), 0u);
-}
-
-TEST_F(PathTest, Sound)
-{
-    const fs::path sound = directory_ / "select.mp3";
-    fs::copy_file(fs::path(__FILE__).parent_path() / "../../assets/sounds/zen/select.mp3", sound);
-
-    Foca::Audio audio;
-    if (!audio.Initialize())
-        GTEST_SKIP() << "There is no audio device.";
-
-    EXPECT_TRUE(audio.LoadSound("select", sound));
 }
 
 TEST_F(PathTest, Settings)

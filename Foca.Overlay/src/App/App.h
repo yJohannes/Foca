@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Core/Audio.h"
 #include "Core/SingleInstance.h"
 #include "Input/InputManager.h"
 #include "Overlay/OverlayController.h"
@@ -35,7 +34,6 @@ namespace Foca
 
         bool Initialize();
         void Shutdown();
-        void SetupAudio();
         void SetupTray();
         void OpenSettings();
         void RequestQuit(); // Closes the GUI too.
@@ -52,11 +50,10 @@ namespace Foca
         // so nothing is used after it is gone. Creating them does nothing visible: a second
         // instance creates them too and exits without starting them. Initialize() starts
         // them and Shutdown() stops them.
-        Audio audio_;
         Windowing::WindowManager window_manager_;
         Overlay::OverlayController overlay_controller_{window_manager_};
         Overlay::OverlayRpc overlay_rpc_{overlay_controller_, window_manager_};
-        Input::InputManager input_manager_{window_manager_, audio_};
+        Input::InputManager input_manager_{window_manager_};
         TrayIcon tray_;
     };
 }

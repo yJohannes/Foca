@@ -8,28 +8,6 @@
 
 namespace Foca::Core::Paths
 {
-	std::filesystem::path GetExecutableDirectory()
-	{
-		std::wstring buffer(512, L'\0');
-
-		for (;;)
-		{
-			DWORD length = ::GetModuleFileNameW(nullptr, buffer.data(),
-				static_cast<DWORD>(buffer.size()));
-
-			if (length == 0)
-				throw std::runtime_error("GetModuleFileNameW failed");
-
-			if (length < buffer.size() - 1)
-			{
-				buffer.resize(length);
-				return std::filesystem::path(buffer).parent_path();
-			}
-
-			buffer.resize(buffer.size() * 2);
-		}
-	}
-
 	std::filesystem::path GetLocalAppDataPath()
 	{
 		PWSTR path = nullptr;

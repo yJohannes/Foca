@@ -4,16 +4,14 @@
 #include <cstdint>
 
 #include "InputEvent.h"
-#include "Core/Audio.h"
 #include "Core/Log.h"
 #include "Windowing/Tracking/WindowManager.h"
 
 
 namespace Foca::Input
 {
-    InputManager::InputManager(Windowing::WindowManager& window_manager, Audio& audio)
+    InputManager::InputManager(Windowing::WindowManager& window_manager)
         : window_manager_(window_manager)
-        , audio_(audio)
     {
     }
 
@@ -101,15 +99,11 @@ namespace Foca::Input
             }
             window_manager_.MoveWindowToNewLayer(event.hwnd);
             window_manager_.ApplyFocusedLayerZOrder();
-
-            audio_.Play("deselect");
         }
         else
         {
             window_manager_.MoveWindowToExistingLayer(event.hwnd, *focused_layer_id);
             window_manager_.ApplyFocusedLayerZOrder();
-
-            audio_.Play("select");
         }
 
         return true;
