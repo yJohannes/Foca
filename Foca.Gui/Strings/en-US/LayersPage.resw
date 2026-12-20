@@ -163,7 +163,7 @@
     <value>Drag an app into the box below to start a layer. Drag it back here to take it out of a layer.</value>
   </data>
   <data name="SplitTipBody.Text" xml:space="preserve">
-    <value>Right-click to split up the layer you're working in. Every window goes back to its own layer.</value>
+    <value>Right-click a window while holding Ctrl + Shift to split up its layer. Every window goes back to its own layer.</value>
   </data>
   <data name="SplitTipTitle.Text" xml:space="preserve">
     <value>Split a layer</value>

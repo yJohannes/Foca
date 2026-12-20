@@ -163,7 +163,7 @@
     <value>Aloita kerros vetämällä sovellus alla olevaan ruutuun. Poista se kerroksesta vetämällä se takaisin tähän.</value>
   </data>
   <data name="SplitTipBody.Text" xml:space="preserve">
-    <value>Jaa käyttämäsi kerros napsauttamalla hiiren oikealla painikkeella. Jokainen ikkuna palaa omaan kerrokseensa.</value>
+    <value>Jaa kerros napsauttamalla sen ikkunaa hiiren oikealla painikkeella Ctrl + Shift pohjassa. Jokainen ikkuna palaa omaan kerrokseensa.</value>
   </data>
   <data name="SplitTipTitle.Text" xml:space="preserve">
     <value>Jaa kerros</value>
