@@ -60,7 +60,8 @@
     <!-- The overlay is only built for x64. -->
     <AppxBundlePlatforms>x64</AppxBundlePlatforms>
     <EntryPointProjectUniqueName>..\Foca.Gui\Foca.Gui.csproj</EntryPointProjectUniqueName>
-    <GenerateTemporaryStoreCertificate>True</GenerateTemporaryStoreCertificate>
+    <!-- Only possible once Visual Studio has associated the app with the Store, which creates this file. -->
+    <GenerateTemporaryStoreCertificate Condition="Exists('Package.StoreAssociation.xml')">True</GenerateTemporaryStoreCertificate>
   </PropertyGroup>
   <ItemGroup>
     <AppxManifest Include="Package.appxmanifest">
