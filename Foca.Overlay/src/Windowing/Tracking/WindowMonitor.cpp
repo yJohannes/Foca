@@ -85,6 +85,13 @@ namespace Foca::Windowing
         return registry_.IsTracked(hwnd);
     }
 
+    bool WindowMonitor::IsOpenWindow(HWND hwnd) const
+    {
+        std::lock_guard lock(mutex_);
+
+        return registry_.IsOpen(hwnd);
+    }
+
     bool WindowMonitor::HasOpenWindow() const
     {
         std::lock_guard lock(mutex_);

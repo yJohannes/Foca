@@ -65,6 +65,16 @@ namespace Foca::Windowing
         DebugPrintWindowInfos(window_monitor_.GetTrackedWindows());
     }
 
+    void WindowManager::SetOverlays(std::vector<HWND> overlay_hwnds)
+    {
+        {
+            std::lock_guard lock(mutex_);
+            overlay_hwnds_ = std::move(overlay_hwnds);
+        }
+
+        ApplyFocusedLayerZOrder();
+    }
+
     void WindowManager::Shutdown()
     {
         // Joins the monitor thread, so mutex_ must not be held here.
@@ -390,7 +400,7 @@ namespace Foca::Windowing
     HWND WindowManager::GetLastUsedWindowOnScreenOf(HWND hwnd) const
     {
         return FindLastUsedWindow(
-            window_monitor_.GetUsedWindows(),
+            GetWindowsByUse(),
             GetScreenOf(),
             window_system_->GetScreen(hwnd));
     }
@@ -398,6 +408,11 @@ namespace Foca::Windowing
     bool WindowManager::AreOnSameScreen(HWND a, HWND b) const
     {
         return window_system_->GetScreen(a) == window_system_->GetScreen(b);
+    }
+
+    std::vector<RECT> WindowManager::GetScreenBounds() const
+    {
+        return window_system_->GetScreenBounds();
     }
 
     std::optional<LayerId> WindowManager::GetWindowLayerId(HWND hwnd) const
@@ -620,7 +635,7 @@ namespace Foca::Windowing
                 layer_model_,
                 z_order,
                 overlay_hwnds_,
-                window_monitor_.GetUsedWindows(),
+                GetWindowsByUse(),
                 GetScreenOf(),
                 screens);
         }
@@ -632,6 +647,14 @@ namespace Foca::Windowing
     ScreenOf WindowManager::GetScreenOf() const
     {
         return [this](HWND hwnd) { return window_system_->GetScreen(hwnd); };
+    }
+
+    std::vector<HWND> WindowManager::GetWindowsByUse() const
+    {
+        auto windows = window_system_->GetTopLevelWindowsTopToBottom();
+        std::erase_if(windows, [this](HWND hwnd) { return !window_monitor_.IsOpenWindow(hwnd); });
+
+        return OrderByUse(window_monitor_.GetUsedWindows(), windows);
     }
 
     std::vector<HWND> WindowManager::SnapshotTrackedWindowsInZOrder() const

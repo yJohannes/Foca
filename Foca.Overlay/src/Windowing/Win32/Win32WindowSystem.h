@@ -13,5 +13,6 @@ namespace Foca::Windowing
         bool PlaceWindowAfter(HWND hwnd, HWND insert_after_hwnd) override;
         void FocusWindow(HWND hwnd) override;
         HMONITOR GetScreen(HWND hwnd) const override;
+        std::vector<RECT> GetScreenBounds() const override;
     };
 }

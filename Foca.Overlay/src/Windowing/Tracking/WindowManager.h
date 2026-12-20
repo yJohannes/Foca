@@ -78,6 +78,9 @@ namespace Foca::Windowing
         /// the overlay is.
         void Initialize(std::vector<HWND> overlay_hwnds);
 
+        /// @brief Replaces the overlays, for example when a screen was connected.
+        void SetOverlays(std::vector<HWND> overlay_hwnds);
+
         /// Stops the window events. No callbacks run after this returns.
         void Shutdown();
 
@@ -136,6 +139,9 @@ namespace Foca::Windowing
         HWND GetLastUsedWindowOnScreenOf(HWND hwnd) const;
 
         bool AreOnSameScreen(HWND a, HWND b) const;
+
+        /// @brief The area of every screen.
+        std::vector<RECT> GetScreenBounds() const;
 
         /*
          * Queries. A window or layer that doesn't exist is a normal answer
@@ -217,6 +223,9 @@ namespace Foca::Windowing
         std::vector<HWND> SnapshotTrackedWindowsInZOrder() const;
 
         ScreenOf GetScreenOf() const;
+
+        /// @brief See OrderByUse().
+        std::vector<HWND> GetWindowsByUse() const;
 
         /// @brief Must be called WITHOUT mutex_ held.
         void ApplyZOrderPlan(const std::vector<HWND>& z_order_plan) const;

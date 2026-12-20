@@ -43,6 +43,10 @@ namespace Foca::Windowing
         bool HasOpenWindow() const;
 
         bool IsTracked(HWND hwnd) const;
+
+        /// @return true if the window is tracked and not minimized.
+        bool IsOpen(HWND hwnd) const;
+
         std::optional<WindowInfo> Find(HWND hwnd) const;
 
         std::vector<WindowInfo> GetWindows() const;

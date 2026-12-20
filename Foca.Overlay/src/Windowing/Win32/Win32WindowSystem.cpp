@@ -60,4 +60,21 @@ namespace Foca::Windowing
     {
         return ::MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
     }
+
+    std::vector<RECT> Win32WindowSystem::GetScreenBounds() const
+    {
+        std::vector<RECT> bounds;
+
+        ::EnumDisplayMonitors(
+            nullptr,
+            nullptr,
+            [](HMONITOR, HDC, LPRECT rect, LPARAM result) -> BOOL
+            {
+                reinterpret_cast<std::vector<RECT>*>(result)->push_back(*rect);
+                return TRUE;
+            },
+            reinterpret_cast<LPARAM>(&bounds));
+
+        return bounds;
+    }
 }

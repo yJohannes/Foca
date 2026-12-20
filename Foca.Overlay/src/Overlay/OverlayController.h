@@ -2,6 +2,7 @@
 
 #include <Windows.h>
 
+#include <memory>
 #include <mutex>
 #include <vector>
 
@@ -18,8 +19,8 @@ namespace Foca::Windowing
 
 namespace Foca::Overlay
 {
-    /// Owns the overlay window, the hotkeys and the settings. Applies the settings to the window
-    /// and decides when it is visible.
+    /// Owns an overlay window for each screen, the hotkeys and the settings. Applies the settings
+    /// to the overlays and decides when they are visible.
     ///
     /// Use it only on the thread that called Start(), except for the methods marked otherwise.
     class OverlayController
@@ -61,6 +62,14 @@ namespace Foca::Overlay
         void ApplyQueuedSettingsPatches();
         void UpdateVisibility() const;
 
+        /// Adds, removes and moves overlays, so that each screen has one. They still need to be
+        /// given to the window manager.
+        /// @return the overlays that aren't needed anymore.
+        std::vector<std::unique_ptr<OverlayWindow>> MatchOverlaysToScreens();
+        void OnScreensChanged();
+
+        std::vector<HWND> GetOverlayHandles() const;
+
         Windowing::WindowManager& window_manager_;
 
         Foca::Settings::AppSettings settings_; // window thread only, so it needs no lock
@@ -70,7 +79,9 @@ namespace Foca::Overlay
         std::mutex queued_patches_mutex_;
         std::vector<Foca::Settings::SettingsPatch> queued_patches_;
 
+        HINSTANCE instance_ = nullptr;
+
         ControlWindow control_;
-        OverlayWindow window_;
+        std::vector<std::unique_ptr<OverlayWindow>> overlays_; // one for each screen
     };
 }

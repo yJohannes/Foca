@@ -31,5 +31,8 @@ namespace Foca::Windowing
         /// @brief The screen that most of the window is on. For a minimized window, the screen
         /// it will be restored to.
         virtual HMONITOR GetScreen(HWND hwnd) const = 0;
+
+        /// @brief The area of every screen, including the taskbar.
+        virtual std::vector<RECT> GetScreenBounds() const = 0;
     };
 }

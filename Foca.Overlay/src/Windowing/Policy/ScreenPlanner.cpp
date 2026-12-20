@@ -8,6 +8,23 @@
 
 namespace Foca::Windowing
 {
+    std::vector<HWND> OrderByUse(
+        std::span<const HWND> used_windows,
+        std::span<const HWND> open_windows)
+    {
+        std::vector<HWND> result(used_windows.begin(), used_windows.end());
+
+        if (result.empty())
+            return result;
+
+        std::ranges::copy_if(
+            open_windows,
+            std::back_inserter(result),
+            [&](HWND hwnd) { return std::ranges::find(used_windows, hwnd) == used_windows.end(); });
+
+        return result;
+    }
+
     HWND FindLastUsedWindow(
         std::span<const HWND> used_windows,
         const ScreenOf& screen_of,

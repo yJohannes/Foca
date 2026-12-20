@@ -24,8 +24,18 @@ namespace Foca::Windowing
 
     using ScreenOf = std::function<HMONITOR(HWND)>;
 
+    /// @brief The used windows, newest first, and then the open windows that haven't been used,
+    /// topmost first. So a screen nobody has used yet lights its topmost window.
+    ///
+    /// @param used_windows See WindowMonitor::GetUsedWindows(). If it is empty, no window is
+    /// focused and the result is empty too.
+    /// @param open_windows Top to bottom.
+    std::vector<HWND> OrderByUse(
+        std::span<const HWND> used_windows,
+        std::span<const HWND> open_windows);
+
     /// @brief The last used window on a screen, or nullptr.
-    /// @param used_windows Newest first. See WindowMonitor::GetUsedWindows().
+    /// @param used_windows Newest first. See OrderByUse().
     HWND FindLastUsedWindow(
         std::span<const HWND> used_windows,
         const ScreenOf& screen_of,

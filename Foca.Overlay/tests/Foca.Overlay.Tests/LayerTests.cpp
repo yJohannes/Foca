@@ -223,10 +223,17 @@ namespace
                 model_.AssignToNewLayer(hwnd);
         }
 
+        Windows ByUse() const
+        {
+            Windows open = z_order_;
+            std::erase_if(open, [this](HWND hwnd) { return hwnd == left_overlay_ || hwnd == right_overlay_; });
+            return OrderByUse(used_, open);
+        }
+
         void Restack(Screens screens = Screens::All)
         {
             const auto plans = PlanScreens(
-                model_, z_order_, std::vector{ left_overlay_, right_overlay_ }, used_,
+                model_, z_order_, std::vector{ left_overlay_, right_overlay_ }, ByUse(),
                 [this](HWND hwnd) { return screens_.at(hwnd); }, screens);
 
             for (const auto& plan : plans)
@@ -281,10 +288,16 @@ namespace
     };
 }
 
-TEST_F(TwoScreens, AScreenIsNotDimmedBeforeAWindowOnItIsUsed)
+TEST_F(TwoScreens, AScreenNobodyHasUsedLightsItsTopmostWindow)
 {
     Focus(L1);
-    EXPECT_EQ(Lit(), (Set{ L1, R1, R2 }));
+    EXPECT_EQ(Lit(), (Set{ L1, R1 }));
+}
+
+TEST_F(TwoScreens, NothingIsDimmedWhileNoWindowHasTheFocus)
+{
+    Restack();
+    EXPECT_EQ(Lit(), (Set{ L1, L2, R1, R2 }));
 }
 
 TEST_F(TwoScreens, FocusOnOneScreenDoesNotChangeTheOther)

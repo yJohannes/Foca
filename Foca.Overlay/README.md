@@ -46,7 +46,7 @@ The tests never touch your real settings or a running overlay. The `Contract` te
 | Folder | Contents |
 |---|---|
 | `src/App` | Creates, starts and stops everything else. The tray icon |
-| `src/Overlay` | The overlay window and its backdrop, the hidden window that handles the keyboard shortcuts and quitting, the controller that applies settings and decides when it is visible, and the methods the settings app can call |
+| `src/Overlay` | The overlay windows, one for each screen, and their backdrop, the hidden window that handles the keyboard shortcuts and quitting, the controller that applies settings and decides when they are visible, and the methods the settings app can call |
 | `src/Windowing/Model` | Which windows are in which layer, and details of a window such as its title and program |
 | `src/Windowing/Policy` | Which windows count, and the order they should be in on each screen |
 | `src/Windowing/Tracking` | Follows the open windows and the focus, and updates the layers |
@@ -61,12 +61,12 @@ The tests never touch your real settings or a running overlay. The `Contract` te
 
 | Thread | Work |
 |---|---|
-| Main | The overlay window, the keyboard shortcuts and the mouse hook |
+| Main | The overlay windows, the keyboard shortcuts and the mouse hook |
 | Window events | Hears from Windows when a window opens, closes, is minimized or gets the focus |
 | Pipe | Receives calls from the settings app |
 | Tray | The tray icon and its menu |
 
-Only the main thread may change the overlay window or its settings. Other threads ask for it, as `OverlayController::QueueSettingsPatch` does.
+Only the main thread may change the overlay windows or their settings. Other threads ask for it, as `OverlayController::QueueSettingsPatch` does.
 
 ## Settings and logs
 
