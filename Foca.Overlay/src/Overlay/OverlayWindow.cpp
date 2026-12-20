@@ -16,9 +16,9 @@ namespace Foca::Overlay
         Destroy();
     }
 
-    bool OverlayWindow::Create(HINSTANCE instance, Callbacks callbacks)
+    bool OverlayWindow::Create(HINSTANCE instance, std::function<void()> on_close)
     {
-        callbacks_ = std::move(callbacks);
+        on_close_ = std::move(on_close);
 
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
@@ -103,29 +103,13 @@ namespace Foca::Overlay
     {
         switch (msg)
         {
-        case WM_DESTROY:
-            FOCA_LOG_INFO("WM_DESTROY");
-
-            for (const int id : registered_hotkeys_)
-                ::UnregisterHotKey(hwnd, id);
-            registered_hotkeys_.clear();
-
-            ::PostQuitMessage(0);
+        case WM_CLOSE: // Foca never sends this. Task Manager, for example, can.
+            if (on_close_)
+                on_close_();
             return 0;
 
         case WM_NCDESTROY: // Apparently guarantees you never retain a stale HWND.
             hwnd_ = nullptr;
-            return 0;
-
-        case WM_HOTKEY:
-            FOCA_LOG_INFO("WM_HOTKEY");
-            if (callbacks_.on_hotkey)
-                callbacks_.on_hotkey(static_cast<int>(wParam));
-            return 0;
-
-        case WM_UPDATE_REQUESTED:
-            if (callbacks_.on_update)
-                callbacks_.on_update();
             return 0;
 
         case WM_DISPLAYCHANGE: // The resolution, the rotation or the main display changed.
@@ -254,58 +238,5 @@ namespace Foca::Overlay
 
         Backdrop::Apply(hwnd_, appearance_);
         ::UpdateWindow(hwnd_);
-    }
-
-    void OverlayWindow::SetHotkey(
-        int id,
-        const std::optional<Foca::Settings::Hotkey>& hotkey,
-        std::string_view name)
-    {
-        if (!hwnd_)
-            return;
-
-        if (registered_hotkeys_.erase(id) && !::UnregisterHotKey(hwnd_, id))
-            FOCA_LOG_WARN("Failed to unregister {} hotkey. Error: {}", name, ::GetLastError());
-
-        if (!hotkey)
-            return;
-
-        const auto [mods, vk] = ParseHotkeyWin(*hotkey);
-
-        if (::RegisterHotKey(hwnd_, id, mods | MOD_NOREPEAT, vk))
-        {
-            registered_hotkeys_.insert(id);
-
-            FOCA_LOG_INFO(
-                "Registered {} hotkey: {}",
-                name,
-                Foca::Settings::GetHotkeyString(*hotkey));
-            return;
-        }
-
-        const auto error = ::GetLastError();
-
-        FOCA_LOG_WARN(
-            "Failed to register {} hotkey '{}'. Error: {}",
-            name,
-            Foca::Settings::GetHotkeyString(*hotkey),
-            Foca::Core::Log::HrToString(error));
-    }
-
-    bool OverlayWindow::RequestClose() const
-    {
-        return Post(WM_CLOSE);
-    }
-
-    bool OverlayWindow::RequestUpdate() const
-    {
-        return Post(WM_UPDATE_REQUESTED);
-    }
-
-    bool OverlayWindow::Post(UINT msg) const
-    {
-        // Posting to a null window would post to the calling thread instead.
-        const HWND hwnd = hwnd_;
-        return hwnd && ::PostMessageW(hwnd, msg, 0, 0);
     }
 }

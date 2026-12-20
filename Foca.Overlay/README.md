@@ -46,7 +46,7 @@ The tests never touch your real settings or a running overlay. The `Contract` te
 | Folder | Contents |
 |---|---|
 | `src/App` | Creates, starts and stops everything else. The tray icon |
-| `src/Overlay` | The overlay window and its backdrop, the controller that applies settings and decides when it is visible, and the methods the settings app can call |
+| `src/Overlay` | The overlay window and its backdrop, the hidden window that handles the keyboard shortcuts and quitting, the controller that applies settings and decides when it is visible, and the methods the settings app can call |
 | `src/Windowing/Model` | Which windows are in which layer, and details of a window such as its title and program |
 | `src/Windowing/Policy` | Which windows count, and the order they should be in |
 | `src/Windowing/Tracking` | Follows the open windows and the focus, and updates the layers |

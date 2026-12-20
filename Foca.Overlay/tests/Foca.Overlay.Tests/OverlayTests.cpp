@@ -89,24 +89,30 @@ namespace
         Foca::Overlay::OverlayRpc rpc_{ controller_, window_manager_, pipe_ };
     };
 
-    /// The one this thread created, not that of an overlay that is running.
-    HWND FindOverlayWindow()
-    {
-        HWND found = nullptr;
+    const std::wstring overlay_class = L"Foca.Overlay.Class";
+    const std::wstring control_class = L"Foca.Overlay.Control.Class";
 
-        ::EnumThreadWindows(::GetCurrentThreadId(), [](HWND hwnd, LPARAM result) -> BOOL
+    /// The one this thread created, not that of an overlay that is running.
+    HWND FindOwnWindow(const std::wstring& class_name)
+    {
+        struct Search { const std::wstring& class_name; HWND hwnd; };
+        Search search{ class_name, nullptr };
+
+        ::EnumThreadWindows(::GetCurrentThreadId(), [](HWND hwnd, LPARAM param) -> BOOL
         {
             wchar_t name[64]{};
             ::GetClassNameW(hwnd, name, static_cast<int>(std::size(name)));
 
-            if (std::wstring(name) != L"Foca.Overlay.Class")
+            auto& search = *reinterpret_cast<Search*>(param);
+
+            if (search.class_name != name)
                 return TRUE;
 
-            *reinterpret_cast<HWND*>(result) = hwnd;
+            search.hwnd = hwnd;
             return FALSE;
-        }, reinterpret_cast<LPARAM>(&found));
+        }, reinterpret_cast<LPARAM>(&search));
 
-        return found;
+        return search.hwnd;
     }
 
     Json LanguagePatch(const std::string& language)
@@ -170,7 +176,7 @@ TEST_F(OverlayTest, InvalidSettingsChangeNothing)
 
 TEST_F(OverlayTest, CoversTheWholeScreenAfterTheResolutionChanges)
 {
-    const HWND overlay = FindOverlayWindow();
+    const HWND overlay = FindOwnWindow(overlay_class);
     ASSERT_NE(overlay, nullptr);
 
     // As if the screen had been smaller when the overlay started.
@@ -198,6 +204,43 @@ TEST_F(OverlayTest, TheGuiCanCloseTheOverlay)
     Client gui(pipe_);
     EXPECT_EQ(gui.Call("overlay.close").at("result"), false);
     EXPECT_EQ(gui.Call("settings.apply", LanguagePatch("fi-FI")).at("result"), false);
+}
+
+// Closing only one of the windows would leave Foca running without a way to see or quit it.
+TEST_F(OverlayTest, AskingEitherWindowToCloseClosesBothAndQuits)
+{
+    for (const auto& class_name : { overlay_class, control_class })
+    {
+        SCOPED_TRACE(testing::PrintToString(class_name));
+
+        if (!FindOwnWindow(control_class))
+            ASSERT_TRUE(controller_.Start(::GetModuleHandleW(nullptr), controller_.GetSettings()));
+
+        const HWND window = FindOwnWindow(class_name);
+        ASSERT_NE(window, nullptr);
+        ::SendMessageW(window, WM_CLOSE, 0, 0);
+
+        EXPECT_EQ(FindOwnWindow(overlay_class), nullptr);
+        EXPECT_EQ(FindOwnWindow(control_class), nullptr);
+
+        MSG msg;
+        EXPECT_TRUE(::PeekMessageW(&msg, nullptr, WM_QUIT, WM_QUIT, PM_REMOVE)) << "The message loop goes on.";
+
+        controller_.Stop();
+    }
+}
+
+TEST_F(OverlayTest, TheQuitHotkeyClosesTheOverlay)
+{
+    const HWND control = FindOwnWindow(control_class);
+    ASSERT_NE(control, nullptr);
+
+    ::SendMessageW(control, WM_HOTKEY, 1, 0); // OverlayController's id for quitting
+
+    EXPECT_EQ(FindOwnWindow(overlay_class), nullptr);
+
+    MSG msg;
+    EXPECT_TRUE(::PeekMessageW(&msg, nullptr, WM_QUIT, WM_QUIT, PM_REMOVE));
 }
 
 TEST_F(OverlayTest, TheGuiIsToldWhenFocaQuits)

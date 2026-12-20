@@ -7,6 +7,7 @@
 
 #include "Settings/AppSettings.h"
 #include "Settings/SettingsPatch.h"
+#include "ControlWindow.h"
 #include "OverlayWindow.h"
 
 
@@ -17,7 +18,7 @@ namespace Foca::Windowing
 
 namespace Foca::Overlay
 {
-    /// Owns the overlay window and the settings. Applies the settings to the window
+    /// Owns the overlay window, the hotkeys and the settings. Applies the settings to the window
     /// and decides when it is visible.
     ///
     /// Use it only on the thread that called Start(), except for the methods marked otherwise.
@@ -33,17 +34,17 @@ namespace Foca::Overlay
 
         bool Start(HINSTANCE instance, Foca::Settings::AppSettings settings);
 
-        /// Destroys the window and stops the window events. Safe to call more than once.
+        /// Destroys the windows and stops the window events. Safe to call more than once.
         void Stop();
 
         const Foca::Settings::AppSettings& GetSettings() const { return settings_; }
 
-        /// Closes the window soon, which ends the message loop. Can be called on any thread.
-        /// @return false if there is no window.
+        /// Closes the overlay soon, which ends the message loop. Can be called on any thread.
+        /// @return false if it is closed already.
         bool RequestClose() const;
 
         /// Applies the patch soon, on the window's thread. Can be called on any thread.
-        /// @return false if there is no window.
+        /// @return false if it is closed already.
         bool QueueSettingsPatch(Foca::Settings::SettingsPatch patch);
 
     private:
@@ -69,6 +70,7 @@ namespace Foca::Overlay
         std::mutex queued_patches_mutex_;
         std::vector<Foca::Settings::SettingsPatch> queued_patches_;
 
+        ControlWindow control_;
         OverlayWindow window_;
     };
 }

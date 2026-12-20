@@ -23,18 +23,19 @@ namespace Foca::Overlay
     {
         settings_ = std::move(settings);
 
-        const bool created = window_.Create(instance, {
+        const bool created = control_.Create(instance, {
             .on_hotkey = [this](int id) { OnHotkey(id); },
-            .on_update = [this] { OnUpdate(); } });
+            .on_update = [this] { OnUpdate(); },
+            .on_close = [this] { window_.Destroy(); } });
 
-        if (!created)
+        if (!created || !window_.Create(instance, [this] { control_.Destroy(); }))
             return false;
 
         // If a window is focused, this also moves the overlay up to just below its layer.
         window_manager_.Initialize(window_.Handle());
 
         // Runs on the window event thread.
-        window_manager_.SetOpenWindowsChangedCallback([this] { window_.RequestUpdate(); });
+        window_manager_.SetOpenWindowsChangedCallback([this] { control_.RequestUpdate(); });
 
         window_.SetClickThrough(settings_.overlay.click_through);
         window_.SetAppearance(settings_.overlay);
@@ -46,8 +47,9 @@ namespace Foca::Overlay
 
     void OverlayController::Stop()
     {
-        // The window goes first. The window event thread can be inside a call that waits for
-        // the window to answer a message, and waiting for that thread would then never end.
+        // The windows go first. The window event thread can be inside a call that waits for
+        // a window to answer a message, and waiting for that thread would then never end.
+        control_.Destroy();
         window_.Destroy();
 
         window_manager_.Shutdown();
@@ -56,7 +58,7 @@ namespace Foca::Overlay
 
     bool OverlayController::RequestClose() const
     {
-        return window_.RequestClose();
+        return control_.RequestClose();
     }
 
     bool OverlayController::QueueSettingsPatch(Foca::Settings::SettingsPatch patch)
@@ -66,7 +68,7 @@ namespace Foca::Overlay
 
         // One request is enough for everything in the queue. More could keep the window
         // thread too busy to get to its other messages, such as quitting.
-        if (queued_patches_.size() > 1 || window_.RequestUpdate())
+        if (queued_patches_.size() > 1 || control_.RequestUpdate())
             return true;
 
         queued_patches_.pop_back();
@@ -78,7 +80,7 @@ namespace Foca::Overlay
         switch (id)
         {
         case Quit:
-            window_.Destroy();
+            control_.Destroy();
             break;
 
         case ToggleOverlay:
@@ -108,8 +110,8 @@ namespace Foca::Overlay
 
     void OverlayController::ApplyHotkeys()
     {
-        window_.SetHotkey(Quit, settings_.system.hotkeys.quit, "quit");
-        window_.SetHotkey(ToggleOverlay, settings_.system.hotkeys.toggle_overlay, "toggle overlay");
+        control_.SetHotkey(Quit, settings_.system.hotkeys.quit, "quit");
+        control_.SetHotkey(ToggleOverlay, settings_.system.hotkeys.toggle_overlay, "toggle overlay");
     }
 
     void OverlayController::ApplyQueuedSettingsPatches()
