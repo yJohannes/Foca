@@ -132,4 +132,10 @@
     <Content Include="Assets\Wide310x150Logo.scale-200.png" />
     <Content Include="Assets\Wide310x150Logo.scale-400.png" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Copyright and license texts that have to be shipped with the app. Copy the .NET one again
+         from the microsoft.netcore.app.runtime.win-x64 NuGet package when changing the .NET version. -->
+    <Content Include="THIRD-PARTY-NOTICES.txt" />
+    <Content Include="THIRD-PARTY-NOTICES-DotNet.txt" />
+  </ItemGroup>
 </Project>

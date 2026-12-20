@@ -76,6 +76,25 @@ public class ProjectFilesTests
         Assert.All(projects, path => Assert.True(File.Exists(Path.Combine(RepoRoot(), path)), path));
     }
 
+    // The licenses require their texts to be shipped with the app, so a new library needs an entry.
+    // Only finds libraries added directly, not the ones they bring along.
+    [Fact]
+    public void Every_library_has_a_license_notice()
+    {
+        string repo = Path.Combine(RepoRoot(), "..");
+        string notices = File.ReadAllText(Path.Combine(repo, "Foca.Package", "THIRD-PARTY-NOTICES.txt"));
+        var packages = XDocument.Load(Path.Combine(RepoRoot(), "Foca.Gui.csproj"))
+            .Descendants("PackageReference").Where(package => (string?)package.Attribute("ExcludeAssets") != "all")
+            .Select(package => (string)package.Attribute("Include")!)
+            .Except(["Microsoft.Windows.SDK.BuildTools"]) // Only used while building.
+            .Select(name => name == "Microsoft.WindowsAppSDK" ? "Windows App SDK" : name);
+        var overlay = Directory.GetDirectories(Path.Combine(repo, "Foca.Overlay", "external"))
+            .Select(folder => Path.GetFileName(folder))
+            .Except(["googletest", "miniaudio"]); // Only used by the tests, and in the public domain.
+
+        Assert.All(packages.Concat(overlay), name => Assert.Contains(name, notices));
+    }
+
     [Fact]
     public void English_and_Finnish_have_the_same_strings()
     {
