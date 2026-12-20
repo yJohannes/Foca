@@ -25,7 +25,9 @@
   </Dependencies>
 
   <Resources>
-    <Resource Language="x-generate"/>
+    <!-- x-generate would only find en-US, and the build leaves out languages missing from this list. -->
+    <Resource Language="en-US"/>
+    <Resource Language="fi-FI"/>
   </Resources>
 
   <Applications>

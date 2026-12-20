@@ -59,6 +59,9 @@
     <NoWarn>$(NoWarn);NU1701;NU1702</NoWarn>
     <!-- The overlay is only built for x64. -->
     <AppxBundlePlatforms>x64</AppxBundlePlatforms>
+    <!-- Without Language, so that everyone gets all languages. Otherwise Windows only installs
+         its own, and choosing another one in the settings wouldn't work. -->
+    <AppxBundleAutoResourcePackageQualifiers>Scale|DXFeatureLevel</AppxBundleAutoResourcePackageQualifiers>
     <EntryPointProjectUniqueName>..\Foca.Gui\Foca.Gui.csproj</EntryPointProjectUniqueName>
     <!-- Only possible once Visual Studio has associated the app with the Store, which creates this file. -->
     <GenerateTemporaryStoreCertificate Condition="Exists('Package.StoreAssociation.xml')">True</GenerateTemporaryStoreCertificate>

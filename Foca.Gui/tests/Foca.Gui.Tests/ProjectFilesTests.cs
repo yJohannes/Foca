@@ -66,6 +66,19 @@ public class ProjectFilesTests
             XDocument.Load(Path.Combine(RepoRoot(), "Strings", language, "Resources.resw")).Root!.Elements("data")));
     }
 
+    // The build leaves out languages that the package doesn't list.
+    [Fact]
+    public void Every_translation_is_in_the_app_and_the_package()
+    {
+        var folders = Directory.GetDirectories(Path.Combine(RepoRoot(), "Strings")).Select(folder => Path.GetFileName(folder)).Order();
+        var package = XDocument.Load(Path.Combine(RepoRoot(), "..", "Foca.Package", "Package.appxmanifest"))
+            .Descendants().Where(element => element.Name.LocalName == "Resource")
+            .Select(resource => (string?)resource.Attribute("Language")).OfType<string>().Order();
+
+        Assert.Equal(folders, AppLanguage.Supported.Order());
+        Assert.Equal(folders, package);
+    }
+
     [Fact]
     public void Solution_points_to_existing_projects()
     {
