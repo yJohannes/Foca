@@ -27,6 +27,7 @@ namespace Foca::Overlay
             std::function<void(int id)> on_hotkey;
             std::function<void()> on_update; // see RequestUpdate()
             std::function<void()> on_close;  // the window is closing, however that started
+            std::function<void()> on_screens_changed; // one was added, removed, moved or resized
         };
 
         ControlWindow() = default;

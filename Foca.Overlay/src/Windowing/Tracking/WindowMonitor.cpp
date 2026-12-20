@@ -22,6 +22,7 @@ namespace Foca::Windowing
         window_removed_callback_ = std::move(callbacks.on_window_removed);
         window_foreground_callback_ = std::move(callbacks.on_window_foreground);
         window_minimized_callback_ = std::move(callbacks.on_window_minimized);
+        window_moved_callback_ = std::move(callbacks.on_window_moved);
     }
 
     void WindowMonitor::TrackAllExistingWindows()
@@ -84,6 +85,13 @@ namespace Foca::Windowing
         return registry_.IsTracked(hwnd);
     }
 
+    bool WindowMonitor::IsOpenWindow(HWND hwnd) const
+    {
+        std::lock_guard lock(mutex_);
+
+        return registry_.IsOpen(hwnd);
+    }
+
     bool WindowMonitor::HasOpenWindow() const
     {
         std::lock_guard lock(mutex_);
@@ -119,6 +127,13 @@ namespace Foca::Windowing
         return registry_.GetFocusHistory();
     }
 
+    std::vector<HWND> WindowMonitor::GetUsedWindows() const
+    {
+        std::lock_guard lock(mutex_);
+
+        return registry_.GetUsedWindows();
+    }
+
     void WindowMonitor::HandleSourceEvent(const WinEventSource::Event& event)
     {
         switch (event.kind)
@@ -142,6 +157,11 @@ namespace Foca::Windowing
 
         case WinEventSource::EventKind::MinimizeEnded:
             HandleMinimizeChange(event.hwnd, false);
+            break;
+
+        case WinEventSource::EventKind::MoveEnded:
+            if (IsTrackedWindow(event.hwnd) && window_moved_callback_)
+                window_moved_callback_(event.hwnd);
             break;
         }
     }

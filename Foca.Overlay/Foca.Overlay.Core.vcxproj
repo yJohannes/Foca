@@ -86,6 +86,7 @@
     <ClCompile Include="src\Windowing\Model\WindowInfo.cpp" />
     <ClCompile Include="src\Windowing\Policy\WindowBlacklist.cpp" />
     <ClCompile Include="src\Windowing\Policy\WindowFilter.cpp" />
+    <ClCompile Include="src\Windowing\Policy\ScreenPlanner.cpp" />
     <ClCompile Include="src\Windowing\Policy\ZOrderPlanner.cpp" />
     <ClCompile Include="src\Windowing\Tracking\WindowManager.cpp" />
     <ClCompile Include="src\Windowing\Tracking\WindowMonitor.cpp" />
@@ -130,6 +131,7 @@
     <ClInclude Include="src\Windowing\Model\WindowInfo.h" />
     <ClInclude Include="src\Windowing\Policy\WindowBlacklist.h" />
     <ClInclude Include="src\Windowing\Policy\WindowFilter.h" />
+    <ClInclude Include="src\Windowing\Policy\ScreenPlanner.h" />
     <ClInclude Include="src\Windowing\Policy\ZOrderPlanner.h" />
     <ClInclude Include="src\Windowing\Tracking\WindowManager.h" />
     <ClInclude Include="src\Windowing\Tracking\WindowMonitor.h" />

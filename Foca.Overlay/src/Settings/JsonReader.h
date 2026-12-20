@@ -5,6 +5,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 #include "nlohmann/json.hpp"
 
@@ -34,6 +35,9 @@ namespace Foca::Settings::JsonReader
         else if constexpr (std::is_enum_v<T>)
             // An unknown text is read as the first enum value, so check that it converts back.
             return value.is_string() && json(value.get<T>()) == value;
+        else if constexpr (std::is_same_v<T, std::vector<std::string>>)
+            return value.is_array()
+                && std::ranges::all_of(value, [](const json& item) { return item.is_string(); });
         else
         {
             static_assert(std::is_same_v<T, std::string>);

@@ -200,4 +200,19 @@ Can be used for basic dimming and/or tinting the background.</value>
   <data name="ChooseColorButton.Content" xml:space="preserve">
     <value>Choose</value>
   </data>
+  <data name="ScreensExpander.Header" xml:space="preserve">
+    <value>Screens to dim</value>
+  </data>
+  <data name="ScreensExpander.Description" xml:space="preserve">
+    <value>Foca never dims a screen that is turned off here. Screens are listed from left to right.</value>
+  </data>
+  <data name="BuiltInScreen" xml:space="preserve">
+    <value>Built-in screen</value>
+  </data>
+  <data name="UnknownScreen" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="MainScreen" xml:space="preserve">
+    <value>main screen</value>
+  </data>
 </root>

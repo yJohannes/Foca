@@ -16,8 +16,9 @@ namespace Foca::Overlay
         Destroy();
     }
 
-    bool OverlayWindow::Create(HINSTANCE instance, std::function<void()> on_close)
+    bool OverlayWindow::Create(HINSTANCE instance, const RECT& bounds, std::function<void()> on_close)
     {
+        bounds_ = bounds;
         on_close_ = std::move(on_close);
 
         WNDCLASSEXW wc{};
@@ -41,15 +42,13 @@ namespace Foca::Overlay
         // WS_EX_NOACTIVATE: never takes the focus, and isn't on the taskbar
         const DWORD exStyle = WS_EX_LAYERED | WS_EX_NOACTIVATE;
 
-        const RECT rect = ComputeOverlayRect();
-
         hwnd_ = ::CreateWindowExW(
             exStyle,
             class_name_,
             L"Foca.Overlay",
             WS_POPUP, // borderless: this is a fullscreen overlay, not a normal app window
-            rect.left, rect.top,
-            rect.right - rect.left, rect.bottom - rect.top,
+            bounds.left, bounds.top,
+            bounds.right - bounds.left, bounds.bottom - bounds.top,
             nullptr, nullptr, instance,
             this); // recovered in WindowProc via WM_NCCREATE's CREATESTRUCT
 
@@ -112,21 +111,16 @@ namespace Foca::Overlay
             hwnd_ = nullptr;
             return 0;
 
-        case WM_DISPLAYCHANGE: // The resolution, the rotation or the main display changed.
+        // Windows moves windows by itself when a screen is disconnected or its scaling changes.
+        // The overlay must stay where SetBounds() put it.
+        case WM_WINDOWPOSCHANGING:
         {
-            const RECT rect = ComputeOverlayRect();
+            auto& position = *reinterpret_cast<WINDOWPOS*>(lParam);
 
-            FOCA_LOG_INFO(
-                "The display changed. Resizing the overlay to {}x{}.",
-                rect.right - rect.left,
-                rect.bottom - rect.top);
-
-            ::SetWindowPos(
-                hwnd,
-                nullptr,
-                rect.left, rect.top,
-                rect.right - rect.left, rect.bottom - rect.top,
-                SWP_NOZORDER | SWP_NOACTIVATE);
+            position.x = bounds_.left;
+            position.y = bounds_.top;
+            position.cx = bounds_.right - bounds_.left;
+            position.cy = bounds_.bottom - bounds_.top;
 
             return 0;
         }
@@ -181,17 +175,19 @@ namespace Foca::Overlay
         ::EndPaint(hwnd, &ps);
     }
 
-    RECT OverlayWindow::ComputeOverlayRect() const
+    void OverlayWindow::SetBounds(const RECT& bounds)
     {
-        // Primary monitor only, by default. For a fullscreen overlay that spans
-        // every connected monitor, swap these four calls for SM_XVIRTUALSCREEN /
-        // SM_YVIRTUALSCREEN / SM_CXVIRTUALSCREEN / SM_CYVIRTUALSCREEN instead.
-        RECT rect{};
-        rect.left = 0;
-        rect.top = 0;
-        rect.right = ::GetSystemMetrics(SM_CXSCREEN);
-        rect.bottom = ::GetSystemMetrics(SM_CYSCREEN);
-        return rect;
+        bounds_ = bounds;
+
+        if (!hwnd_)
+            return;
+
+        ::SetWindowPos(
+            hwnd_,
+            nullptr,
+            bounds.left, bounds.top,
+            bounds.right - bounds.left, bounds.bottom - bounds.top,
+            SWP_NOZORDER | SWP_NOACTIVATE);
     }
 
     void OverlayWindow::SetVisible(bool visible) const

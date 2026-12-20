@@ -12,5 +12,7 @@ namespace Foca::Windowing
         std::vector<HWND> GetTopLevelWindowsTopToBottom() const override;
         bool PlaceWindowAfter(HWND hwnd, HWND insert_after_hwnd) override;
         void FocusWindow(HWND hwnd) override;
+        HMONITOR GetScreen(HWND hwnd) const override;
+        std::vector<Screen> GetScreens() const override;
     };
 }

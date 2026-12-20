@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.Json.Serialization;
 using Windows.System;
 
@@ -32,6 +33,9 @@ public sealed class OverlaySettings
     public string LightModeColor { get; set; } = "#000000";
 
     public bool ClickThrough { get; set; } = true;
+
+    /// <summary>See <see cref="Models.Screen.Id"/>. A list of what not to dim, so a new screen is dimmed.</summary>
+    public List<string> UndimmedScreens { get; set => field = value ?? []; } = [];
 }
 
 public sealed class HotkeySettings

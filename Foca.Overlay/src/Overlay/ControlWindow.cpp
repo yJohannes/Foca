@@ -31,8 +31,8 @@ namespace Foca::Overlay
             return false;
         }
 
-        // Not a message-only window (HWND_MESSAGE): those can't be found by programs that
-        // ask Foca to close, such as an installer.
+        // Not a message-only window (HWND_MESSAGE): those don't get WM_DISPLAYCHANGE, and
+        // can't be found by programs that ask Foca to close, such as an installer.
         hwnd_ = ::CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
             class_name_,
@@ -110,6 +110,12 @@ namespace Foca::Overlay
         case WM_UPDATE_REQUESTED:
             if (callbacks_.on_update)
                 callbacks_.on_update();
+            return 0;
+
+        case WM_DISPLAYCHANGE:
+            FOCA_LOG_INFO("WM_DISPLAYCHANGE");
+            if (callbacks_.on_screens_changed)
+                callbacks_.on_screens_changed();
             return 0;
         }
 

@@ -38,13 +38,13 @@ namespace Foca::Windowing
         on_open_windows_changed_ = std::move(callback);
     }
 
-    void WindowManager::Initialize(HWND overlay_hwnd)
+    void WindowManager::Initialize(std::vector<HWND> overlay_hwnds)
     {
         FOCA_LOG_DEBUG("Initializing WindowManager");
 
         {
             std::lock_guard lock(mutex_);
-            overlay_hwnd_ = overlay_hwnd;
+            overlay_hwnds_ = std::move(overlay_hwnds);
         }
 
         /*
@@ -56,12 +56,23 @@ namespace Foca::Windowing
             .on_window_added = std::bind_front(&WindowManager::OnWindowAdded, this),
             .on_window_removed = std::bind_front(&WindowManager::OnWindowRemoved, this),
             .on_window_foreground = std::bind_front(&WindowManager::OnWindowForeground, this),
-            .on_window_minimized = std::bind_front(&WindowManager::OnWindowMinimized, this) });
+            .on_window_minimized = std::bind_front(&WindowManager::OnWindowMinimized, this),
+            .on_window_moved = std::bind_front(&WindowManager::OnWindowMoved, this) });
 
         FOCA_LOG_DEBUG("window_monitor_.Start()");
         window_monitor_.Start();
         FOCA_LOG_DEBUG("Printing windows after window_monitor_.Start()");
         DebugPrintWindowInfos(window_monitor_.GetTrackedWindows());
+    }
+
+    void WindowManager::SetOverlays(std::vector<HWND> overlay_hwnds)
+    {
+        {
+            std::lock_guard lock(mutex_);
+            overlay_hwnds_ = std::move(overlay_hwnds);
+        }
+
+        ApplyFocusedLayerZOrder();
     }
 
     void WindowManager::Shutdown()
@@ -269,8 +280,6 @@ namespace Foca::Windowing
 
     void WindowManager::MergePreviousLayerIntoFocusedLayer()
     {
-        std::vector<HWND> z_order_plan;
-
         {
             std::lock_guard lock(mutex_);
 
@@ -279,15 +288,10 @@ namespace Foca::Windowing
 
             if (!MergePreviousLayerIntoFocusedLayerLocked(focused_hwnd, previous_hwnd))
                 return;
-
-            /*
-             * Keep current focused and place the merged layer above
-             * the overlay.
-             */
-            z_order_plan = PlanFocusedLayerZOrderLocked(focused_hwnd);
         }
 
-        ApplyZOrderPlan(z_order_plan);
+        // Keep current focused and place the merged layer above the overlay.
+        ApplyFocusedLayerZOrder();
 
         NotifyLayersChanged();
     }
@@ -347,7 +351,7 @@ namespace Foca::Windowing
 
     void WindowManager::ApplyFocusedLayerZOrder()
     {
-        ApplyLayerZOrder(window_monitor_.GetFocusedWindow());
+        RestackScreens(Screens::All);
     }
 
     void WindowManager::FocusWindow(HWND hwnd) const
@@ -379,9 +383,31 @@ namespace Foca::Windowing
         return window_monitor_.GetFocusedWindow();
     }
 
-    bool WindowManager::HasOpenWindow() const
+    bool WindowManager::HasOpenWindowOnScreenOf(HWND hwnd) const
     {
-        return window_monitor_.HasOpenWindow();
+        const HMONITOR screen = window_system_->GetScreen(hwnd);
+
+        return std::ranges::any_of(
+            window_monitor_.GetTrackedWindows(),
+            [&](const WindowInfo& window) { return !window.minimized && window_system_->GetScreen(window.hwnd) == screen; });
+    }
+
+    HWND WindowManager::GetLastUsedWindowOnScreenOf(HWND hwnd) const
+    {
+        return FindLastUsedWindow(
+            GetWindowsByUse(),
+            GetScreenOf(),
+            window_system_->GetScreen(hwnd));
+    }
+
+    bool WindowManager::AreOnSameScreen(HWND a, HWND b) const
+    {
+        return window_system_->GetScreen(a) == window_system_->GetScreen(b);
+    }
+
+    std::vector<Screen> WindowManager::GetScreens() const
+    {
+        return window_system_->GetScreens();
     }
 
     std::optional<LayerId> WindowManager::GetWindowLayerId(HWND hwnd) const
@@ -470,7 +496,7 @@ namespace Foca::Windowing
         {
             std::lock_guard lock(mutex_);
 
-            FOCA_ASSERT(window_info.hwnd != overlay_hwnd_, "OnWindowAdded: Received the overlay HWND.");
+            FOCA_ASSERT(!IsOverlayWindowLocked(window_info.hwnd), "OnWindowAdded: Received the overlay HWND.");
 
             if (!AddWindowLocked(window_info.hwnd))
                 return;
@@ -491,6 +517,9 @@ namespace Foca::Windowing
             RemoveWindowLocked(hwnd);
         }
 
+        // Closing the last used window of another screen causes no foreground event.
+        RestackScreens(Screens::AllButFocused);
+
         NotifyLayersChanged();
         NotifyOpenWindowsChanged();
     }
@@ -499,8 +528,18 @@ namespace Foca::Windowing
     {
         // Restoring a window that still counts as focused causes no foreground event,
         // so put the overlay back below its layer here.
-        if (!minimized)
-            ApplyFocusedLayerZOrder();
+        //
+        // When minimizing, only the other screens need an update: this screen gets one from the
+        // foreground event that follows.
+        RestackScreens(minimized ? Screens::AllButFocused : Screens::All);
+
+        NotifyOpenWindowsChanged();
+    }
+
+    void WindowManager::OnWindowMoved(HWND /*hwnd*/)
+    {
+        // It can be on another screen now.
+        ApplyFocusedLayerZOrder();
 
         NotifyOpenWindowsChanged();
     }
@@ -529,9 +568,10 @@ namespace Foca::Windowing
 
         FOCA_LOG_DEBUG("");
 
-        ApplyLayerZOrder(window_info.hwnd);
+        ApplyFocusedLayerZOrder();
 
         NotifyLayersChanged();
+        NotifyOpenWindowsChanged(); // The window can have moved to another screen without us noticing.
     }
 
 
@@ -568,24 +608,48 @@ namespace Foca::Windowing
 
 
     /* ================================================================== */
-    /*  Plan -> apply (z-order, unchanged)                                 */
+    /*  Plan -> apply (z-order)                                            */
     /* ================================================================== */
 
-    void WindowManager::ApplyLayerZOrder(HWND focused_hwnd)
+    void WindowManager::RestackScreens(Screens screens)
     {
-        if (focused_hwnd == nullptr)
-        {
-            FOCA_LOG_DEBUG("ApplyLayerZOrder: focused_hwnd is nullptr.");
-            return;
-        }
+        std::vector<std::vector<HWND>> plans;
 
-        std::vector<HWND> z_order_plan;
         {
             std::lock_guard lock(mutex_);
-            z_order_plan = PlanFocusedLayerZOrderLocked(focused_hwnd);
+
+            std::vector<HWND> z_order;
+
+            for (const HWND hwnd : window_system_->GetTopLevelWindowsTopToBottom())
+            {
+                if (window_monitor_.IsTrackedWindow(hwnd) || IsOverlayWindowLocked(hwnd))
+                    z_order.push_back(hwnd);
+            }
+
+            plans = PlanScreens(
+                layer_model_,
+                z_order,
+                overlay_hwnds_,
+                GetWindowsByUse(),
+                GetScreenOf(),
+                screens);
         }
 
-        ApplyZOrderPlan(z_order_plan);
+        for (const auto& plan : plans)
+            ApplyZOrderPlan(plan);
+    }
+
+    ScreenOf WindowManager::GetScreenOf() const
+    {
+        return [this](HWND hwnd) { return window_system_->GetScreen(hwnd); };
+    }
+
+    std::vector<HWND> WindowManager::GetWindowsByUse() const
+    {
+        auto windows = window_system_->GetTopLevelWindowsTopToBottom();
+        std::erase_if(windows, [this](HWND hwnd) { return !window_monitor_.IsOpenWindow(hwnd); });
+
+        return OrderByUse(window_monitor_.GetUsedWindows(), windows);
     }
 
     std::vector<HWND> WindowManager::SnapshotTrackedWindowsInZOrder() const
@@ -601,15 +665,6 @@ namespace Foca::Windowing
         return tracked_hwnds;
     }
 
-    std::vector<HWND> WindowManager::PlanFocusedLayerZOrderLocked(HWND focused_hwnd) const
-    {
-        return PlanFocusedLayerZOrder(
-            layer_model_,
-            SnapshotTrackedWindowsInZOrder(),
-            focused_hwnd,
-            overlay_hwnd_);
-    }
-
     void WindowManager::ApplyZOrderPlan(const std::vector<HWND>& z_order_plan) const
     {
         /*
@@ -623,7 +678,12 @@ namespace Foca::Windowing
     {
         std::lock_guard lock(mutex_);
 
-        return hwnd == overlay_hwnd_;
+        return IsOverlayWindowLocked(hwnd);
+    }
+
+    bool WindowManager::IsOverlayWindowLocked(HWND hwnd) const
+    {
+        return std::ranges::find(overlay_hwnds_, hwnd) != overlay_hwnds_.end();
     }
 
 

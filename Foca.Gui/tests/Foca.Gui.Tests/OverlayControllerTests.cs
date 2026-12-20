@@ -75,7 +75,7 @@ public sealed class OverlayControllerTests : IAsyncLifetime
         var patch = Assert.Single(await _overlay.WaitForPatches(1));
         Assert.Equal(JsonValueKind.Object, QuitKind(patch));
         Assert.Equal(JsonValueKind.Object, Hotkeys(patch).GetProperty("toggle_overlay").ValueKind);
-        Assert.Equal(7, patch.GetProperty("overlay").EnumerateObject().Count());
+        Assert.Equal(8, patch.GetProperty("overlay").EnumerateObject().Count());
     }
 
     [Fact]

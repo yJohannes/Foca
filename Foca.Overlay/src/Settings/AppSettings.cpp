@@ -142,7 +142,8 @@ namespace Foca::Settings
             {"theme", s.theme},
             {"dark_mode_color", s.dark_mode_color},
             {"light_mode_color", s.light_mode_color},
-            {"click_through", s.click_through}
+            {"click_through", s.click_through},
+            {"undimmed_screens", s.undimmed_screens}
         };
     }
 
@@ -155,6 +156,7 @@ namespace Foca::Settings
         JsonReader::ReadColor(j, "dark_mode_color", s.dark_mode_color);
         JsonReader::ReadColor(j, "light_mode_color", s.light_mode_color);
         JsonReader::Read(j, "click_through", s.click_through);
+        JsonReader::Read(j, "undimmed_screens", s.undimmed_screens);
     }
 
     //-------------------------------------------------

@@ -77,6 +77,33 @@ TEST(WindowMonitor, ReportsMinimizingAndRestoring)
     ::DestroyWindow(window);
 }
 
+// Dragging a window to another screen changes what is dimmed there.
+TEST(WindowMonitor, ReportsWhenTheUserLetsGoOfAWindow)
+{
+    const HWND window = ::CreateWindowExW(
+        WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"Static", L"Foca test", WS_POPUP,
+        0, 0, 10, 10, nullptr, nullptr, nullptr, nullptr);
+    ASSERT_TRUE(window);
+
+    std::atomic<int> moved = 0;
+
+    WindowMonitor monitor(WindowFilter([window](HWND hwnd) { return hwnd == window; }));
+    monitor.Initialize({ .on_window_moved = [&](HWND hwnd) { moved += hwnd == window; } });
+    monitor.Start();
+
+    // The hooks are installed on another thread, so repeat until the first event arrives.
+    for (int i = 0; i < 200 && moved == 0; ++i)
+    {
+        ::NotifyWinEvent(EVENT_SYSTEM_MOVESIZEEND, window, OBJID_WINDOW, CHILDID_SELF);
+        ::Sleep(10);
+    }
+
+    EXPECT_GT(moved, 0);
+
+    monitor.Stop();
+    ::DestroyWindow(window);
+}
+
 // The thread sleeps until Windows wakes it, so an event must be a reason to wake up.
 TEST(WinEventSource, AnEventWakesTheSleepingThread)
 {

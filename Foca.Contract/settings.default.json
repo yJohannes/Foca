@@ -7,7 +7,8 @@
     "theme": "system",
     "dark_mode_color": "#333333",
     "light_mode_color": "#000000",
-    "click_through": true
+    "click_through": true,
+    "undimmed_screens": []
   },
   "system": {
     "hotkeys": {

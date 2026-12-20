@@ -49,7 +49,10 @@ namespace Foca::Input
         if (!(ctrl_down && shift_down))
             return false;
 
-        const auto focused_layer_id = window_manager_.GetFocusedLayerId();
+        // Each screen has its own. The click is about the layer in use on the screen it was on.
+        const HWND last_used = window_manager_.GetLastUsedWindowOnScreenOf(event.hwnd);
+
+        const auto focused_layer_id = window_manager_.GetWindowLayerId(last_used);
         if (!focused_layer_id)
         {
             FOCA_LOG_DEBUG("HandleMouseInput: No focused layer. Ignoring the click.");
@@ -75,7 +78,7 @@ namespace Foca::Input
         {
             // If window itself is focused, pop it but move focus to
             // another window in the layer if possible.
-            if (window_manager_.GetFocusedWindow() == event.hwnd)
+            if (last_used == event.hwnd)
             {
                 const auto focus_history =
                     window_manager_.GetWindowMonitor().GetFocusHistory();
@@ -83,7 +86,7 @@ namespace Foca::Input
                 // Get previously focused window in the same layer and focus it.
                 for (const HWND h : focus_history)
                 {
-                    if (h == event.hwnd)
+                    if (h == event.hwnd || !window_manager_.AreOnSameScreen(h, event.hwnd))
                         continue;
 
                     const auto layer_id = window_manager_.GetWindowLayerId(h);

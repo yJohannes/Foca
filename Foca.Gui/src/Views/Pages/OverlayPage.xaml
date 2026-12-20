@@ -7,6 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:foca="using:Foca.Views.Controls"
+    xmlns:vm="using:Foca.ViewModels"
     xmlns:converters="using:Foca.Views.Converters"
     mc:Ignorable="d"
     xmlns:l="using:WinUI3Localizer"
@@ -216,6 +217,34 @@
 
             </controls:SettingsCard>
 
+            <controls:SettingsExpander
+                l:Uids.Uid="/OverlayPage/ScreensExpander"
+                IsExpanded="True"
+                ItemsSource="{x:Bind ViewModel.Screens}">
+
+                <controls:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE7F4;" />
+                </controls:SettingsExpander.HeaderIcon>
+
+                <controls:SettingsExpander.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ScreenViewModel">
+
+                        <controls:SettingsCard
+                            Header="{x:Bind Name}"
+                            Description="{x:Bind Details}">
+
+                            <ToggleSwitch
+                                AutomationProperties.Name="{x:Bind Name}"
+                                OnContent=""
+                                OffContent=""
+                                IsOn="{x:Bind IsDimmed, Mode=TwoWay}"/>
+
+                        </controls:SettingsCard>
+
+                    </DataTemplate>
+                </controls:SettingsExpander.ItemTemplate>
+
+            </controls:SettingsExpander>
 
         </StackPanel>
 

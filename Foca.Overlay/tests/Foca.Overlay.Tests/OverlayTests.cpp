@@ -1,6 +1,8 @@
 #include "pch.h"
 
+#include <array>
 #include <memory>
+#include <set>
 #include <string>
 #include <thread>
 
@@ -8,7 +10,9 @@
 
 #include "Overlay/OverlayController.h"
 #include "Overlay/OverlayRpc.h"
+#include "Settings/SettingsSync.h"
 #include "Windowing/Tracking/WindowManager.h"
+#include "Windowing/Win32/Win32WindowSystem.h"
 #include "Contract.h"
 #include "RpcClient.h"
 
@@ -18,13 +22,20 @@ using Foca::Tests::Json;
 
 namespace
 {
-    /// Leaves the windows on the desktop alone.
+    /// Leaves the windows on the desktop alone, and has the screens that a test asks for.
     class NoWindowSystem final : public IWindowSystem
     {
     public:
+        explicit NoWindowSystem(const std::vector<Screen>& screens) : screens_(screens) {}
+
         std::vector<HWND> GetTopLevelWindowsTopToBottom() const override { return {}; }
         bool PlaceWindowAfter(HWND, HWND) override { return true; }
         void FocusWindow(HWND) override {}
+        HMONITOR GetScreen(HWND) const override { return nullptr; }
+        std::vector<Screen> GetScreens() const override { return screens_; }
+
+    private:
+        const std::vector<Screen>& screens_;
     };
 
     /// The overlay as App puts it together, but invisible and on its own pipe.
@@ -84,7 +95,9 @@ namespace
         // Not "Foca", so a running overlay isn't disturbed.
         const std::wstring pipe_ = L"Foca.Overlay.Tests.Overlay." + std::to_wstring(::GetCurrentProcessId());
 
-        WindowManager window_manager_{ std::make_unique<NoWindowSystem>() };
+        std::vector<Screen> screens_{ { "a", { 0, 0, 300, 200 } } };
+
+        WindowManager window_manager_{ std::make_unique<NoWindowSystem>(screens_) };
         Foca::Overlay::OverlayController controller_{ window_manager_ };
         Foca::Overlay::OverlayRpc rpc_{ controller_, window_manager_, pipe_ };
     };
@@ -92,11 +105,11 @@ namespace
     const std::wstring overlay_class = L"Foca.Overlay.Class";
     const std::wstring control_class = L"Foca.Overlay.Control.Class";
 
-    /// The one this thread created, not that of an overlay that is running.
-    HWND FindOwnWindow(const std::wstring& class_name)
+    /// The ones this thread created, not those of an overlay that is running.
+    std::vector<HWND> FindOwnWindows(const std::wstring& class_name)
     {
-        struct Search { const std::wstring& class_name; HWND hwnd; };
-        Search search{ class_name, nullptr };
+        struct Search { const std::wstring& class_name; std::vector<HWND> hwnds; };
+        Search search{ class_name, {} };
 
         ::EnumThreadWindows(::GetCurrentThreadId(), [](HWND hwnd, LPARAM param) -> BOOL
         {
@@ -105,14 +118,71 @@ namespace
 
             auto& search = *reinterpret_cast<Search*>(param);
 
-            if (search.class_name != name)
-                return TRUE;
+            if (search.class_name == name)
+                search.hwnds.push_back(hwnd);
 
-            search.hwnd = hwnd;
-            return FALSE;
+            return TRUE;
         }, reinterpret_cast<LPARAM>(&search));
 
-        return search.hwnd;
+        return search.hwnds;
+    }
+
+    HWND FindOwnWindow(const std::wstring& class_name)
+    {
+        const auto hwnds = FindOwnWindows(class_name);
+        return hwnds.empty() ? nullptr : hwnds.front();
+    }
+
+    using Bounds = std::set<std::array<LONG, 4>>;
+
+    Bounds ToBounds(const std::vector<RECT>& rects)
+    {
+        Bounds bounds;
+
+        for (const RECT& rect : rects)
+            bounds.insert({ rect.left, rect.top, rect.right, rect.bottom });
+
+        return bounds;
+    }
+
+    Bounds ToBounds(const std::vector<Screen>& screens)
+    {
+        std::vector<RECT> rects;
+
+        for (const Screen& screen : screens)
+            rects.push_back(screen.bounds);
+
+        return ToBounds(rects);
+    }
+
+    /// Where the overlays are.
+    Bounds GetOverlayBounds()
+    {
+        std::vector<RECT> rects;
+
+        for (const HWND hwnd : FindOwnWindows(overlay_class))
+            ::GetWindowRect(hwnd, &rects.emplace_back());
+
+        return ToBounds(rects);
+    }
+
+    /// The overlay on the screen that starts at `left`.
+    HWND FindOverlayAt(LONG left)
+    {
+        for (const HWND hwnd : FindOwnWindows(overlay_class))
+        {
+            RECT rect{};
+
+            if (::GetWindowRect(hwnd, &rect) && rect.left == left)
+                return hwnd;
+        }
+
+        return nullptr;
+    }
+
+    void ChangeScreens()
+    {
+        ::SendMessageW(FindOwnWindow(control_class), WM_DISPLAYCHANGE, 32, 0);
     }
 
     Json LanguagePatch(const std::string& language)
@@ -178,19 +248,105 @@ TEST_F(OverlayTest, CoversTheWholeScreenAfterTheResolutionChanges)
 {
     const HWND overlay = FindOwnWindow(overlay_class);
     ASSERT_NE(overlay, nullptr);
+    EXPECT_EQ(GetOverlayBounds(), ToBounds(screens_));
 
-    // As if the screen had been smaller when the overlay started.
-    ::SetWindowPos(overlay, nullptr, 10, 20, 300, 200, SWP_NOZORDER | SWP_NOACTIVATE);
     const HWND above = ::GetWindow(overlay, GW_HWNDPREV);
 
-    ::SendMessageW(overlay, WM_DISPLAYCHANGE, 32, 0);
+    screens_ = { { "a", { 0, 0, 400, 250 } } };
+    ChangeScreens();
 
-    RECT rect{};
-    ::GetWindowRect(overlay, &rect);
-    const RECT screen{ 0, 0, ::GetSystemMetrics(SM_CXSCREEN), ::GetSystemMetrics(SM_CYSCREEN) };
-
-    EXPECT_TRUE(::EqualRect(&rect, &screen)) << rect.right - rect.left << " x " << rect.bottom - rect.top;
+    EXPECT_EQ(GetOverlayBounds(), ToBounds(screens_));
+    EXPECT_EQ(FindOwnWindow(overlay_class), overlay);
     EXPECT_EQ(::GetWindow(overlay, GW_HWNDPREV), above) << "It must stay below the focused layer.";
+}
+
+TEST_F(OverlayTest, EveryScreenHasAnOverlay)
+{
+    // Screens to the left of or above the main one have negative coordinates.
+    screens_ = { { "a", { 0, 0, 300, 200 } }, { "b", { -250, -50, 0, 350 } }, { "c", { 300, 0, 500, 100 } } };
+    ChangeScreens();
+
+    EXPECT_EQ(FindOwnWindows(overlay_class).size(), 3u);
+    EXPECT_EQ(GetOverlayBounds(), ToBounds(screens_));
+
+    for (const HWND overlay : FindOwnWindows(overlay_class))
+        EXPECT_TRUE(::GetWindowLongPtrW(overlay, GWL_EXSTYLE) & WS_EX_TRANSPARENT) << "The settings aren't applied.";
+}
+
+TEST_F(OverlayTest, DisconnectingAScreenDoesNotQuit)
+{
+    screens_ = { { "a", { 0, 0, 300, 200 } }, { "b", { 300, 0, 500, 100 } } };
+    ChangeScreens();
+
+    screens_ = { { "b", { 0, 0, 500, 100 } } };
+    ChangeScreens();
+    EXPECT_EQ(FindOwnWindows(overlay_class).size(), 1u);
+    EXPECT_EQ(GetOverlayBounds(), ToBounds(screens_));
+
+    const auto before = ToBounds(screens_);
+    screens_.clear();
+    ChangeScreens();
+    EXPECT_EQ(GetOverlayBounds(), before) << "There can be no screens for a moment.";
+
+    MSG msg;
+    EXPECT_FALSE(::PeekMessageW(&msg, nullptr, WM_QUIT, WM_QUIT, PM_NOREMOVE));
+}
+
+TEST_F(OverlayTest, OnlyTheChosenScreensAreDimmed)
+{
+    screens_ = { { "a", { 0, 0, 300, 200 } }, { "b", { 300, 0, 500, 100 } } };
+    ChangeScreens();
+
+    const auto set_undimmed = [this](const std::string& ids)
+    {
+        const std::string patch = R"({ "overlay": { "undimmed_screens": )" + ids + " } }";
+        ASSERT_TRUE(controller_.QueueSettingsPatch(Foca::Settings::SettingsSync::Parse(patch)));
+
+        MSG msg;
+        while (::PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
+            ::DispatchMessageW(&msg);
+    };
+
+    // An overlay also hides while no window is open, which here depends on the real desktop.
+    const auto expect_dimmed = [this](HWND overlay)
+    {
+        EXPECT_EQ(::IsWindowVisible(overlay) != FALSE, window_manager_.HasOpenWindowOnScreenOf(overlay));
+    };
+
+    set_undimmed(R"([ "b", "not connected" ])");
+    expect_dimmed(FindOverlayAt(0));
+    EXPECT_FALSE(::IsWindowVisible(FindOverlayAt(300)));
+
+    // The choice belongs to the screen, not to its place in the list.
+    screens_ = { { "b", { 300, 0, 500, 100 } }, { "a", { 0, 0, 300, 200 } } };
+    ChangeScreens();
+    expect_dimmed(FindOverlayAt(0));
+    EXPECT_FALSE(::IsWindowVisible(FindOverlayAt(300)));
+
+    set_undimmed("[]");
+    expect_dimmed(FindOverlayAt(0));
+    expect_dimmed(FindOverlayAt(300));
+}
+
+TEST(Screens, EachHasItsOwnId)
+{
+    const auto screens = Win32WindowSystem{}.GetScreens();
+    std::set<std::string> ids;
+
+    for (const Screen& screen : screens)
+    {
+        EXPECT_FALSE(screen.id.empty());
+        ids.insert(screen.id);
+    }
+
+    EXPECT_EQ(ids.size(), screens.size());
+}
+
+TEST_F(OverlayTest, WindowsCannotMoveTheOverlay)
+{
+    ::SetWindowPos(FindOwnWindow(overlay_class), nullptr, 10, 20, 30, 40, SWP_NOZORDER | SWP_NOACTIVATE);
+
+    EXPECT_EQ(GetOverlayBounds(), ToBounds(screens_));
 }
 
 TEST_F(OverlayTest, TheGuiCanCloseTheOverlay)
@@ -209,12 +365,17 @@ TEST_F(OverlayTest, TheGuiCanCloseTheOverlay)
 // Closing only one of the windows would leave Foca running without a way to see or quit it.
 TEST_F(OverlayTest, AskingEitherWindowToCloseClosesBothAndQuits)
 {
+    screens_.push_back({ "b", { 300, 0, 500, 100 } });
+
     for (const auto& class_name : { overlay_class, control_class })
     {
         SCOPED_TRACE(testing::PrintToString(class_name));
 
         if (!FindOwnWindow(control_class))
             ASSERT_TRUE(controller_.Start(::GetModuleHandleW(nullptr), controller_.GetSettings()));
+
+        ChangeScreens();
+        ASSERT_EQ(FindOwnWindows(overlay_class).size(), 2u);
 
         const HWND window = FindOwnWindow(class_name);
         ASSERT_NE(window, nullptr);

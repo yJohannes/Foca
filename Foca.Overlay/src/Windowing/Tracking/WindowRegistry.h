@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstddef>
 #include <deque>
 #include <optional>
 #include <unordered_map>
@@ -23,11 +22,6 @@ namespace Foca::Windowing
     class WindowRegistry
     {
     public:
-        static constexpr std::size_t default_max_focus_history_size = 20;
-
-        explicit WindowRegistry(
-            std::size_t max_focus_history_size = default_max_focus_history_size);
-
         /// @brief Stores (or overwrites) the info for a window.
         /// @return true if the window was newly added.
         bool Track(const WindowInfo& window_info);
@@ -49,6 +43,10 @@ namespace Foca::Windowing
         bool HasOpenWindow() const;
 
         bool IsTracked(HWND hwnd) const;
+
+        /// @return true if the window is tracked and not minimized.
+        bool IsOpen(HWND hwnd) const;
+
         std::optional<WindowInfo> Find(HWND hwnd) const;
 
         std::vector<WindowInfo> GetWindows() const;
@@ -57,11 +55,13 @@ namespace Foca::Windowing
         HWND GetFocused() const;
         std::deque<HWND> GetFocusHistory() const;
 
-    private:
-        std::size_t max_focus_history_size_;
+        /// @brief The focus history without minimized windows, starting with the focused window.
+        /// Empty if no window is focused.
+        std::vector<HWND> GetUsedWindows() const;
 
+    private:
         std::unordered_map<HWND, WindowInfo> tracked_windows_;
-        std::deque<HWND> focus_history_;
+        std::deque<HWND> focus_history_; // newest first, only tracked windows
 
         /*
          * The HWND that is currently considered the user's

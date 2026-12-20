@@ -130,6 +130,24 @@ namespace Foca::Windowing
             return;
         }
 
+        HWINEVENTHOOK move_event_hook = ::SetWinEventHook(
+            EVENT_SYSTEM_MOVESIZEEND,
+            EVENT_SYSTEM_MOVESIZEEND,
+            nullptr,
+            &WinEventSource::WinEventHookProc,
+            0,
+            0,
+            WINEVENT_OUTOFCONTEXT
+        );
+
+        if (!move_event_hook)
+        {
+            ::UnhookWinEvent(minimize_event_hook);
+            ::UnhookWinEvent(foreground_event_hook);
+            ::UnhookWinEvent(object_event_hook);
+            return;
+        }
+
         // Monitoring remains asynchronous from here onward.
         for (;;)
         {
@@ -168,6 +186,7 @@ namespace Foca::Windowing
             }
         }
 
+        ::UnhookWinEvent(move_event_hook);
         ::UnhookWinEvent(minimize_event_hook);
         ::UnhookWinEvent(foreground_event_hook);
         ::UnhookWinEvent(object_event_hook);
@@ -219,6 +238,14 @@ namespace Foca::Windowing
                         : EventKind::MinimizeEnded,
                     hwnd);
             }
+
+            return;
+        }
+
+        if (event == EVENT_SYSTEM_MOVESIZEEND)
+        {
+            if (hwnd)
+                Emit(EventKind::MoveEnded, hwnd);
 
             return;
         }

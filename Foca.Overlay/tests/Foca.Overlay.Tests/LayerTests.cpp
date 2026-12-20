@@ -1,8 +1,13 @@
 #include "pch.h"
 
+#include <algorithm>
+#include <map>
+#include <set>
+
 #include <gtest/gtest.h>
 
 #include "Windowing/Model/LayerModel.h"
+#include "Windowing/Policy/ScreenPlanner.h"
 #include "Windowing/Policy/ZOrderPlanner.h"
 #include "Windowing/Tracking/WindowRegistry.h"
 
@@ -125,7 +130,7 @@ TEST(ZOrderPlanner, SnapshotOrdersLayersByTheirTopWindow)
 
 TEST(WindowRegistry, FocusHistoryIsNewestFirstWithoutDuplicates)
 {
-    WindowRegistry registry(2);
+    WindowRegistry registry;
 
     EXPECT_TRUE(registry.SetFocused(A));
     EXPECT_FALSE(registry.SetFocused(A)) << "Already focused.";
@@ -134,7 +139,7 @@ TEST(WindowRegistry, FocusHistoryIsNewestFirstWithoutDuplicates)
     EXPECT_EQ(registry.GetFocusHistory(), (std::deque<HWND>{ A, B }));
 
     registry.SetFocused(C);
-    EXPECT_EQ(registry.GetFocusHistory(), (std::deque<HWND>{ C, A })) << "Limited to 2.";
+    EXPECT_EQ(registry.GetFocusHistory(), (std::deque<HWND>{ C, A, B }));
 }
 
 TEST(WindowRegistry, KnowsIfAnyWindowIsOpen)
@@ -169,4 +174,196 @@ TEST(WindowRegistry, UntrackingForgetsTheFocus)
     EXPECT_FALSE(registry.IsTracked(A));
     EXPECT_EQ(registry.GetFocused(), nullptr);
     EXPECT_TRUE(registry.GetFocusHistory().empty());
+}
+
+TEST(WindowRegistry, MinimizedWindowsAreNotInUseUnlessFocused)
+{
+    WindowRegistry registry;
+
+    for (const HWND hwnd : { A, B, C })
+    {
+        registry.Track({ .hwnd = hwnd });
+        registry.SetFocused(hwnd);
+    }
+
+    registry.SetMinimized(B, true);
+    registry.SetMinimized(C, true);
+    EXPECT_EQ(registry.GetUsedWindows(), (Windows{ C, A }));
+
+    registry.Untrack(C);
+    EXPECT_TRUE(registry.GetUsedWindows().empty()) << "Nothing is focused.";
+}
+
+
+namespace
+{
+    /// Two screens with an overlay each, as Windows would stack them.
+    class TwoScreens : public testing::Test
+    {
+    protected:
+        const HWND left_overlay_ = Window(101);
+        const HWND right_overlay_ = Window(102);
+        const HMONITOR left_ = reinterpret_cast<HMONITOR>(std::intptr_t{ 1 });
+        const HMONITOR right_ = reinterpret_cast<HMONITOR>(std::intptr_t{ 2 });
+
+        // Left: L1 and L2. Right: R1 and R2.
+        const HWND L1 = Window(11), L2 = Window(12), R1 = Window(21), R2 = Window(22);
+
+        LayerModel model_;
+        std::map<HWND, HMONITOR> screens_{
+            { L1, left_ }, { L2, left_ }, { left_overlay_, left_ },
+            { R1, right_ }, { R2, right_ }, { right_overlay_, right_ } };
+        Windows z_order_{ L1, L2, R1, R2, left_overlay_, right_overlay_ }; // top to bottom
+        Windows used_;
+        int moves_ = 0;
+
+        void SetUp() override
+        {
+            for (const HWND hwnd : { L1, L2, R1, R2 })
+                model_.AssignToNewLayer(hwnd);
+        }
+
+        Windows ByUse() const
+        {
+            Windows open = z_order_;
+            std::erase_if(open, [this](HWND hwnd) { return hwnd == left_overlay_ || hwnd == right_overlay_; });
+            return OrderByUse(used_, open);
+        }
+
+        void Restack(Screens screens = Screens::All)
+        {
+            const auto plans = PlanScreens(
+                model_, z_order_, std::vector{ left_overlay_, right_overlay_ }, ByUse(),
+                [this](HWND hwnd) { return screens_.at(hwnd); }, screens);
+
+            for (const auto& plan : plans)
+            {
+                for (std::size_t i = 1; i < plan.size(); ++i, ++moves_)
+                {
+                    std::erase(z_order_, plan[i]);
+                    z_order_.insert(std::ranges::find(z_order_, plan[i - 1]) + 1, plan[i]);
+                }
+            }
+        }
+
+        /// Windows raises the window that gets the focus.
+        void Focus(HWND hwnd)
+        {
+            for (auto* list : { &used_, &z_order_ })
+            {
+                std::erase(*list, hwnd);
+                list->insert(list->begin(), hwnd);
+            }
+
+            Restack();
+        }
+
+        void Close(HWND hwnd)
+        {
+            std::erase(used_, hwnd);
+            std::erase(z_order_, hwnd);
+            model_.RemoveWindow(hwnd);
+            Restack(Screens::AllButFocused);
+        }
+
+        void PutInLayerOf(HWND hwnd, HWND other) { model_.MoveToLayer(hwnd, *model_.LayerOf(other)); }
+
+        std::set<HWND> Lit() const
+        {
+            std::set<HWND> lit;
+            std::set<HMONITOR> dimmed_screens;
+
+            for (const HWND hwnd : z_order_)
+            {
+                if (hwnd == left_overlay_ || hwnd == right_overlay_)
+                    dimmed_screens.insert(screens_.at(hwnd));
+                else if (!dimmed_screens.contains(screens_.at(hwnd)))
+                    lit.insert(hwnd);
+            }
+
+            return lit;
+        }
+
+        using Set = std::set<HWND>;
+    };
+}
+
+TEST_F(TwoScreens, AScreenNobodyHasUsedLightsItsTopmostWindow)
+{
+    Focus(L1);
+    EXPECT_EQ(Lit(), (Set{ L1, R1 }));
+}
+
+TEST_F(TwoScreens, NothingIsDimmedWhileNoWindowHasTheFocus)
+{
+    Restack();
+    EXPECT_EQ(Lit(), (Set{ L1, L2, R1, R2 }));
+}
+
+TEST_F(TwoScreens, FocusOnOneScreenDoesNotChangeTheOther)
+{
+    Focus(L1);
+    Focus(R1);
+    EXPECT_EQ(Lit(), (Set{ L1, R1 }));
+
+    Focus(R2);
+    EXPECT_EQ(Lit(), (Set{ L1, R2 }));
+
+    Focus(L2);
+    EXPECT_EQ(Lit(), (Set{ L2, R2 }));
+}
+
+TEST_F(TwoScreens, AScreenInOrderIsLeftAlone)
+{
+    Focus(L1);
+    Focus(R1);
+
+    moves_ = 0;
+    Focus(R2);
+    EXPECT_EQ(moves_, 1) << "Only the overlay on the right has to move.";
+}
+
+TEST_F(TwoScreens, ALayerOnBothScreensOnlyComesForwardWhereItIsUsed)
+{
+    PutInLayerOf(R1, L1);
+    Focus(R2);
+    Focus(L2);
+    Focus(L1);
+    EXPECT_EQ(Lit(), (Set{ L1, R2 }));
+
+    Focus(R1);
+    EXPECT_EQ(Lit(), (Set{ L1, R1 }));
+}
+
+TEST_F(TwoScreens, AMovedWindowIsLitOnItsNewScreen)
+{
+    Focus(L2);
+    Focus(R1);
+    Focus(L1);
+
+    screens_[L1] = right_;
+    Restack();
+    EXPECT_EQ(Lit(), (Set{ L1, L2 })) << "L2 was used before it on the left.";
+}
+
+TEST_F(TwoScreens, ClosingAWindowLightsThePreviousOneOnItsScreen)
+{
+    Focus(R1);
+    Focus(R2);
+    Focus(L1);
+
+    Close(R2); // For example from the taskbar, so L1 keeps the focus.
+    EXPECT_EQ(Lit(), (Set{ L1, R1 }));
+}
+
+TEST_F(TwoScreens, FindsTheLastUsedWindowOfEachScreen)
+{
+    Focus(R1);
+    Focus(L1);
+    Focus(L2);
+
+    const auto screen_of = [this](HWND hwnd) { return screens_.at(hwnd); };
+    EXPECT_EQ(FindLastUsedWindow(used_, screen_of, left_), L2);
+    EXPECT_EQ(FindLastUsedWindow(used_, screen_of, right_), R1);
+    EXPECT_EQ(FindLastUsedWindow({}, screen_of, right_), nullptr);
 }

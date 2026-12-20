@@ -9,7 +9,7 @@
 
 namespace Foca::Overlay
 {
-    /// The fullscreen window that dims everything below it. Only shows what it is told to:
+    /// The window that dims everything below it on one screen. Only shows what it is told to:
     /// OverlayController decides when it is visible.
     ///
     /// Use it only on the thread that called Create().
@@ -23,14 +23,18 @@ namespace Foca::Overlay
         OverlayWindow& operator=(const OverlayWindow&) = delete;
 
         /// Creates the window hidden, below every other window.
+        /// @param bounds The screen to cover.
         /// @param on_close Called when another program asks the window to close, which doesn't
         /// close it yet.
-        bool Create(HINSTANCE instance, std::function<void()> on_close);
+        bool Create(HINSTANCE instance, const RECT& bounds, std::function<void()> on_close);
 
         /// Does nothing if the window doesn't exist.
         void Destroy();
 
         HWND Handle() const { return hwnd_; }
+
+        /// Covers another screen, or the same one after its size changed.
+        void SetBounds(const RECT& bounds);
 
         void SetVisible(bool visible) const;
         void SetClickThrough(bool enabled) const;
@@ -40,12 +44,12 @@ namespace Foca::Overlay
         static LRESULT CALLBACK WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
         LRESULT HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
-        RECT ComputeOverlayRect() const;
         void Paint(HWND hwnd) const;
 
         static constexpr const wchar_t* class_name_ = L"Foca.Overlay.Class";
 
         HWND hwnd_ = nullptr;
+        RECT bounds_{};
 
         std::function<void()> on_close_;
         Foca::Settings::OverlaySettings appearance_; // what the window shows now

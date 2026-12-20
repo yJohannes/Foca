@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include <windows.h>
 
@@ -56,6 +57,9 @@ namespace Foca::Settings
         std::string light_mode_color = "#000000";
 
         bool click_through = true;
+
+        // See Windowing::Screen::id. A list of what not to dim, so a new screen is dimmed.
+        std::vector<std::string> undimmed_screens;
     };
 
     struct Hotkey
