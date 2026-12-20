@@ -55,4 +55,9 @@ namespace Foca::Windowing
     {
         ::SetForegroundWindow(hwnd);
     }
+
+    HMONITOR Win32WindowSystem::GetScreen(HWND hwnd) const
+    {
+        return ::MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+    }
 }

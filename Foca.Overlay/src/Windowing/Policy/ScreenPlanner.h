@@ -1,0 +1,53 @@
+#pragma once
+
+#include <deque>
+#include <functional>
+#include <span>
+#include <vector>
+
+#include <Windows.h>
+
+#include "Windowing/Model/LayerModel.h"
+
+
+namespace Foca::Windowing
+{
+    /*
+     * Every screen has its own overlay and its own last used window, so using a window on
+     * one screen changes nothing on the others.
+     *
+     * Windows has a single z-order for all screens. That is enough: an overlay covers only
+     * its own screen, so it only has to be in the right place among the windows there.
+     *
+     * Like ZOrderPlanner, these are pure functions. A window is on the screen that most of it is on.
+     */
+
+    using ScreenOf = std::function<HMONITOR(HWND)>;
+
+    /// @brief The last used window on a screen, or nullptr.
+    /// @param used_windows Newest first. See WindowMonitor::GetUsedWindows().
+    HWND FindLastUsedWindow(
+        std::span<const HWND> used_windows,
+        const ScreenOf& screen_of,
+        HMONITOR screen);
+
+    enum class Screens
+    {
+        All,
+        AllButFocused, // leaves out the screen with the focused window
+    };
+
+    /// @brief What to restack on each screen, see PlanFocusedLayerZOrder(). Screens that are
+    /// in order already are left out, except the one with the focused window.
+    ///
+    /// @param z_order Tracked windows and the overlays, top to bottom.
+    /// @param used_windows Newest first, starting with the focused window. Nothing is planned
+    /// if it is empty.
+    std::vector<std::vector<HWND>> PlanScreens(
+        const LayerModel& model,
+        std::span<const HWND> z_order,
+        std::span<const HWND> overlays,
+        std::span<const HWND> used_windows,
+        const ScreenOf& screen_of,
+        Screens screens);
+}

@@ -25,6 +25,7 @@ namespace
         std::vector<HWND> GetTopLevelWindowsTopToBottom() const override { return {}; }
         bool PlaceWindowAfter(HWND, HWND) override { return true; }
         void FocusWindow(HWND) override {}
+        HMONITOR GetScreen(HWND) const override { return nullptr; }
     };
 
     /// The overlay as App puts it together, but invisible and on its own pipe.

@@ -89,6 +89,9 @@
     <ClCompile Include="src\Windowing\Win32\Win32WindowSystem.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="src\Windowing\Policy\ScreenPlanner.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="src\Windowing\Policy\ZOrderPlanner.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -209,6 +212,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\Win32\Win32WindowSystem.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\Windowing\Policy\ScreenPlanner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\Policy\ZOrderPlanner.h">

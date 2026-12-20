@@ -26,6 +26,7 @@ namespace Foca::Windowing
             ForegroundChanged,
             MinimizeStarted,
             MinimizeEnded,  // restored
+            MoveEnded,      // the user let go after moving or resizing the window
         };
 
         struct Event

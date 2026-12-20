@@ -32,7 +32,7 @@ namespace Foca::Overlay
             return false;
 
         // If a window is focused, this also moves the overlay up to just below its layer.
-        window_manager_.Initialize(window_.Handle());
+        window_manager_.Initialize({ window_.Handle() });
 
         // Runs on the window event thread.
         window_manager_.SetOpenWindowsChangedCallback([this] { control_.RequestUpdate(); });
@@ -103,9 +103,9 @@ namespace Foca::Overlay
 
     void OverlayController::UpdateVisibility() const
     {
-        // With every window minimized there is nothing to put the overlay behind,
+        // With every window on the screen minimized there is nothing to put the overlay behind,
         // so show the desktop as it is.
-        window_.SetVisible(enabled_ && window_manager_.HasOpenWindow());
+        window_.SetVisible(enabled_ && window_manager_.HasOpenWindowOnScreenOf(window_.Handle()));
     }
 
     void OverlayController::ApplyHotkeys()

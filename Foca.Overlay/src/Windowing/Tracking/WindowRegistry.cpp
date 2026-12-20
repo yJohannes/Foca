@@ -8,11 +8,6 @@
 
 namespace Foca::Windowing
 {
-    WindowRegistry::WindowRegistry(std::size_t max_focus_history_size)
-        : max_focus_history_size_(max_focus_history_size)
-    {
-    }
-
     bool WindowRegistry::Track(const WindowInfo& window_info)
     {
         const auto [it, inserted] =
@@ -59,9 +54,6 @@ namespace Foca::Windowing
 
         std::erase(focus_history_, hwnd);
         focus_history_.push_front(hwnd);
-
-        if (focus_history_.size() > max_focus_history_size_)
-            focus_history_.pop_back();
 
         return true;
     }
@@ -130,5 +122,26 @@ namespace Foca::Windowing
     std::deque<HWND> WindowRegistry::GetFocusHistory() const
     {
         return focus_history_;
+    }
+
+    std::vector<HWND> WindowRegistry::GetUsedWindows() const
+    {
+        std::vector<HWND> used_windows;
+
+        if (!focused_hwnd_)
+            return used_windows;
+
+        // The focused window counts even if it is minimized: it keeps its place until
+        // another window gets the focus.
+        for (const HWND hwnd : focus_history_)
+        {
+            const auto it = tracked_windows_.find(hwnd);
+            const bool is_open = it != tracked_windows_.end() && !it->second.minimized;
+
+            if (is_open || hwnd == focused_hwnd_)
+                used_windows.push_back(hwnd);
+        }
+
+        return used_windows;
     }
 }
