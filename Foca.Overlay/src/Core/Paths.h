@@ -20,9 +20,5 @@ namespace Foca::Core::Paths
 		return GetExecutableDirectory() / relative_path;
 	}
 
-	inline const fs::path Assets = GetExecutableDirectory() / "assets";
-    inline const fs::path Fonts = Assets / "fonts";
-    inline const fs::path FontInter = Fonts / "Inter.ttf";
-
 	void OpenInExplorer(const fs::path& path);
 }

@@ -25,9 +25,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Font Include="assets\fonts\Inter.ttf" />
-  </ItemGroup>
-  <ItemGroup>
     <Media Include="assets\sounds\zen\deselect.mp3" />
     <Media Include="assets\sounds\zen\select.mp3" />
   </ItemGroup>
