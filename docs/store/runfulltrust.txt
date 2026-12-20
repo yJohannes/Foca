@@ -1,0 +1,9 @@
+Foca is a desktop app that dims the windows behind the one the user is working in. It consists of a WinUI 3 settings app and a Win32 program that does the dimming. Both are desktop programs that run in full trust, and the main feature needs Win32 functions that are not available to apps in an app container:
+
+- Finding the open windows of other apps and following which one is active (EnumWindows, SetWinEventHook).
+- Placing the dimming window directly behind the active windows, and keeping windows of the same layer together in front of it (SetWindowPos).
+- Letting the user add a window to a layer with Ctrl + Shift + click (a low-level mouse hook). Other clicks are passed on unchanged.
+- Global keyboard shortcuts for turning the dimming on or off and for quitting (RegisterHotKey), and an icon in the notification area.
+- Starting the dimming program when the user signs in. This is off by default, and the user can turn it on in the app.
+
+Foca does not ask for administrator rights, install drivers or services, or change other apps' files. It does not use the internet or collect data. Clicks and window information are used only while the app runs and are not saved or sent.

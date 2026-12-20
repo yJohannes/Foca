@@ -1,0 +1,35 @@
+SHORT DESCRIPTION
+
+Foca dims everything behind the window you're using, so you can focus on your work.
+
+
+DESCRIPTION
+
+Foca dims everything behind the window you're using, so you can focus on your work.
+
+Switch to another window and the dimming follows you. There is nothing to arrange first: press Start and keep working.
+
+Working with more than one window? Put them in the same layer and they stay bright together, such as a document and the notes you're writing from. Hold Ctrl + Shift and click a window to add it to your layer, and click it again to take it out. You can also drag apps between layers in the Foca window.
+
+Make it look the way you like. Choose how strong the dimming is, pick your own colors for light and dark mode, and use a solid color, acrylic or blur.
+
+More than one screen? Each screen works on its own, so what you do on one doesn't change the other. You can also choose which screens to dim.
+
+Foca stays out of the way in the notification area. Turn the dimming on or off at any time with a keyboard shortcut.
+
+Your data stays with you. Foca has no account and no ads, and it doesn't collect or send any data.
+
+Foca is available in English and Finnish.
+
+
+PRODUCT FEATURES (one per line)
+
+Dims everything behind the window you're using
+Layers keep several windows bright together
+Add or remove a window with Ctrl + Shift + click
+Adjustable strength, with your own colors for light and dark mode
+Solid color, acrylic or blur
+Works with several screens, and you choose which ones to dim
+Keyboard shortcuts you can change
+Can start when you sign in to Windows
+No account, no ads and no data collection
