@@ -80,6 +80,21 @@ public class ProjectFilesTests
     }
 
     [Fact]
+    public void The_overlay_has_the_version_of_the_package()
+    {
+        string repo = Path.Combine(RepoRoot(), "..");
+        string version = XDocument.Load(Path.Combine(repo, "Foca.Package", "Package.appxmanifest"))
+            .Descendants().Single(element => element.Name.LocalName == "Identity").Attribute("Version")!.Value;
+        string resources = File.ReadAllText(Path.Combine(repo, "Foca.Overlay", "Foca.Overlay.rc"));
+        string numbers = version.Replace('.', ',');
+
+        Assert.Contains($" FILEVERSION {numbers}", resources);
+        Assert.Contains($" PRODUCTVERSION {numbers}", resources);
+        Assert.Contains($"\"FileVersion\", \"{version}\"", resources);
+        Assert.Contains($"\"ProductVersion\", \"{version}\"", resources);
+    }
+
+    [Fact]
     public void Solution_points_to_existing_projects()
     {
         var projects = XDocument.Load(Path.Combine(RepoRoot(), "Foca.Gui.slnx"))

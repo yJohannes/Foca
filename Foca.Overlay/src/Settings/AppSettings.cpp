@@ -95,9 +95,7 @@ namespace Foca::Settings
             {"hotkeys", s.hotkeys},
             {"language", s.language},
             {"theme", s.theme},
-            {"launch_on_startup", s.launch_on_startup},
-            {"auto_check_for_updates", s.auto_check_for_updates},
-            {"auto_update", s.auto_update}
+            {"launch_on_startup", s.launch_on_startup}
         };
     }
 
@@ -107,8 +105,6 @@ namespace Foca::Settings
         JsonReader::Read(j, "language", s.language);
         JsonReader::Read(j, "theme", s.theme);
         JsonReader::Read(j, "launch_on_startup", s.launch_on_startup);
-        JsonReader::Read(j, "auto_check_for_updates", s.auto_check_for_updates);
-        JsonReader::Read(j, "auto_update", s.auto_update);
     }
 
     //-------------------------------------------------

@@ -84,8 +84,6 @@ namespace Foca::Settings
         Foca::Theme::Mode theme = Foca::Theme::Mode::System;
 
         bool launch_on_startup = false;
-        bool auto_check_for_updates = true;
-        bool auto_update = true;
     };
 
     struct WindowSettings

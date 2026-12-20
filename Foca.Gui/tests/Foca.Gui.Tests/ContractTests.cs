@@ -76,8 +76,6 @@ public class ContractTests
         patch.System!.Language = custom.System.Language;
         patch.System.Theme = custom.System.Theme;
         patch.System.LaunchOnStartup = custom.System.LaunchOnStartup;
-        patch.System.AutoCheckForUpdates = custom.System.AutoCheckForUpdates;
-        patch.System.AutoUpdate = custom.System.AutoUpdate;
         patch.Window = new WindowSettingsPatch
         {
             X = custom.Window.X,

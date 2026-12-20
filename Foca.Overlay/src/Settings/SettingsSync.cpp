@@ -52,8 +52,6 @@ namespace Foca::Settings
             ApplyIfPresent(settings.system.language, system.language);
             ApplyIfPresent(settings.system.theme, system.theme);
             ApplyIfPresent(settings.system.launch_on_startup, system.launch_on_startup);
-            ApplyIfPresent(settings.system.auto_check_for_updates, system.auto_check_for_updates);
-            ApplyIfPresent(settings.system.auto_update, system.auto_update);
         }
     }
 

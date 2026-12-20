@@ -73,10 +73,6 @@ public sealed class SystemSettings
     public Mode Theme { get; set; } = Mode.System;
 
     public bool LaunchOnStartup { get; set; } = false;
-
-    public bool AutoCheckForUpdates { get; set; } = true;
-
-    public bool AutoUpdate { get; set; } = true;
 }
 
 public sealed class WindowSettings

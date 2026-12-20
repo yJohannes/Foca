@@ -24,5 +24,14 @@
         BasedOn="{StaticResource BodyStrongTextBlockStyle}">
         <Setter Property="Margin" Value="0,16,0,2" />
     </Style>
-    
+    <!-- Keyboard key look -->
+    <Style x:Key="FocaKeyCapStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1,1,1,2" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="MinWidth" Value="28" />
+    </Style>
+
 </ResourceDictionary>

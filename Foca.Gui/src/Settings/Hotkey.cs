@@ -19,7 +19,9 @@ public sealed record Hotkey
     public VirtualKey Key { get; init; }
 
     /// <summary>The text shown to the user, such as "Ctrl + Alt + Q".</summary>
-    public override string ToString()
+    public override string ToString() => string.Join(" + ", GetKeyNames());
+
+    public string[] GetKeyNames()
     {
         List<string> parts = [];
 
@@ -30,7 +32,7 @@ public sealed record Hotkey
 
         parts.Add(GetFriendlyKeyName(Key));
 
-        return string.Join(" + ", parts);
+        return [.. parts];
     }
 
     private static string GetFriendlyKeyName(VirtualKey key)

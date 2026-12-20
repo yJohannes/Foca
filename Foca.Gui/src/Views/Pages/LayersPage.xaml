@@ -14,16 +14,6 @@
 
     <Page.Resources>
 
-        <!-- Keyboard key look for the help flyout -->
-        <Style x:Key="KeyCapStyle" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource ControlFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource ControlStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1,1,1,2" />
-            <Setter Property="CornerRadius" Value="4" />
-            <Setter Property="Padding" Value="8,2" />
-            <Setter Property="MinWidth" Value="28" />
-        </Style>
-
         <!-- A window, in the pool or in a layer -->
         <DataTemplate x:Key="WindowTemplate" x:DataType="models:WindowItem">
             <foca:WindowCard
@@ -174,15 +164,15 @@
                                             l:Uids.Uid="/LayersPage/AddRemoveTipTitle"
                                             FontWeight="SemiBold" />
                                         <StackPanel Orientation="Horizontal" Spacing="6">
-                                            <Border Style="{StaticResource KeyCapStyle}">
+                                            <Border Style="{StaticResource FocaKeyCapStyle}">
                                                 <TextBlock Text="Ctrl" HorizontalAlignment="Center" />
                                             </Border>
                                             <TextBlock Text="+" VerticalAlignment="Center" />
-                                            <Border Style="{StaticResource KeyCapStyle}">
+                                            <Border Style="{StaticResource FocaKeyCapStyle}">
                                                 <TextBlock Text="Shift" HorizontalAlignment="Center" />
                                             </Border>
                                             <TextBlock Text="+" VerticalAlignment="Center" />
-                                            <Border Style="{StaticResource KeyCapStyle}">
+                                            <Border Style="{StaticResource FocaKeyCapStyle}">
                                                 <TextBlock l:Uids.Uid="/LayersPage/KeyLeftClick" HorizontalAlignment="Center" />
                                             </Border>
                                         </StackPanel>
@@ -196,7 +186,7 @@
                                         <TextBlock
                                             l:Uids.Uid="/LayersPage/SplitTipTitle"
                                             FontWeight="SemiBold" />
-                                        <Border Style="{StaticResource KeyCapStyle}" HorizontalAlignment="Left">
+                                        <Border Style="{StaticResource FocaKeyCapStyle}" HorizontalAlignment="Left">
                                             <TextBlock l:Uids.Uid="/LayersPage/KeyRightClick" HorizontalAlignment="Center" />
                                         </Border>
                                         <TextBlock
