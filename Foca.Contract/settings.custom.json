@@ -18,9 +18,7 @@
     },
     "language": "fi-FI",
     "theme": "light",
-    "launch_on_startup": true,
-    "auto_check_for_updates": false,
-    "auto_update": false
+    "launch_on_startup": true
   },
   "window": {
     "x": 10,

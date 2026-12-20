@@ -51,8 +51,6 @@ namespace Foca::Settings
         std::optional<Foca::Theme::Mode> theme;
 
         std::optional<bool> launch_on_startup;
-        std::optional<bool> auto_check_for_updates;
-        std::optional<bool> auto_update;
     };
 
     struct WindowSettingsPatch

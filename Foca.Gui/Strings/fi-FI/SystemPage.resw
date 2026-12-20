@@ -174,12 +174,6 @@
   <data name="LaunchOnStartUpDescriptionEnd.Text" xml:space="preserve">
     <value>ottaaksesi sen käyttöön tai poistaaksesi sen käytöstä.</value>
   </data>
-  <data name="AutoCheckUpdatesCard.Header" xml:space="preserve">
-    <value>Tarkista päivitykset automaattisesti</value>
-  </data>
-  <data name="AutoInstallUpdatesCard.Header" xml:space="preserve">
-    <value>Asenna päivitykset automaattisesti</value>
-  </data>
   <data name="BackupRestoreHeader.Text" xml:space="preserve">
     <value>Vienti ja tuonti</value>
   </data>
@@ -191,9 +185,6 @@
   </data>
   <data name="ImportSettingsButton.Content" xml:space="preserve">
     <value>Tuo asetukset</value>
-  </data>
-  <data name="UpdatesHeader.Text" xml:space="preserve">
-    <value>Päivitykset</value>
   </data>
   <data name="AppThemeCard.Header" xml:space="preserve">
     <value>Sovelluksen teema</value>

@@ -38,8 +38,6 @@ public static class SettingsSync
         ApplyIfPresent(patch.Language, v => settings.Language = v);
         ApplyIfPresent(patch.Theme, v => settings.Theme = v);
         ApplyIfPresent(patch.LaunchOnStartup, v => settings.LaunchOnStartup = v);
-        ApplyIfPresent(patch.AutoCheckForUpdates, v => settings.AutoCheckForUpdates = v);
-        ApplyIfPresent(patch.AutoUpdate, v => settings.AutoUpdate = v);
     }
 
     private static void Apply(WindowSettings settings, WindowSettingsPatch patch)

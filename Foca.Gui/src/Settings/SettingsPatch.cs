@@ -45,8 +45,6 @@ public sealed class SystemSettingsPatch
     public Mode? Theme { get; set; }
 
     public bool? LaunchOnStartup { get; set; }
-    public bool? AutoCheckForUpdates { get; set; }
-    public bool? AutoUpdate { get; set; }
 }
 
 public sealed class WindowSettingsPatch

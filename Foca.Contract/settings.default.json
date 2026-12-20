@@ -18,9 +18,7 @@
     },
     "language": "en-US",
     "theme": "system",
-    "launch_on_startup": false,
-    "auto_check_for_updates": true,
-    "auto_update": true
+    "launch_on_startup": false
   },
   "window": {
     "x": -1,

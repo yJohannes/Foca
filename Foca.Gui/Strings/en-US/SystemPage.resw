@@ -174,12 +174,6 @@
   <data name="LaunchOnStartUpDescriptionEnd.Text" xml:space="preserve">
     <value>to enable or disable it.</value>
   </data>
-  <data name="AutoCheckUpdatesCard.Header" xml:space="preserve">
-    <value>Automatically check for updates</value>
-  </data>
-  <data name="AutoInstallUpdatesCard.Header" xml:space="preserve">
-    <value>Automatically install updates</value>
-  </data>
   <data name="BackupRestoreHeader.Text" xml:space="preserve">
     <value>Back up and restore</value>
   </data>
@@ -191,9 +185,6 @@
   </data>
   <data name="ImportSettingsButton.Content" xml:space="preserve">
     <value>Import Settings</value>
-  </data>
-  <data name="UpdatesHeader.Text" xml:space="preserve">
-    <value>Updates</value>
   </data>
   <data name="AppThemeCard.Header" xml:space="preserve">
     <value>App theme</value>

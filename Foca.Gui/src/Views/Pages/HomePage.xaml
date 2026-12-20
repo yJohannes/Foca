@@ -7,6 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+    xmlns:foca="using:Foca.Views.Controls"
     xmlns:l="using:WinUI3Localizer"
     mc:Ignorable="d"
     NavigationCacheMode="Disabled">
@@ -26,54 +27,92 @@
                     l:Uids.Uid="/HomePage/PageHeaderText"
                     Style="{StaticResource FocaTitleTextBlockStyle}" />
 
-                <Button
-                    Background="Transparent"
-                    BorderThickness="0"
-                    CornerRadius="8"
-                    Padding="16"
-                    MaxWidth="420">
+                <TextBlock
+                    l:Uids.Uid="/HomePage/GettingStartedHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                <Border
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource ControlCornerRadius}"
+                    Padding="16">
 
-                        <FontIcon
-                            Glyph="&#xEC61;"
-                            FontSize="24"
-                            Foreground="LimeGreen"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"/>
+                    <StackPanel Spacing="12">
 
-                        <!-- Text -->
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock
+                            l:Uids.Uid="/HomePage/GettingStartedText"
+                            TextWrapping="Wrap"/>
+
+                        <Grid ColumnSpacing="16">
+
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <foca:KeyCaps
+                                x:Name="LeftClickKeys"
+                                Grid.Row="0"
+                                Margin="0,4"/>
+
                             <TextBlock
-                                x:Name="StatusTitle"
-                                l:Uids.Uid="/HomePage/StatusTitle"
+                                x:Name="LeftClickText"
+                                l:Uids.Uid="/HomePage/LeftClickText"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                TextWrapping="Wrap"/>
 
-                                FontSize="16"
-                                FontWeight="SemiBold"/>
+                            <foca:KeyCaps
+                                x:Name="RightClickKeys"
+                                Grid.Row="1"
+                                Margin="0,4"/>
 
                             <TextBlock
-                                x:Name="LastCheckedText"
-                                l:Uids.Uid="/HomePage/LastCheckedText"
-                                
-                                FontSize="12"
-                                Opacity="0.65"/>
-                        </StackPanel>
+                                x:Name="RightClickText"
+                                l:Uids.Uid="/HomePage/RightClickText"
+                                Grid.Row="1"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                TextWrapping="Wrap"/>
 
-                        <!-- Optional update button -->
-                        <Button
-                            x:Name="UpdateButton"
-                            Grid.Column="2"
-                            Content="Update"
-                            Visibility="Collapsed"
-                            VerticalAlignment="Center"/>
-                    </Grid>
-                </Button>
+                            <foca:KeyCaps
+                                x:Name="ToggleOverlayKeys"
+                                Grid.Row="2"
+                                Margin="0,4"/>
 
+                            <TextBlock
+                                x:Name="ToggleOverlayText"
+                                l:Uids.Uid="/HomePage/ToggleOverlayText"
+                                Grid.Row="2"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                TextWrapping="Wrap"/>
+
+                            <foca:KeyCaps
+                                x:Name="QuitOverlayKeys"
+                                Grid.Row="3"
+                                Margin="0,4"/>
+
+                            <TextBlock
+                                x:Name="QuitOverlayText"
+                                l:Uids.Uid="/HomePage/QuitOverlayText"
+                                Grid.Row="3"
+                                Grid.Column="1"
+                                VerticalAlignment="Center"
+                                TextWrapping="Wrap"/>
+
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
                 <TextBlock
                     l:Uids.Uid="/HomePage/DashboardHeaderText"

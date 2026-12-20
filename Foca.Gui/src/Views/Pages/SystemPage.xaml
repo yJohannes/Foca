@@ -183,37 +183,6 @@
                 </controls:SettingsCard>
 
                 <TextBlock
-                    l:Uids.Uid="/SystemPage/UpdatesHeader"
-                    Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
-
-                <controls:SettingsCard
-                    l:Uids.Uid="/SystemPage/AutoCheckUpdatesCard">
-
-                    <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE895;" />
-                    </controls:SettingsCard.HeaderIcon>
-
-                    <!-- Not implemented yet. -->
-                    <ToggleSwitch OnContent=""
-                                  OffContent=""/>
-
-                </controls:SettingsCard>
-
-                <controls:SettingsCard
-                    l:Uids.Uid="/SystemPage/AutoInstallUpdatesCard"
-                    Description="">
-
-                    <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xE930;" />
-                    </controls:SettingsCard.HeaderIcon>
-
-                    <!-- Not implemented yet. -->
-                    <ToggleSwitch OnContent=""
-                                  OffContent=""/>
-
-                </controls:SettingsCard>
-
-                <TextBlock
                     l:Uids.Uid="/SystemPage/BackupRestoreHeader"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
 

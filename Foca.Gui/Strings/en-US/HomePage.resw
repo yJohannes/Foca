@@ -126,9 +126,6 @@
   <data name="GroupsCard.Header" xml:space="preserve">
     <value>Layers</value>
   </data>
-  <data name="LastCheckedText.Text" xml:space="preserve">
-    <value>Last checked: 04/08/2026 18:50:46</value>
-  </data>
   <data name="OverlayCard.Description" xml:space="preserve">
     <value>Blur and dim the background.</value>
   </data>
@@ -138,13 +135,34 @@
   <data name="PageHeaderText.Text" xml:space="preserve">
     <value>Home</value>
   </data>
-  <data name="StatusTitle.Text" xml:space="preserve">
-    <value>Up to date</value>
-  </data>
   <data name="SystemCard.Description" xml:space="preserve">
     <value>Configure.</value>
   </data>
   <data name="SystemCard.Header" xml:space="preserve">
     <value>System</value>
+  </data>
+  <data name="GettingStartedHeader.Text" xml:space="preserve">
+    <value>Getting started</value>
+  </data>
+  <data name="GettingStartedText.Text" xml:space="preserve">
+    <value>Press Start, and everything behind the window you're using is dimmed. Put windows in the same layer to keep them visible together.</value>
+  </data>
+  <data name="LeftClick" xml:space="preserve">
+    <value>Left click</value>
+  </data>
+  <data name="RightClick" xml:space="preserve">
+    <value>Right click</value>
+  </data>
+  <data name="LeftClickText.Text" xml:space="preserve">
+    <value>Add a window to your layer, or take it out</value>
+  </data>
+  <data name="RightClickText.Text" xml:space="preserve">
+    <value>Split up a window's layer</value>
+  </data>
+  <data name="ToggleOverlayText.Text" xml:space="preserve">
+    <value>Turn the dimming on or off</value>
+  </data>
+  <data name="QuitOverlayText.Text" xml:space="preserve">
+    <value>Quit the overlay</value>
   </data>
 </root>
