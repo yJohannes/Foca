@@ -186,9 +186,19 @@
                                         <TextBlock
                                             l:Uids.Uid="/LayersPage/SplitTipTitle"
                                             FontWeight="SemiBold" />
-                                        <Border Style="{StaticResource FocaKeyCapStyle}" HorizontalAlignment="Left">
-                                            <TextBlock l:Uids.Uid="/LayersPage/KeyRightClick" HorizontalAlignment="Center" />
-                                        </Border>
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Border Style="{StaticResource FocaKeyCapStyle}">
+                                                <TextBlock Text="Ctrl" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="+" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource FocaKeyCapStyle}">
+                                                <TextBlock Text="Shift" HorizontalAlignment="Center" />
+                                            </Border>
+                                            <TextBlock Text="+" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource FocaKeyCapStyle}">
+                                                <TextBlock l:Uids.Uid="/LayersPage/KeyRightClick" HorizontalAlignment="Center" />
+                                            </Border>
+                                        </StackPanel>
                                         <TextBlock
                                             l:Uids.Uid="/LayersPage/SplitTipBody"
                                             TextWrapping="Wrap"
