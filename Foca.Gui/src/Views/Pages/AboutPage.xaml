@@ -21,10 +21,6 @@
                 Spacing="2"
                 Margin="20, 24"
                 MaxWidth="1000">
-<!-- 
-                <TextBlock
-                    l:Uids.Uid="/AboutPage/PageHeader"
-                    Style="{StaticResource FocaTitleTextBlockStyle}" /> -->
 
                 <Grid
                     Margin="0,16,0,24"
