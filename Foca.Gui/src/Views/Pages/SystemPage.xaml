@@ -166,22 +166,6 @@
 
                 </controls:SettingsCard>
 
-
-                <controls:SettingsCard
-                    Header="Send anonymous usage data"
-                    Description="Help improve the app by sending anonymous diagnostics (crashes, app version, Windows version, and feature usage). No personal information is collected."
-                    Visibility="Collapsed">
-
-                    <controls:SettingsCard.HeaderIcon>
-                        <FontIcon Glyph="&#xEBE8;" />
-                    </controls:SettingsCard.HeaderIcon>
-
-                    <ToggleSwitch x:Name="SendAnonymousDataSwitch"
-                                  OnContent=""
-                                  OffContent=""/>
-
-                </controls:SettingsCard>
-
                 <TextBlock
                     l:Uids.Uid="/SystemPage/BackupRestoreHeader"
                     Style="{StaticResource FocaBodyStrongTextBlockStyle}" />
