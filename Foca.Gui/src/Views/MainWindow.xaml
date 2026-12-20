@@ -92,6 +92,12 @@
                 BackRequested="MainNavigationView_BackRequested"
                 SelectionChanged="MainNavigationView_SelectionChanged">
 
+                <NavigationView.Resources>
+                    <!-- Otherwise some room is kept free for custom content, which Foca doesn't have,
+                         and the tabs move to a "..." menu while there still is room for them. -->
+                    <x:Double x:Key="TopNavigationViewPaneCustomContentMinWidth">0</x:Double>
+                </NavigationView.Resources>
+
                 <NavigationView.MenuItems>
 
                     <NavigationViewItem
@@ -129,18 +135,19 @@
                             <SymbolIcon Symbol="Setting"/>
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
+                </NavigationView.MenuItems>
 
+                <!-- Only an icon, because with a text there is no room for all the menu items above. -->
+                <NavigationView.FooterMenuItems>
                     <NavigationViewItem
                         l:Uids.Uid="/MainWindow/NavItemAbout"
                         x:Name="AboutItem"
-                        Content="About"
-                        Visibility="Collapsed"
                         Tag="Foca.Views.Pages.AboutPage">
                         <NavigationViewItem.Icon>
                             <FontIcon Glyph="&#xE946;" />
                         </NavigationViewItem.Icon>
                     </NavigationViewItem>
-                </NavigationView.MenuItems>
+                </NavigationView.FooterMenuItems>
 
             </NavigationView>
 

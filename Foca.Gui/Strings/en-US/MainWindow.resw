@@ -123,7 +123,10 @@
   <data name="FocaRunToggleButtonTextStop" xml:space="preserve">
     <value>Running</value>
   </data>
-  <data name="NavItemAbout.Content" xml:space="preserve">
+  <data name="NavItemAbout.AutomationProperties.Name" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="NavItemAbout.ToolTipService.ToolTip" xml:space="preserve">
     <value>About</value>
   </data>
   <data name="NavItemHome.Content" xml:space="preserve">

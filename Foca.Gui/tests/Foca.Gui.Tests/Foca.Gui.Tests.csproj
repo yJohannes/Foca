@@ -22,6 +22,8 @@
     <Compile Include="..\..\src\Ipc\*.cs" LinkBase="src" />
     <Compile Include="..\..\src\Models\*.cs" LinkBase="src" />
     <Compile Include="..\..\src\Services\I*.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Services\Libraries.cs" LinkBase="src" />
+    <Compile Include="..\..\src\Services\LicenseNotices.cs" LinkBase="src" />
     <Compile Include="..\..\src\Services\UserLayers.cs" LinkBase="src" />
     <Compile Include="..\..\src\Settings\*.cs" LinkBase="src" />
     <Compile Include="..\..\src\ViewModels\*.cs" LinkBase="src" />
