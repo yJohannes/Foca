@@ -3,19 +3,139 @@
     x:Class="Foca.Views.Pages.AboutPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:Foca.Views.Pages"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:controls="using:CommunityToolkit.WinUI.Controls"
-    mc:Ignorable="d">
+    xmlns:models="using:Foca.Models"
+    xmlns:l="using:WinUI3Localizer"
+    mc:Ignorable="d"
+    NavigationCacheMode="Disabled">
 
     <ScrollViewer
         HorizontalContentAlignment="Center"
         VerticalScrollBarVisibility="Auto">
 
-        <StackPanel Spacing="12">
+        <Grid>
 
-        </StackPanel>
+            <StackPanel
+                Spacing="2"
+                Margin="20, 24"
+                MaxWidth="1000">
+<!-- 
+                <TextBlock
+                    l:Uids.Uid="/AboutPage/PageHeader"
+                    Style="{StaticResource FocaTitleTextBlockStyle}" /> -->
+
+                <Grid
+                    Margin="0,16,0,24"
+                    ColumnSpacing="16">
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image
+                        Source="ms-appx:///Assets/foca-logo-black-white-400x400.png"
+                        Width="96"
+                        Height="96"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AccessibilityView="Raw"/>
+
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center">
+
+                        <TextBlock
+                            Text="Foca"
+                            Style="{StaticResource SubtitleTextBlockStyle}"/>
+
+                        <TextBlock
+                            x:Name="VersionText"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            IsTextSelectionEnabled="True"/>
+
+                        <TextBlock
+                            l:Uids.Uid="/AboutPage/Summary"
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            TextWrapping="Wrap"/>
+
+                    </StackPanel>
+                </Grid>
+
+                <controls:SettingsCard
+                    l:Uids.Uid="/AboutPage/PrivacyCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE72E;"/>
+                    </controls:SettingsCard.HeaderIcon>
+
+                </controls:SettingsCard>
+
+                <TextBlock
+                    l:Uids.Uid="/AboutPage/LibrariesHeader"
+                    Style="{StaticResource FocaBodyStrongTextBlockStyle}"/>
+
+                <TextBlock
+                    l:Uids.Uid="/AboutPage/LibrariesDescription"
+                    Margin="0,0,0,8"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    TextWrapping="Wrap"/>
+
+                <ItemsRepeater ItemsSource="{x:Bind Libraries}">
+
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout
+                            ItemsStretch="Fill"
+                            MinItemWidth="320"
+                            MinColumnSpacing="4"
+                            MinRowSpacing="4"/>
+                    </ItemsRepeater.Layout>
+
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate x:DataType="models:Library">
+
+                            <Button
+                                HorizontalAlignment="Stretch"
+                                HorizontalContentAlignment="Left"
+                                Padding="16,10"
+                                AutomationProperties.Name="{x:Bind Name}"
+                                AutomationProperties.HelpText="{x:Bind License}"
+                                Click="LibraryButton_Click"
+                                Tag="{x:Bind}">
+
+                                <StackPanel Spacing="2">
+
+                                    <StackPanel
+                                        Orientation="Horizontal"
+                                        Spacing="8">
+
+                                        <TextBlock
+                                            Text="{x:Bind Name}"
+                                            FontWeight="SemiBold"/>
+
+                                        <TextBlock
+                                            Text="{x:Bind Version}"
+                                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        Text="{x:Bind License}"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"/>
+
+                                </StackPanel>
+                            </Button>
+
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+
+            </StackPanel>
+
+        </Grid>
 
     </ScrollViewer>
 </Page>

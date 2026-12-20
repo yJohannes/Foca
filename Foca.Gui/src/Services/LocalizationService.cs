@@ -24,6 +24,7 @@ public sealed class LocalizationService : ILocalizationService
         "LayersPage.resw",
         "OverlayPage.resw",
         "SystemPage.resw",
+        "AboutPage.resw",
         "HotkeyPicker.resw"
     ];
 

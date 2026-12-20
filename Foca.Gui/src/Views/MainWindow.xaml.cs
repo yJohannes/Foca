@@ -21,6 +21,10 @@ namespace Foca.Views;
 
 public sealed partial class MainWindow : Window, IThemeService
 {
+    // Room for all the tabs in every language. Grows with the scale of the screen.
+    private const int MinimumWidth = 520;
+    private const int MinimumHeight = 400;
+
     private readonly Dictionary<Type, NavigationViewItem> _navItems;
 
     private readonly WindowPlacement _placement;
@@ -92,6 +96,28 @@ public sealed partial class MainWindow : Window, IThemeService
         };
 
         AppWindow.Closing += AppWindow_Closing;
+
+        Root.Loaded += (_, _) =>
+        {
+            SetMinimumSize();
+            Root.XamlRoot.Changed += (_, _) => SetMinimumSize(); // the scale may have changed
+        };
+    }
+
+    private void SetMinimumSize()
+    {
+        if (AppWindow.Presenter is not OverlappedPresenter presenter)
+            return;
+
+        double scale = Root.XamlRoot.RasterizationScale;
+        int width = (int)Math.Ceiling(MinimumWidth * scale);
+        int height = (int)Math.Ceiling(MinimumHeight * scale);
+
+        if (presenter.PreferredMinimumWidth == width && presenter.PreferredMinimumHeight == height)
+            return;
+
+        presenter.PreferredMinimumWidth = width;
+        presenter.PreferredMinimumHeight = height;
     }
 
     private void AppWindow_Closing(

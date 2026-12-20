@@ -74,5 +74,17 @@
     <Content Update="Assets\foca-logo-black-white.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Update="Assets\foca-logo-black-white-400x400.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The licenses of the libraries, which have to be shipped with the app. The About page shows
+         them. Copy the .NET one again from the microsoft.netcore.app.runtime.win-x64 NuGet package
+         when changing the .NET version. -->
+    <None Include="..\Foca.Package\THIRD-PARTY-NOTICES*.txt" LinkBase="Licenses">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 </Project>
