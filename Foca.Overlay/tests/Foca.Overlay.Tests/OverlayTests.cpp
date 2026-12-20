@@ -10,7 +10,9 @@
 
 #include "Overlay/OverlayController.h"
 #include "Overlay/OverlayRpc.h"
+#include "Settings/SettingsSync.h"
 #include "Windowing/Tracking/WindowManager.h"
+#include "Windowing/Win32/Win32WindowSystem.h"
 #include "Contract.h"
 #include "RpcClient.h"
 
@@ -24,16 +26,16 @@ namespace
     class NoWindowSystem final : public IWindowSystem
     {
     public:
-        explicit NoWindowSystem(const std::vector<RECT>& screens) : screens_(screens) {}
+        explicit NoWindowSystem(const std::vector<Screen>& screens) : screens_(screens) {}
 
         std::vector<HWND> GetTopLevelWindowsTopToBottom() const override { return {}; }
         bool PlaceWindowAfter(HWND, HWND) override { return true; }
         void FocusWindow(HWND) override {}
         HMONITOR GetScreen(HWND) const override { return nullptr; }
-        std::vector<RECT> GetScreenBounds() const override { return screens_; }
+        std::vector<Screen> GetScreens() const override { return screens_; }
 
     private:
-        const std::vector<RECT>& screens_;
+        const std::vector<Screen>& screens_;
     };
 
     /// The overlay as App puts it together, but invisible and on its own pipe.
@@ -93,7 +95,7 @@ namespace
         // Not "Foca", so a running overlay isn't disturbed.
         const std::wstring pipe_ = L"Foca.Overlay.Tests.Overlay." + std::to_wstring(::GetCurrentProcessId());
 
-        std::vector<RECT> screens_{ { 0, 0, 300, 200 } };
+        std::vector<Screen> screens_{ { "a", { 0, 0, 300, 200 } } };
 
         WindowManager window_manager_{ std::make_unique<NoWindowSystem>(screens_) };
         Foca::Overlay::OverlayController controller_{ window_manager_ };
@@ -143,6 +145,16 @@ namespace
         return bounds;
     }
 
+    Bounds ToBounds(const std::vector<Screen>& screens)
+    {
+        std::vector<RECT> rects;
+
+        for (const Screen& screen : screens)
+            rects.push_back(screen.bounds);
+
+        return ToBounds(rects);
+    }
+
     /// Where the overlays are.
     Bounds GetOverlayBounds()
     {
@@ -152,6 +164,20 @@ namespace
             ::GetWindowRect(hwnd, &rects.emplace_back());
 
         return ToBounds(rects);
+    }
+
+    /// The overlay on the screen that starts at `left`.
+    HWND FindOverlayAt(LONG left)
+    {
+        for (const HWND hwnd : FindOwnWindows(overlay_class))
+        {
+            RECT rect{};
+
+            if (::GetWindowRect(hwnd, &rect) && rect.left == left)
+                return hwnd;
+        }
+
+        return nullptr;
     }
 
     void ChangeScreens()
@@ -226,7 +252,7 @@ TEST_F(OverlayTest, CoversTheWholeScreenAfterTheResolutionChanges)
 
     const HWND above = ::GetWindow(overlay, GW_HWNDPREV);
 
-    screens_ = { { 0, 0, 400, 250 } };
+    screens_ = { { "a", { 0, 0, 400, 250 } } };
     ChangeScreens();
 
     EXPECT_EQ(GetOverlayBounds(), ToBounds(screens_));
@@ -237,7 +263,7 @@ TEST_F(OverlayTest, CoversTheWholeScreenAfterTheResolutionChanges)
 TEST_F(OverlayTest, EveryScreenHasAnOverlay)
 {
     // Screens to the left of or above the main one have negative coordinates.
-    screens_ = { { 0, 0, 300, 200 }, { -250, -50, 0, 350 }, { 300, 0, 500, 100 } };
+    screens_ = { { "a", { 0, 0, 300, 200 } }, { "b", { -250, -50, 0, 350 } }, { "c", { 300, 0, 500, 100 } } };
     ChangeScreens();
 
     EXPECT_EQ(FindOwnWindows(overlay_class).size(), 3u);
@@ -249,10 +275,10 @@ TEST_F(OverlayTest, EveryScreenHasAnOverlay)
 
 TEST_F(OverlayTest, DisconnectingAScreenDoesNotQuit)
 {
-    screens_ = { { 0, 0, 300, 200 }, { 300, 0, 500, 100 } };
+    screens_ = { { "a", { 0, 0, 300, 200 } }, { "b", { 300, 0, 500, 100 } } };
     ChangeScreens();
 
-    screens_ = { { 0, 0, 500, 100 } };
+    screens_ = { { "b", { 0, 0, 500, 100 } } };
     ChangeScreens();
     EXPECT_EQ(FindOwnWindows(overlay_class).size(), 1u);
     EXPECT_EQ(GetOverlayBounds(), ToBounds(screens_));
@@ -264,6 +290,56 @@ TEST_F(OverlayTest, DisconnectingAScreenDoesNotQuit)
 
     MSG msg;
     EXPECT_FALSE(::PeekMessageW(&msg, nullptr, WM_QUIT, WM_QUIT, PM_NOREMOVE));
+}
+
+TEST_F(OverlayTest, OnlyTheChosenScreensAreDimmed)
+{
+    screens_ = { { "a", { 0, 0, 300, 200 } }, { "b", { 300, 0, 500, 100 } } };
+    ChangeScreens();
+
+    const auto set_undimmed = [this](const std::string& ids)
+    {
+        const std::string patch = R"({ "overlay": { "undimmed_screens": )" + ids + " } }";
+        ASSERT_TRUE(controller_.QueueSettingsPatch(Foca::Settings::SettingsSync::Parse(patch)));
+
+        MSG msg;
+        while (::PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
+            ::DispatchMessageW(&msg);
+    };
+
+    // An overlay also hides while no window is open, which here depends on the real desktop.
+    const auto expect_dimmed = [this](HWND overlay)
+    {
+        EXPECT_EQ(::IsWindowVisible(overlay) != FALSE, window_manager_.HasOpenWindowOnScreenOf(overlay));
+    };
+
+    set_undimmed(R"([ "b", "not connected" ])");
+    expect_dimmed(FindOverlayAt(0));
+    EXPECT_FALSE(::IsWindowVisible(FindOverlayAt(300)));
+
+    // The choice belongs to the screen, not to its place in the list.
+    screens_ = { { "b", { 300, 0, 500, 100 } }, { "a", { 0, 0, 300, 200 } } };
+    ChangeScreens();
+    expect_dimmed(FindOverlayAt(0));
+    EXPECT_FALSE(::IsWindowVisible(FindOverlayAt(300)));
+
+    set_undimmed("[]");
+    expect_dimmed(FindOverlayAt(0));
+    expect_dimmed(FindOverlayAt(300));
+}
+
+TEST(Screens, EachHasItsOwnId)
+{
+    const auto screens = Win32WindowSystem{}.GetScreens();
+    std::set<std::string> ids;
+
+    for (const Screen& screen : screens)
+    {
+        EXPECT_FALSE(screen.id.empty());
+        ids.insert(screen.id);
+    }
+
+    EXPECT_EQ(ids.size(), screens.size());
 }
 
 TEST_F(OverlayTest, WindowsCannotMoveTheOverlay)
@@ -289,7 +365,7 @@ TEST_F(OverlayTest, TheGuiCanCloseTheOverlay)
 // Closing only one of the windows would leave Foca running without a way to see or quit it.
 TEST_F(OverlayTest, AskingEitherWindowToCloseClosesBothAndQuits)
 {
-    screens_.push_back({ 300, 0, 500, 100 });
+    screens_.push_back({ "b", { 300, 0, 500, 100 } });
 
     for (const auto& class_name : { overlay_class, control_class })
     {

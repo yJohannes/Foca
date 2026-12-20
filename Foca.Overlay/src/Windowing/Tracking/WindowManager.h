@@ -71,7 +71,7 @@ namespace Foca::Windowing
         /// Can be set at any time. Called WITHOUT mutex_ held, on whichever thread caused the change.
         void SetLayersChangedCallback(LayersChangedCallback callback);
 
-        /// Called when HasOpenWindow() or HasOpenWindowOnScreenOf() may have changed. Same rules as SetLayersChangedCallback().
+        /// Called when HasOpenWindowOnScreenOf() may have changed. Same rules as SetLayersChangedCallback().
         void SetOpenWindowsChangedCallback(OpenWindowsChangedCallback callback);
 
         /// @param overlay_hwnds One for each screen to dim. Which screen it is for depends on where
@@ -128,10 +128,7 @@ namespace Foca::Windowing
         HWND GetPreviouslyFocusedWindow(HWND hwnd) const;
         HWND GetFocusedWindow() const;
 
-        /// @return false if there are no windows, or all of them are minimized.
-        bool HasOpenWindow() const;
-
-        /// @brief The same, for the screen that `hwnd` is on.
+        /// @return false if the screen that `hwnd` is on has no windows, or all of them are minimized.
         bool HasOpenWindowOnScreenOf(HWND hwnd) const;
 
         /// @brief The last used window on the screen that `hwnd` is on, which isn't dimmed.
@@ -140,8 +137,7 @@ namespace Foca::Windowing
 
         bool AreOnSameScreen(HWND a, HWND b) const;
 
-        /// @brief The area of every screen.
-        std::vector<RECT> GetScreenBounds() const;
+        std::vector<Screen> GetScreens() const;
 
         /*
          * Queries. A window or layer that doesn't exist is a normal answer

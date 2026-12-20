@@ -1,7 +1,12 @@
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Windows.UI;
 
 using Foca.Helpers;
+using Foca.Models;
+using Foca.Services;
 using Foca.Settings;
 
 namespace Foca.ViewModels;
@@ -10,6 +15,9 @@ namespace Foca.ViewModels;
 public sealed partial class OverlayViewModel : ObservableObject
 {
     private readonly SettingsService _settings;
+    private readonly ILocalizationService _localization;
+
+    private IReadOnlyList<Screen> _screens = [];
 
     // The opacities are doubles because that is what a Slider binds to.
     [ObservableProperty]
@@ -33,9 +41,10 @@ public sealed partial class OverlayViewModel : ObservableObject
     [ObservableProperty]
     private bool _clickThrough;
 
-    public OverlayViewModel(SettingsService settings)
+    public OverlayViewModel(SettingsService settings, ILocalizationService localization)
     {
         _settings = settings;
+        _localization = localization;
         var overlay = settings.Current.Overlay;
 
         // Set the fields, not the properties: loading the values is not a change to save.
@@ -46,6 +55,48 @@ public sealed partial class OverlayViewModel : ObservableObject
         _lightModeColor = HexColor.Parse(overlay.LightModeColor);
         _darkModeColor = HexColor.Parse(overlay.DarkModeColor);
         _clickThrough = overlay.ClickThrough;
+    }
+
+    /// <summary>Empty until <see cref="SetScreens"/> is called.</summary>
+    public ObservableCollection<ScreenViewModel> Screens { get; } = [];
+
+    /// <summary>Call this with the connected screens, and again when they may have changed.</summary>
+    public void SetScreens(IReadOnlyList<Screen> screens)
+    {
+        // Otherwise the list would flicker, and a switch would lose the keyboard focus.
+        if (screens.SequenceEqual(_screens))
+            return;
+
+        _screens = screens;
+        Screens.Clear();
+
+        foreach (var screen in screens)
+        {
+            Screens.Add(new ScreenViewModel(
+                GetName(screen),
+                GetDetails(screen),
+                isDimmed: !_settings.Current.Overlay.UndimmedScreens.Contains(screen.Id),
+                onIsDimmedChanged: isDimmed => SetDimmed(screen.Id, isDimmed)));
+        }
+    }
+
+    private string GetName(Screen screen)
+        => screen.Name ?? GetText(screen.IsBuiltIn ? "BuiltInScreen" : "UnknownScreen");
+
+    private string GetDetails(Screen screen)
+    {
+        string size = $"{screen.Width} \u00D7 {screen.Height}";
+        return screen.IsMain ? $"{size}, {GetText("MainScreen")}" : size;
+    }
+
+    private string GetText(string name) => _localization.GetLocalizedString("/OverlayPage/" + name);
+
+    private void SetDimmed(string screenId, bool isDimmed)
+    {
+        // Keeps the screens that aren't connected now, so they are remembered.
+        var undimmed = _settings.Current.Overlay.UndimmedScreens.Where(id => id != screenId);
+
+        _settings.UpdateOverlay(o => o.UndimmedScreens = isDimmed ? [.. undimmed] : [.. undimmed, screenId]);
     }
 
     partial void OnOverlayOpacityChanged(double value) => _settings.UpdateOverlay(o => o.OverlayOpacity = (int)value);

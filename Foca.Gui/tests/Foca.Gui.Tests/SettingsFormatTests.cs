@@ -45,6 +45,14 @@ public class SettingsFormatTests
     }
 
     [Fact]
+    public void A_null_list_of_screens_is_empty()
+    {
+        var settings = SettingsFile.LoadFromJson("""{ "overlay": { "undimmed_screens": null } }""");
+
+        Assert.Empty(settings.Overlay.UndimmedScreens);
+    }
+
+    [Fact]
     public void Hotkey_has_a_readable_name()
     {
         Assert.Equal("Ctrl + Alt + Q", CtrlAltQ.ToString());

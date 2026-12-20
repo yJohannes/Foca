@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Foca.Settings;
 
 public sealed class OverlaySettingsPatch
@@ -13,6 +15,9 @@ public sealed class OverlaySettingsPatch
     public string? LightModeColor { get; set; }
 
     public bool? ClickThrough { get; set; }
+
+    /// <summary>Replaces the whole list.</summary>
+    public List<string>? UndimmedScreens { get; set; }
 }
 
 public sealed class HotkeySettingsPatch
@@ -70,7 +75,8 @@ public sealed class SettingsPatch
             Theme = settings.Overlay.Theme,
             DarkModeColor = settings.Overlay.DarkModeColor,
             LightModeColor = settings.Overlay.LightModeColor,
-            ClickThrough = settings.Overlay.ClickThrough
+            ClickThrough = settings.Overlay.ClickThrough,
+            UndimmedScreens = settings.Overlay.UndimmedScreens
         },
         System = new SystemSettingsPatch
         {

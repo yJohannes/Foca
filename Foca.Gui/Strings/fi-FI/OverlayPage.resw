@@ -200,4 +200,19 @@ Voidaan käyttää himmentämiseen ja/tai sävyttämiseen.</value>
   <data name="ChooseColorButton.Content" xml:space="preserve">
     <value>Valitse</value>
   </data>
+  <data name="ScreensExpander.Header" xml:space="preserve">
+    <value>Himmennettävät näytöt</value>
+  </data>
+  <data name="ScreensExpander.Description" xml:space="preserve">
+    <value>Foca ei himmennä näyttöä, jonka valinta on pois päältä. Näytöt ovat järjestyksessä vasemmalta oikealle.</value>
+  </data>
+  <data name="BuiltInScreen" xml:space="preserve">
+    <value>Sisäinen näyttö</value>
+  </data>
+  <data name="UnknownScreen" xml:space="preserve">
+    <value>Näyttö</value>
+  </data>
+  <data name="MainScreen" xml:space="preserve">
+    <value>päänäyttö</value>
+  </data>
 </root>

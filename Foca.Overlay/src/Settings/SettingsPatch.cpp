@@ -15,6 +15,7 @@ namespace Foca::Settings
         JsonReader::ReadColor(j, "dark_mode_color", p.dark_mode_color);
         JsonReader::ReadColor(j, "light_mode_color", p.light_mode_color);
         JsonReader::Read(j, "click_through", p.click_through);
+        JsonReader::Read(j, "undimmed_screens", p.undimmed_screens);
     }
 
     void from_json(const json& j, HotkeySettingsPatch& p)

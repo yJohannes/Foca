@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "OverlayController.h"
 
+#include <algorithm>
 #include <utility>
 
 #include "Core/Log.h"
@@ -29,7 +30,7 @@ namespace Foca::Overlay
             .on_hotkey = [this](int id) { OnHotkey(id); },
             .on_update = [this] { OnUpdate(); },
             // Only the windows: an overlay that was asked to close is still using its object.
-            .on_close = [this] { for (auto& overlay : overlays_) overlay->Destroy(); },
+            .on_close = [this] { for (auto& overlay : overlays_) overlay.window->Destroy(); },
             .on_screens_changed = [this] { OnScreensChanged(); } });
 
         if (!created)
@@ -92,9 +93,9 @@ namespace Foca::Overlay
             break;
 
         case ToggleOverlay:
-            // Ignored while no window is open: the overlay is hidden then, so toggling
-            // it would change nothing on the screen.
-            if (window_manager_.HasOpenWindow())
+            // Ignored while there is nothing to dim: the overlays are hidden then, so
+            // toggling them would change nothing on the screens.
+            if (std::ranges::any_of(overlays_, [this](const auto& overlay) { return ShouldDim(overlay); }))
             {
                 enabled_ = !enabled_;
                 UpdateVisibility();
@@ -109,18 +110,28 @@ namespace Foca::Overlay
         UpdateVisibility();
     }
 
-    void OverlayController::UpdateVisibility() const
+    bool OverlayController::ShouldDim(const ScreenOverlay& overlay) const
     {
+        const auto& undimmed = settings_.overlay.undimmed_screens;
+
+        if (std::ranges::find(undimmed, overlay.screen_id) != undimmed.end())
+            return false;
+
         // With every window on the screen minimized there is nothing to put the overlay behind,
         // so show the desktop as it is.
-        for (const auto& overlay : overlays_)
-            overlay->SetVisible(enabled_ && window_manager_.HasOpenWindowOnScreenOf(overlay->Handle()));
+        return window_manager_.HasOpenWindowOnScreenOf(overlay.window->Handle());
     }
 
-    std::vector<std::unique_ptr<OverlayWindow>> OverlayController::MatchOverlaysToScreens()
+    void OverlayController::UpdateVisibility() const
     {
-        const auto screens = window_manager_.GetScreenBounds();
-        std::vector<std::unique_ptr<OverlayWindow>> removed;
+        for (const auto& overlay : overlays_)
+            overlay.window->SetVisible(enabled_ && ShouldDim(overlay));
+    }
+
+    std::vector<OverlayController::ScreenOverlay> OverlayController::MatchOverlaysToScreens()
+    {
+        const auto screens = window_manager_.GetScreens();
+        std::vector<ScreenOverlay> removed;
 
         // Can happen for a moment while screens are switched or the PC wakes up.
         if (screens.empty())
@@ -137,31 +148,32 @@ namespace Foca::Overlay
 
         for (std::size_t i = 0; i < screens.size(); ++i)
         {
-            const RECT& screen = screens[i];
+            const auto& [id, bounds] = screens[i];
 
             FOCA_LOG_INFO(
                 "Screen {}: {}x{} at ({}, {})",
                 i + 1,
-                screen.right - screen.left,
-                screen.bottom - screen.top,
-                screen.left,
-                screen.top);
+                bounds.right - bounds.left,
+                bounds.bottom - bounds.top,
+                bounds.left,
+                bounds.top);
 
             if (i < overlays_.size())
             {
-                overlays_[i]->SetBounds(screen);
+                overlays_[i].screen_id = id;
+                overlays_[i].window->SetBounds(bounds);
                 continue;
             }
 
-            auto overlay = std::make_unique<OverlayWindow>();
+            auto window = std::make_unique<OverlayWindow>();
 
             // The screens before this one still work. Start() fails if there are none.
-            if (!overlay->Create(instance_, screen, [this] { control_.Destroy(); }))
+            if (!window->Create(instance_, bounds, [this] { control_.Destroy(); }))
                 break;
 
-            overlay->SetClickThrough(settings_.overlay.click_through);
-            overlay->SetAppearance(settings_.overlay);
-            overlays_.push_back(std::move(overlay));
+            window->SetClickThrough(settings_.overlay.click_through);
+            window->SetAppearance(settings_.overlay);
+            overlays_.push_back({ id, std::move(window) });
         }
 
         return removed;
@@ -181,7 +193,7 @@ namespace Foca::Overlay
         std::vector<HWND> handles;
 
         for (const auto& overlay : overlays_)
-            handles.push_back(overlay->Handle());
+            handles.push_back(overlay.window->Handle());
 
         return handles;
     }
@@ -231,10 +243,10 @@ namespace Foca::Overlay
         for (const auto& overlay : overlays_)
         {
             if (appearance_changed)
-                overlay->SetAppearance(settings_.overlay);
+                overlay.window->SetAppearance(settings_.overlay);
 
             if (click_through_changed)
-                overlay->SetClickThrough(settings_.overlay.click_through);
+                overlay.window->SetClickThrough(settings_.overlay.click_through);
         }
 
         if (hotkeys_changed)

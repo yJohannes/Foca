@@ -88,7 +88,7 @@ TEST_P(InvalidSetting, InAPatchIsSkippedButTheRestIsApplied)
 {
     // Not the defaults, so a reset to the default would be noticed too.
     AppSettings settings;
-    settings.overlay = { Foca::Backdrop::Material::DwmBlur, 11, 12, Foca::Theme::Mode::Dark, "#010203", "#040506", false };
+    settings.overlay = { Foca::Backdrop::Material::DwmBlur, 11, 12, Foca::Theme::Mode::Dark, "#010203", "#040506", false, { "a" } };
     settings.system.hotkeys.quit = Hotkey{ .win = true, .key = 'X' };
 
     json patch = json::parse(GetParam());
@@ -112,6 +112,8 @@ INSTANTIATE_TEST_SUITE_P(Settings, InvalidSetting, testing::Values(
     R"({"overlay": {"dark_mode_color": 0}})",
     R"({"overlay": {"light_mode_color": "#80112233"}})",
     R"({"overlay": {"click_through": "yes"}})",
+    R"({"overlay": {"undimmed_screens": "b"}})",
+    R"({"overlay": {"undimmed_screens": ["b", 1]}})",
     R"({"system": {"hotkeys": []}})",
     R"({"system": {"hotkeys": {"quit": "Ctrl+Q"}}})",
     R"({"system": {"hotkeys": {"quit": {"ctrl": true}}}})",

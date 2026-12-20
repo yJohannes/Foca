@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <mutex>
+#include <string>
 #include <vector>
 
 #include "Settings/AppSettings.h"
@@ -60,12 +61,21 @@ namespace Foca::Overlay
 
         void ApplyHotkeys();
         void ApplyQueuedSettingsPatches();
+
+        struct ScreenOverlay
+        {
+            std::string screen_id;
+            std::unique_ptr<OverlayWindow> window;
+        };
+
+        /// @return false if the user chose not to dim the screen, or no window is open on it.
+        bool ShouldDim(const ScreenOverlay& overlay) const;
         void UpdateVisibility() const;
 
         /// Adds, removes and moves overlays, so that each screen has one. They still need to be
         /// given to the window manager.
         /// @return the overlays that aren't needed anymore.
-        std::vector<std::unique_ptr<OverlayWindow>> MatchOverlaysToScreens();
+        std::vector<ScreenOverlay> MatchOverlaysToScreens();
         void OnScreensChanged();
 
         std::vector<HWND> GetOverlayHandles() const;
@@ -82,6 +92,6 @@ namespace Foca::Overlay
         HINSTANCE instance_ = nullptr;
 
         ControlWindow control_;
-        std::vector<std::unique_ptr<OverlayWindow>> overlays_; // one for each screen
+        std::vector<ScreenOverlay> overlays_; // one for each screen
     };
 }

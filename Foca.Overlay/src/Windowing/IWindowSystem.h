@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 #include <Windows.h>
@@ -7,6 +8,15 @@
 
 namespace Foca::Windowing
 {
+    struct Screen
+    {
+        /// The same each time the screen is connected. The GUI's Screens.cs must find the same id.
+        std::string id;
+
+        /// Including the taskbar.
+        RECT bounds{};
+    };
+
     /*
      * Everything WindowManager needs from the OS window system.
      *
@@ -32,7 +42,6 @@ namespace Foca::Windowing
         /// it will be restored to.
         virtual HMONITOR GetScreen(HWND hwnd) const = 0;
 
-        /// @brief The area of every screen, including the taskbar.
-        virtual std::vector<RECT> GetScreenBounds() const = 0;
+        virtual std::vector<Screen> GetScreens() const = 0;
     };
 }
