@@ -10,6 +10,7 @@ namespace Foca::Core::Paths
 	fs::path GetLocalAppDataPath();
 	fs::path GetLogDirectory();
 	fs::path GetLogFile();
+	fs::path GetCrashDumpDirectory();
 	fs::path GetSettingsDirectory();
 	fs::path GetSettingsFile();
 

@@ -68,8 +68,10 @@ The tests never touch your real settings or a running overlay. The `Contract` te
 
 Only the main thread may change the overlay windows or their settings. Other threads ask for it, as `OverlayController::QueueSettingsPatch` does.
 
-## Settings and logs
+## Settings, logs and crash dumps
 
 Both are in `%LocalAppData%\Foca`. For the installed app, Windows may keep them in the package's own folder instead. The overlay reads the settings file once, when it starts. After that, the settings app sends the changes over the pipe and saves the file itself.
+
+If the overlay crashes, it saves a minidump in `CrashDumps` next to the logs and names it in the log. Only the newest five are kept. Open one in Visual Studio with the matching `.pdb` files to see where it crashed.
 
 Debug builds log everything, including window titles. Release builds leave out the details, because titles can be private. So log a title only with `FOCA_LOG_DEBUG` or `FOCA_LOG_TRACE`.

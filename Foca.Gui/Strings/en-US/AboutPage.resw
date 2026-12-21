@@ -127,7 +127,7 @@
     <value>Your data stays with you</value>
   </data>
   <data name="PrivacyCard.Description" xml:space="preserve">
-    <value>Foca doesn't collect or send any data. Your settings and logs stay on this PC.</value>
+    <value>Foca doesn't collect or send any data. Your settings, logs and crash dumps stay on this PC.</value>
   </data>
   <data name="LibrariesHeader.Text" xml:space="preserve">
     <value>Libraries</value>

@@ -40,6 +40,11 @@ namespace Foca::Core::Paths
 		return GetLogDirectory() / "Foca.Overlay.log";
 	}
 
+	std::filesystem::path GetCrashDumpDirectory()
+	{
+		return GetLocalAppDataPath() / "Foca" / "CrashDumps";
+	}
+
 
 	std::filesystem::path GetSettingsDirectory()
 	{

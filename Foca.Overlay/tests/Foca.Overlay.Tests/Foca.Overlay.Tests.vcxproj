@@ -49,13 +49,14 @@
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
-      <AdditionalDependencies>dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>dwmapi.lib;dbghelp.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup Label="Tests">
     <ClCompile Include="ColorTests.cpp" />
     <ClCompile Include="ContractTests.cpp" />
+    <ClCompile Include="CrashDumpTests.cpp" />
     <ClCompile Include="FadeTests.cpp" />
     <ClCompile Include="LayerTests.cpp" />
     <ClCompile Include="LifetimeTests.cpp" />

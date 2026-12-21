@@ -2,6 +2,7 @@
 #include "App.h"
 #include "resource.h" // IDI_FOCA
 
+#include "Core/CrashDumps.h"
 #include "Core/Log.h"
 #include "Core/Paths.h"
 #include "Settings/SettingsManager.h"
@@ -32,6 +33,7 @@ namespace Foca
     App::Bootstrap::Bootstrap()
     {
         Core::Log::Initialize(Core::Paths::GetLogFile());
+        Core::CrashDumps::Install(Core::Paths::GetCrashDumpDirectory());
         // Ensures GLFW doesn't break stuff
         ::SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }

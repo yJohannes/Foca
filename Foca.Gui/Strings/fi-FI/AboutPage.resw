@@ -127,7 +127,7 @@
     <value>Tietosi pysyvät sinulla</value>
   </data>
   <data name="PrivacyCard.Description" xml:space="preserve">
-    <value>Foca ei kerää eikä lähetä mitään tietoja. Asetukset ja lokit pysyvät tällä tietokoneella.</value>
+    <value>Foca ei kerää eikä lähetä mitään tietoja. Asetukset, lokit ja kaatumisraportit pysyvät tällä tietokoneella.</value>
   </data>
   <data name="LibrariesHeader.Text" xml:space="preserve">
     <value>Kirjastot</value>
