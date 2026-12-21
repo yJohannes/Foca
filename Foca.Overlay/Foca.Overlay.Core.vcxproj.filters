@@ -53,9 +53,6 @@
     <ClCompile Include="src\Windowing\Tracking\WindowMonitor.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Windowing\Model\Layer.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\Windowing\Tracking\WindowManager.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -158,12 +155,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\Tracking\WindowMonitor.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Windowing\Model\Layer.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Windowing\Model\Window.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Windowing\Tracking\WindowManager.h">

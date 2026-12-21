@@ -80,7 +80,6 @@
     <ClCompile Include="src\Settings\AppSettings.cpp" />
     <ClCompile Include="src\Settings\SettingsManager.cpp" />
     <ClCompile Include="src\Theme\SystemTheme.cpp" />
-    <ClCompile Include="src\Windowing\Model\Layer.cpp" />
     <ClCompile Include="src\Windowing\Model\LayerModel.cpp" />
     <ClCompile Include="src\Windowing\Model\WindowInfo.cpp" />
     <ClCompile Include="src\Windowing\Policy\WindowFilter.cpp" />
@@ -122,10 +121,8 @@
     <ClInclude Include="src\Theme\Mode.h" />
     <ClInclude Include="src\Theme\SystemTheme.h" />
     <ClInclude Include="src\Windowing\IWindowSystem.h" />
-    <ClInclude Include="src\Windowing\Model\Layer.h" />
     <ClInclude Include="src\Windowing\Model\LayerModel.h" />
     <ClInclude Include="src\Windowing\Model\Types.h" />
-    <ClInclude Include="src\Windowing\Model\Window.h" />
     <ClInclude Include="src\Windowing\Model\WindowInfo.h" />
     <ClInclude Include="src\Windowing\Policy\WindowFilter.h" />
     <ClInclude Include="src\Windowing\Policy\ScreenPlanner.h" />
