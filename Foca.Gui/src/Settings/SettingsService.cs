@@ -29,7 +29,7 @@ public sealed class SettingsService
     public static async Task<SettingsService> LoadAsync(string path)
         => new(path, await SettingsFile.LoadAsync(path));
 
-    /// <summary>An import or reset replaces the whole object, so don't keep a reference to it.</summary>
+    /// <summary>Every change replaces the whole object, so don't keep a reference to it.</summary>
     public AppSettings Current { get; private set; }
 
     /// <summary>Raised after a change with what changed, or with everything after an import or reset.</summary>
@@ -42,11 +42,12 @@ public sealed class SettingsService
     /// <summary>Does nothing if the patch changes nothing, e.g. when a page fills in its controls.</summary>
     public void Update(SettingsPatch patch)
     {
-        string before = JsonSerializer.Serialize(Current, JsonOptions.Options);
-        SettingsSync.Apply(Current, patch);
+        var updated = SettingsSync.Apply(Current, patch);
 
-        if (JsonSerializer.Serialize(Current, JsonOptions.Options) == before)
+        if (JsonSerializer.Serialize(updated, JsonOptions.Options) == JsonSerializer.Serialize(Current, JsonOptions.Options))
             return;
+
+        Current = updated;
 
         ScheduleSave();
         Changed?.Invoke(patch);

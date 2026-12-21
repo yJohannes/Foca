@@ -4,7 +4,6 @@
 #include <utility>
 
 #include "Core/Log.h"
-#include "Settings/SettingsSync.h"
 #include "Windowing/Model/Types.h"
 #include "Windowing/Policy/ZOrderPlanner.h"
 #include "Windowing/Tracking/WindowManager.h"
@@ -85,8 +84,7 @@ namespace Foca::Overlay
         {
             try
             {
-                return controller_.QueueSettingsPatch(
-                    Foca::Settings::SettingsSync::Parse(params.at(0).dump()));
+                return controller_.QueueSettingsPatch(params.at(0));
             }
             catch (const std::exception& e)
             {

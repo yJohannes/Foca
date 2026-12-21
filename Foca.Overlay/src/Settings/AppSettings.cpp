@@ -6,15 +6,6 @@
 
 namespace Foca::Settings
 {
-    namespace
-    {
-        // Assigned hotkey -> object, no hotkey -> explicit null.
-        json hotkey_to_json(const std::optional<Hotkey>& hotkey)
-        {
-            return hotkey ? json(*hotkey) : json(nullptr);
-        }
-    }
-
     std::string GetHotkeyString(const Hotkey& hotkey)
     {
         std::string s = "";
@@ -41,19 +32,12 @@ namespace Foca::Settings
     }
 
 
-    //-------------------------------------------------
-    // Hotkey
-    //-------------------------------------------------
-
-    void to_json(json& j, const Hotkey& h)
+    void ApplyPatch(AppSettings& settings, const json& patch)
     {
-        j = {
-            {"ctrl", h.ctrl},
-            {"shift", h.shift},
-            {"alt", h.alt},
-            {"win", h.win},
-            {"key", h.key}
-        };
+        if (patch.is_object())
+            from_json(patch, settings);
+        else
+            FOCA_LOG_WARN("Ignoring a settings patch that isn't an object: {}", patch.dump());
     }
 
     void from_json(const json& j, Hotkey& h)
@@ -65,89 +49,16 @@ namespace Foca::Settings
         h.key = j.value("key", 0);
     }
 
-    //-------------------------------------------------
-    // HotkeySettings
-    //-------------------------------------------------
-
-    void to_json(json& j, const HotkeySettings& h)
-    {
-        j = {
-            {"quit", hotkey_to_json(h.quit)},
-            {"toggle_overlay", hotkey_to_json(h.toggle_overlay)},
-            // {"toggle_click_through", hotkey_to_json(h.toggle_click_through)}
-        };
-    }
-
     void from_json(const json& j, HotkeySettings& h)
     {
-        JsonReader::ReadHotkey(j, "quit", [&](const auto& hotkey) { h.quit = hotkey; });
-        JsonReader::ReadHotkey(j, "toggle_overlay", [&](const auto& hotkey) { h.toggle_overlay = hotkey; });
-        // JsonReader::ReadHotkey(j, "toggle_click_through", [&](const auto& hotkey) { h.toggle_click_through = hotkey; });
-    }
-
-    //-------------------------------------------------
-    // SystemSettings
-    //-------------------------------------------------
-
-    void to_json(json& j, const SystemSettings& s)
-    {
-        j = {
-            {"hotkeys", s.hotkeys},
-            {"language", s.language},
-            {"theme", s.theme},
-            {"launch_on_startup", s.launch_on_startup},
-            {"show_getting_started", s.show_getting_started}
-        };
+        JsonReader::ReadHotkey(j, "quit", h.quit);
+        JsonReader::ReadHotkey(j, "toggle_overlay", h.toggle_overlay);
+        // JsonReader::ReadHotkey(j, "toggle_click_through", h.toggle_click_through);
     }
 
     void from_json(const json& j, SystemSettings& s)
     {
-        JsonReader::ReadSection<HotkeySettings>(j, "hotkeys", s.hotkeys);
-        JsonReader::Read(j, "language", s.language);
-        JsonReader::Read(j, "theme", s.theme);
-        JsonReader::Read(j, "launch_on_startup", s.launch_on_startup);
-        JsonReader::Read(j, "show_getting_started", s.show_getting_started);
-    }
-
-    //-------------------------------------------------
-    // WindowSettings
-    //-------------------------------------------------
-
-    void to_json(json& j, const WindowSettings& w)
-    {
-        j = {
-            {"x", w.x},
-            {"y", w.y},
-            {"width", w.width},
-            {"height", w.height}
-        };
-    }
-
-    void from_json(const json& j, WindowSettings& w)
-    {
-        JsonReader::Read(j, "x", w.x);
-        JsonReader::Read(j, "y", w.y);
-        JsonReader::Read(j, "width", w.width);
-        JsonReader::Read(j, "height", w.height);
-    }
-
-    //-------------------------------------------------
-    // OverlaySettings
-    //-------------------------------------------------
-
-    void to_json(json& j, const OverlaySettings& s)
-    {
-        j = {
-            {"backdrop_material", s.backdrop_material},
-            {"acrylic_opacity", s.acrylic_opacity},
-            {"overlay_opacity", s.overlay_opacity},
-            {"theme", s.theme},
-            {"dark_mode_color", s.dark_mode_color},
-            {"light_mode_color", s.light_mode_color},
-            {"click_through", s.click_through},
-            {"fade", s.fade},
-            {"undimmed_screens", s.undimmed_screens}
-        };
+        JsonReader::ReadSection(j, "hotkeys", s.hotkeys);
     }
 
     void from_json(const json& j, OverlaySettings& s)
@@ -163,25 +74,9 @@ namespace Foca::Settings
         JsonReader::Read(j, "undimmed_screens", s.undimmed_screens);
     }
 
-    //-------------------------------------------------
-    // Settings
-    //-------------------------------------------------
-
-    void to_json(json& j, const AppSettings& s)
-    {
-        j = {
-            {"version", s.version},
-            {"overlay", s.overlay},
-            {"system", s.system},
-            {"window", s.window}
-        };
-    }
-
     void from_json(const json& j, AppSettings& s)
     {
-        JsonReader::Read(j, "version", s.version);
-        JsonReader::ReadSection<OverlaySettings>(j, "overlay", s.overlay);
-        JsonReader::ReadSection<SystemSettings>(j, "system", s.system);
-        JsonReader::ReadSection<WindowSettings>(j, "window", s.window);
+        JsonReader::ReadSection(j, "overlay", s.overlay);
+        JsonReader::ReadSection(j, "system", s.system);
     }
 }

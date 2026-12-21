@@ -2,10 +2,10 @@
 #include "OverlayController.h"
 
 #include <algorithm>
+#include <tuple>
 #include <utility>
 
 #include "Core/Log.h"
-#include "Settings/SettingsSync.h"
 #include "Windowing/Tracking/WindowManager.h"
 
 
@@ -70,7 +70,7 @@ namespace Foca::Overlay
         return control_.RequestClose();
     }
 
-    bool OverlayController::QueueSettingsPatch(Foca::Settings::SettingsPatch patch)
+    bool OverlayController::QueueSettingsPatch(Foca::Settings::json patch)
     {
         std::lock_guard lock(queued_patches_mutex_);
         queued_patches_.push_back(std::move(patch));
@@ -206,38 +206,27 @@ namespace Foca::Overlay
 
     void OverlayController::ApplyQueuedSettingsPatches()
     {
-        std::vector<Foca::Settings::SettingsPatch> patches;
+        std::vector<Foca::Settings::json> patches;
 
         {
             std::lock_guard lock(queued_patches_mutex_);
             patches.swap(queued_patches_);
         }
 
-        bool appearance_changed = false;
-        bool click_through_changed = false;
-        bool hotkeys_changed = false;
+        const auto before = settings_;
 
         for (const auto& patch : patches)
+            Foca::Settings::ApplyPatch(settings_, patch);
+
+        // Each overlay window takes these together.
+        const auto appearance = [](const Foca::Settings::OverlaySettings& o)
         {
-            Foca::Settings::SettingsSync::Apply(settings_, patch);
+            return std::tie(o.backdrop_material, o.theme, o.acrylic_opacity, o.overlay_opacity, o.dark_mode_color, o.light_mode_color);
+        };
 
-            if (patch.overlay)
-            {
-                const auto& overlay = *patch.overlay;
-
-                appearance_changed |= overlay.backdrop_material
-                    || overlay.theme
-                    || overlay.acrylic_opacity
-                    || overlay.overlay_opacity
-                    || overlay.dark_mode_color
-                    || overlay.light_mode_color;
-
-                click_through_changed |= overlay.click_through.has_value();
-            }
-
-            if (patch.system && patch.system->hotkeys)
-                hotkeys_changed |= patch.system->hotkeys->quit || patch.system->hotkeys->toggle_overlay;
-        }
+        const bool appearance_changed = appearance(settings_.overlay) != appearance(before.overlay);
+        const bool click_through_changed = settings_.overlay.click_through != before.overlay.click_through;
+        const bool hotkeys_changed = settings_.system.hotkeys != before.system.hotkeys;
 
         // Update the overlays once, however many patches there were (dragging a slider sends many).
         for (const auto& overlay : overlays_)

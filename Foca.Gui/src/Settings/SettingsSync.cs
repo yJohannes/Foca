@@ -1,76 +1,34 @@
-﻿using System;
+﻿using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace Foca.Settings;
 
+/// <summary>
+/// Applies a patch by merging its JSON into the settings, the same way the overlay reads it.
+/// So a new setting needs no code here: a property in <see cref="AppSettings"/> and in the patch is enough.
+/// </summary>
 public static class SettingsSync
 {
-    public static void Apply(AppSettings settings, SettingsPatch patch)
+    /// <summary>Returns new settings with the patch applied. The settings given stay as they were.</summary>
+    public static AppSettings Apply(AppSettings settings, SettingsPatch patch)
     {
-        if (patch.Overlay is not null)
-            Apply(settings.Overlay, patch.Overlay);
+        var merged = JsonSerializer.SerializeToNode(settings, JsonOptions.Options)!.AsObject();
+        Merge(merged, JsonSerializer.SerializeToNode(patch, JsonOptions.Options)!.AsObject());
 
-        if (patch.System is not null)
-            Apply(settings.System, patch.System);
-
-        if (patch.Window is not null)
-            Apply(settings.Window, patch.Window);
+        return merged.Deserialize<AppSettings>(JsonOptions.Options)!;
     }
 
-    private static void Apply(OverlaySettings settings, OverlaySettingsPatch patch)
+    // A patch leaves out what it doesn't change. Null is a value: it removes a hotkey.
+    // A hotkey is written with all of its fields, so merging one replaces it as a whole.
+    private static void Merge(JsonObject settings, JsonObject patch)
     {
-        ApplyIfPresent(patch.BackdropMaterial, v => settings.BackdropMaterial = v);
-        ApplyIfPresent(patch.AcrylicOpacity, v => settings.AcrylicOpacity = v);
-        ApplyIfPresent(patch.OverlayOpacity, v => settings.OverlayOpacity = v);
-        ApplyIfPresent(patch.Theme, v => settings.Theme = v);
-        ApplyIfPresent(patch.DarkModeColor, v => settings.DarkModeColor = v);
-        ApplyIfPresent(patch.LightModeColor, v => settings.LightModeColor = v);
-        ApplyIfPresent(patch.ClickThrough, v => settings.ClickThrough = v);
-        ApplyIfPresent(patch.Fade, v => settings.Fade = v);
-
-        if (patch.UndimmedScreens is { } undimmedScreens)
-            settings.UndimmedScreens = undimmedScreens;
-    }
-
-    private static void Apply(SystemSettings settings, SystemSettingsPatch patch)
-    {
-        if (patch.Hotkeys is not null)
-            Apply(settings.Hotkeys, patch.Hotkeys);
-
-        ApplyIfPresent(patch.Language, v => settings.Language = v);
-        ApplyIfPresent(patch.Theme, v => settings.Theme = v);
-        ApplyIfPresent(patch.LaunchOnStartup, v => settings.LaunchOnStartup = v);
-        ApplyIfPresent(patch.ShowGettingStarted, v => settings.ShowGettingStarted = v);
-    }
-
-    private static void Apply(WindowSettings settings, WindowSettingsPatch patch)
-    {
-        ApplyIfPresent(patch.X, v => settings.X = v);
-        ApplyIfPresent(patch.Y, v => settings.Y = v);
-        ApplyIfPresent(patch.Width, v => settings.Width = v);
-        ApplyIfPresent(patch.Height, v => settings.Height = v);
-    }
-
-    private static void Apply(HotkeySettings settings, HotkeySettingsPatch patch)
-    {
-        if (patch.Quit is { } quit)
-            settings.Quit = quit.Value;
-
-        if (patch.ToggleOverlay is { } toggleOverlay)
-            settings.ToggleOverlay = toggleOverlay.Value;
-
-        if (patch.ToggleClickThrough is { } toggleClickThrough)
-            settings.ToggleClickThrough = toggleClickThrough.Value;
-    }
-
-    private static void ApplyIfPresent<T>(T? value, Action<T> apply) where T : struct
-    {
-        if (value.HasValue)
-            apply(value.Value);
-    }
-
-    private static void ApplyIfPresent(string? value, Action<string> apply)
-    {
-        if (value is not null)
-            apply(value);
+        foreach (var (name, value) in patch.ToList())
+        {
+            if (value is JsonObject section && settings[name] is JsonObject existing)
+                Merge(existing, section);
+            else
+                settings[name] = value?.DeepClone();
+        }
     }
 }

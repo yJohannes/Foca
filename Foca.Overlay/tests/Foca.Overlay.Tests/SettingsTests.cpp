@@ -8,7 +8,6 @@
 
 #include "Settings/AppSettings.h"
 #include "Settings/SettingsManager.h"
-#include "Settings/SettingsSync.h"
 
 using namespace Foca::Settings;
 
@@ -16,7 +15,7 @@ namespace
 {
     AppSettings Patched(const char* patch, AppSettings settings = {})
     {
-        SettingsSync::Apply(settings, SettingsSync::Parse(patch));
+        ApplyPatch(settings, json::parse(patch));
         return settings;
     }
 }
@@ -50,11 +49,8 @@ TEST(Settings, SurviveARoundTripThroughJson)
     settings.overlay.dark_mode_color = "#010203";
     settings.overlay.click_through = false;
     settings.system.hotkeys.quit = std::nullopt;
-    settings.window.x = -20;
 
-    const json saved = settings;
-
-    EXPECT_EQ(json(saved.get<AppSettings>()), saved);
+    EXPECT_EQ(json(settings).get<AppSettings>(), settings);
 }
 
 TEST(Settings, MissingValuesAreTheDefaults)
@@ -62,7 +58,7 @@ TEST(Settings, MissingValuesAreTheDefaults)
     const json defaults = AppSettings{};
 
     EXPECT_EQ(json(json::parse("{}").get<AppSettings>()), defaults);
-    EXPECT_EQ(json(json::parse(R"({"overlay": {}, "system": {"hotkeys": {}}, "window": {}})").get<AppSettings>()), defaults);
+    EXPECT_EQ(json(json::parse(R"({"overlay": {}, "system": {"hotkeys": {}}})").get<AppSettings>()), defaults);
 }
 
 TEST(Settings, OpacityIsLimited)
@@ -91,11 +87,20 @@ TEST_P(InvalidSetting, InAPatchIsSkippedButTheRestIsApplied)
     settings.overlay = { Foca::Backdrop::Material::DwmBlur, 11, 12, Foca::Theme::Mode::Dark, "#010203", "#040506", false, false, { "a" } };
     settings.system.hotkeys.quit = Hotkey{ .win = true, .key = 'X' };
 
+    // A valid change in the other section, which has to be applied.
     json patch = json::parse(GetParam());
-    patch["system"]["language"] = "fi-FI";
-
     json expected = settings;
-    expected["system"]["language"] = "fi-FI";
+
+    if (patch.contains("overlay"))
+    {
+        patch["system"]["hotkeys"]["toggle_overlay"] = nullptr;
+        expected["system"]["hotkeys"]["toggle_overlay"] = nullptr;
+    }
+    else
+    {
+        patch["overlay"]["fade"] = true;
+        expected["overlay"]["fade"] = true;
+    }
 
     EXPECT_EQ(json(Patched(patch.dump().c_str(), settings)), expected);
 }
@@ -145,13 +150,14 @@ TEST_F(SettingsManagerTest, MissingFileMeansDefaults)
     EXPECT_EQ(json(SettingsManager::Load(path_)), json(AppSettings{}));
 }
 
-TEST_F(SettingsManagerTest, SavesAndLoadsAFile)
+TEST_F(SettingsManagerTest, LoadsAFile)
 {
-    AppSettings settings;
-    settings.overlay.overlay_opacity = 12;
-    SettingsManager::Save(path_, settings);
+    Write(R"({"version": "1.0.0", "overlay": {"overlay_opacity": 12}, "window": {"x": 5}})");
 
-    EXPECT_EQ(json(SettingsManager::Load(path_)), json(settings));
+    AppSettings expected;
+    expected.overlay.overlay_opacity = 12;
+
+    EXPECT_EQ(json(SettingsManager::Load(path_)), json(expected));
 }
 
 TEST_F(SettingsManagerTest, WaitsForAFileThatIsInUse)
@@ -229,7 +235,13 @@ TEST(SettingsPatch, HotkeyCanBeReplacedClearedOrLeftAlone)
     EXPECT_EQ(replaced.system.hotkeys.quit->key, 88);
 }
 
-TEST(SettingsPatch, InvalidJsonChangesNothing)
+TEST(SettingsPatch, OneThatIsNotAnObjectChangesNothing)
 {
-    EXPECT_EQ(json(Patched("{not json")), json(AppSettings{}));
+    EXPECT_EQ(json(Patched("[]")), json(AppSettings{}));
+    EXPECT_EQ(json(Patched("null")), json(AppSettings{}));
+}
+
+TEST(SettingsPatch, SettingsOnlyTheGuiUsesAreIgnored)
+{
+    EXPECT_EQ(json(Patched(R"({"system": {"language": "fi-FI"}, "window": {"x": 5}})")), json(AppSettings{}));
 }

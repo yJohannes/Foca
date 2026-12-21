@@ -41,12 +41,6 @@
     <ClCompile Include="src\Settings\AppSettings.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\Settings\SettingsPatch.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="src\Settings\SettingsSync.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="src\Core\Paths.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -146,12 +140,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Settings\AppSettings.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Settings\SettingsPatch.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="src\Settings\SettingsSync.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="src\Settings\JsonReader.h">

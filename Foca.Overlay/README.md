@@ -53,7 +53,7 @@ The tests never touch your real settings or a running overlay. The `Contract` te
 | `src/Windowing/Win32` | The calls to Windows that move windows and report changes |
 | `src/Input` | The mouse hook for Ctrl + Shift + click |
 | `src/Ipc` | JSON-RPC server on a named pipe |
-| `src/Settings` | Reads the settings file and the changes the settings app sends |
+| `src/Settings` | Reads its part of the settings file, and applies the changes the settings app sends |
 | `src/Theme`, `src/Core` | Light and dark mode, log, file locations and small helpers |
 | `external` | Libraries: spdlog and GoogleTest (submodules) and nlohmann/json |
 

@@ -45,7 +45,7 @@ TEST_F(PathTest, Settings)
     using Foca::Settings::SettingsManager;
     const fs::path file = directory_ / "settings.json";
 
-    SettingsManager::Save(file, {});
+    std::ofstream(file) << "{}";
     EXPECT_NO_THROW(SettingsManager::Load(file));
 
     std::ofstream(file) << "[]";

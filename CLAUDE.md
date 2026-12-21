@@ -30,10 +30,11 @@ dotnet build Foca.Gui/Foca.Gui.csproj -p:Platform=x64
 
 ## Changing both programs
 
-A setting or a pipe method exists on both sides, and `Foca.Contract` holds the JSON they agree on. Change it first, then both programs. For a new setting that is:
+`Foca.Contract` holds the JSON the two programs agree on. Change it first. The settings app owns the settings file, and the overlay reads only the part it uses: `overlay` and the hotkeys. A change is sent as JSON with only what changed, and both programs merge it into their settings, so a setting needs no code to apply it. For a new setting that is:
 
-- `AppSettings`, `SettingsPatch` and `SettingsSync` in `src/Settings` of both programs, with the same default value
-- `OverlayController::ApplyQueuedSettingsPatches`, if the overlay has to react to a change
+- `settings.default.json` and `settings.custom.json`
+- `AppSettings.cs` and `SettingsPatch.cs` in the settings app
+- If the overlay uses it: the struct, `from_json` and the list for writing in the overlay's `AppSettings.h` and `.cpp`, with the same default value, and `OverlayController::ApplyQueuedSettingsPatches` if the overlay has to react to a change
 - The page, its view model and the texts in both languages
 
 `Screens.cs` and `Win32WindowSystem.cpp` must also give a screen the same id.

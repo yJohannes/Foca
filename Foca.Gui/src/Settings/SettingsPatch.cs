@@ -1,6 +1,10 @@
 using System.Collections.Generic;
+using System.Text.Json;
 
 namespace Foca.Settings;
+
+// Each class has the properties of its part of AppSettings, nullable: null means unchanged.
+// The names and the JSON must match, because a patch is applied by merging its JSON.
 
 public sealed class OverlaySettingsPatch
 {
@@ -69,18 +73,8 @@ public sealed class SettingsPatch
     /// <summary>A patch with every setting the overlay uses.</summary>
     public static SettingsPatch Everything(AppSettings settings) => new()
     {
-        Overlay = new OverlaySettingsPatch
-        {
-            BackdropMaterial = settings.Overlay.BackdropMaterial,
-            AcrylicOpacity = settings.Overlay.AcrylicOpacity,
-            OverlayOpacity = settings.Overlay.OverlayOpacity,
-            Theme = settings.Overlay.Theme,
-            DarkModeColor = settings.Overlay.DarkModeColor,
-            LightModeColor = settings.Overlay.LightModeColor,
-            ClickThrough = settings.Overlay.ClickThrough,
-            Fade = settings.Overlay.Fade,
-            UndimmedScreens = settings.Overlay.UndimmedScreens
-        },
+        Overlay = JsonSerializer.SerializeToNode(settings.Overlay, JsonOptions.Options)
+            .Deserialize<OverlaySettingsPatch>(JsonOptions.Options),
         System = new SystemSettingsPatch
         {
             Hotkeys = HotkeySettingsPatch.Everything(settings.System.Hotkeys)

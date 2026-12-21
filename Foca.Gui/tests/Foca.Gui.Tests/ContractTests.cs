@@ -69,30 +69,27 @@ public class ContractTests
     [Fact]
     public void Patches_have_the_same_format_as_the_settings()
     {
-        var custom = FromJson<AppSettings>(Custom);
-
-        // Everything() has only what the overlay uses, so add the rest.
-        var patch = SettingsPatch.Everything(custom);
-        patch.System!.Language = custom.System.Language;
-        patch.System.Theme = custom.System.Theme;
-        patch.System.LaunchOnStartup = custom.System.LaunchOnStartup;
-        patch.System.ShowGettingStarted = custom.System.ShowGettingStarted;
-        patch.Window = new WindowSettingsPatch
-        {
-            X = custom.Window.X,
-            Y = custom.Window.Y,
-            Width = custom.Window.Width,
-            Height = custom.Window.Height
-        };
-
         // The version is the only value that a patch can't change.
         var expected = Custom.DeepClone();
         expected.AsObject().Remove("version");
+
+        // A property missing from a patch class would be dropped here. Reading turns a null
+        // hotkey into "unchanged", but the app only writes patches, so set the hotkeys directly.
+        var patch = FromJson<SettingsPatch>(expected);
+        patch.System!.Hotkeys = HotkeySettingsPatch.Everything(FromJson<AppSettings>(Custom).System.Hotkeys);
         AssertSame(expected, ToJson(patch));
 
-        var settings = new AppSettings { Version = custom.Version };
-        SettingsSync.Apply(settings, patch);
+        var settings = SettingsSync.Apply(new AppSettings { Version = FromJson<AppSettings>(Custom).Version }, patch);
         AssertSame(Custom, ToJson(settings));
+    }
+
+    [Fact]
+    public void Everything_has_every_setting_the_overlay_uses()
+    {
+        var everything = ToJson(SettingsPatch.Everything(FromJson<AppSettings>(Custom)));
+
+        AssertSame(Custom["overlay"], everything["overlay"]);
+        AssertSame(Custom["system"]!["hotkeys"], everything["system"]!["hotkeys"]);
     }
 
     [Fact]

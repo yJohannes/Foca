@@ -17,9 +17,8 @@
 /*
  * Reads single values from the settings file and from patches.
  *
- * A missing or invalid value leaves the destination as it was, so one bad value
- * never affects the others. The destination is either the setting itself (which
- * then keeps its default) or a std::optional in a patch (which then stays empty).
+ * A missing or invalid value leaves the setting as it was, so one bad value never
+ * affects the others: a setting in the file keeps its default, and a patch leaves it unchanged.
  */
 namespace Foca::Settings::JsonReader
 {
@@ -91,16 +90,8 @@ namespace Foca::Settings::JsonReader
             destination = std::move(*value);
     }
 
-    template<typename T>
-    void Read(const json& j, const char* key, std::optional<T>& destination)
-    {
-        if (auto value = Find<T>(j, key))
-            destination = std::move(value);
-    }
-
     /// Limited to 0-100.
-    template<typename Destination>
-    void ReadOpacity(const json& j, const char* key, Destination& destination)
+    inline void ReadOpacity(const json& j, const char* key, int& destination)
     {
         if (const auto value = Find<int>(j, key))
         {
@@ -114,8 +105,7 @@ namespace Foca::Settings::JsonReader
     }
 
     /// Only #RRGGBB, so the stored colors can always be parsed.
-    template<typename Destination>
-    void ReadColor(const json& j, const char* key, Destination& destination)
+    inline void ReadColor(const json& j, const char* key, std::string& destination)
     {
         if (const auto value = Find<std::string>(j, key))
         {
@@ -126,20 +116,20 @@ namespace Foca::Settings::JsonReader
         }
     }
 
-    /// Calls `set` with the hotkey, or with an empty optional if it is null (no hotkey).
-    template<typename Set>
-    void ReadHotkey(const json& j, const char* key, Set&& set)
+    /// Null means no hotkey. A hotkey is replaced as a whole.
+    inline void ReadHotkey(const json& j, const char* key, std::optional<Hotkey>& destination)
     {
         const auto it = j.find(key);
 
         if (it != j.end() && it->is_null())
-            set(std::optional<Hotkey>{});
-        else if (const auto hotkey = Find<Hotkey>(j, key))
-            set(hotkey);
+            destination.reset();
+        else if (auto hotkey = Find<Hotkey>(j, key))
+            destination = std::move(hotkey);
     }
 
-    template<typename Section, typename Destination>
-    void ReadSection(const json& j, const char* key, Destination& destination)
+    /// Reads onto the section, so what the JSON leaves out stays as it was.
+    template<typename Section>
+    void ReadSection(const json& j, const char* key, Section& destination)
     {
         const auto it = j.find(key);
 
@@ -147,7 +137,7 @@ namespace Foca::Settings::JsonReader
             return;
 
         if (it->is_object())
-            destination = it->get<Section>();
+            from_json(*it, destination);
         else
             LogInvalid(key, *it);
     }

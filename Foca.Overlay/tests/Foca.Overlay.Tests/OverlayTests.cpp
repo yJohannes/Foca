@@ -11,7 +11,6 @@
 
 #include "Overlay/OverlayController.h"
 #include "Overlay/OverlayRpc.h"
-#include "Settings/SettingsSync.h"
 #include "Windowing/Tracking/WindowManager.h"
 #include "Windowing/Win32/Win32WindowSystem.h"
 #include "Contract.h"
@@ -197,9 +196,9 @@ namespace
         }
     }
 
-    Json LanguagePatch(const std::string& language)
+    Json ScreensPatch(const std::string& screen)
     {
-        return Json::parse(R"([ { "system": { "language": ")" + language + R"(" } } ])");
+        return Json::parse(R"([ { "overlay": { "undimmed_screens": [ ")" + screen + R"(" ] } } ])");
     }
 }
 
@@ -233,11 +232,11 @@ TEST_F(OverlayTest, SettingsFromTheGuiAreAppliedInOrder)
     RunWith([&](Client& gui)
     {
         for (int i = 1; i <= 200; ++i)
-            accepted += gui.Call("settings.apply", LanguagePatch(std::to_string(i))).at("result") == true;
+            accepted += gui.Call("settings.apply", ScreensPatch(std::to_string(i))).at("result") == true;
     });
 
     EXPECT_EQ(accepted, 200);
-    EXPECT_EQ(controller_.GetSettings().system.language, "200");
+    EXPECT_EQ(controller_.GetSettings().overlay.undimmed_screens, std::vector<std::string>{ "200" });
 }
 
 TEST_F(OverlayTest, InvalidSettingsChangeNothing)
@@ -312,7 +311,7 @@ TEST_F(OverlayTest, OnlyTheChosenScreensAreDimmed)
     const auto set_undimmed = [this](const std::string& ids)
     {
         const std::string patch = R"({ "overlay": { "undimmed_screens": )" + ids + " } }";
-        ASSERT_TRUE(controller_.QueueSettingsPatch(Foca::Settings::SettingsSync::Parse(patch)));
+        ASSERT_TRUE(controller_.QueueSettingsPatch(Json::parse(patch)));
 
         WaitForFades();
     };
@@ -370,7 +369,7 @@ TEST_F(OverlayTest, TheGuiCanCloseTheOverlay)
     // The window is gone now, but the pipe still answers.
     Client gui(pipe_);
     EXPECT_EQ(gui.Call("overlay.close").at("result"), false);
-    EXPECT_EQ(gui.Call("settings.apply", LanguagePatch("fi-FI")).at("result"), false);
+    EXPECT_EQ(gui.Call("settings.apply", ScreensPatch("a")).at("result"), false);
 }
 
 // Closing only one of the windows would leave Foca running without a way to see or quit it.

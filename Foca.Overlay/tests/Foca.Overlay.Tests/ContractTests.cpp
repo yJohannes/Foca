@@ -4,7 +4,6 @@
 
 #include "Overlay/OverlayRpc.h"
 #include "Settings/AppSettings.h"
-#include "Settings/SettingsSync.h"
 #include "Windowing/Policy/ZOrderPlanner.h"
 #include "Contract.h"
 
@@ -16,43 +15,40 @@ namespace Contract = Foca::Tests::Contract;
 
 namespace
 {
-    json ReadSettings(const char* name)
+    /// The part of a settings file that the overlay uses. The GUI's tests check the rest.
+    json OverlayPart(const json& settings)
     {
-        json settings = Contract::Read(name);
+        json hotkeys = settings.at("system").at("hotkeys");
 
         // The overlay doesn't support this hotkey yet. Remove this line when it does.
-        settings["system"]["hotkeys"].erase("toggle_click_through");
+        hotkeys.erase("toggle_click_through");
 
-        return settings;
+        return { { "overlay", settings.at("overlay") }, { "system", { { "hotkeys", hotkeys } } } };
     }
 }
 
 
 TEST(Contract, DefaultSettingsMatch)
 {
-    EXPECT_EQ(json(AppSettings{}), ReadSettings("settings.default.json"));
+    EXPECT_EQ(json(AppSettings{}), OverlayPart(Contract::Read("settings.default.json")));
 }
 
 TEST(Contract, EverySettingIsRead)
 {
-    const json custom = ReadSettings("settings.custom.json");
+    // The whole file, so the settings that only the GUI uses are in it too.
+    const json custom = Contract::Read("settings.custom.json");
 
-    EXPECT_EQ(json(custom.get<AppSettings>()), custom);
+    EXPECT_EQ(json(custom.get<AppSettings>()), OverlayPart(custom));
 }
 
 TEST(Contract, APatchCanChangeEverySetting)
 {
-    const json patch = ReadSettings("settings.custom.json");
+    const json custom = Contract::Read("settings.custom.json");
 
     AppSettings settings;
-    SettingsSync::Apply(settings, SettingsSync::Parse(patch.dump()));
+    ApplyPatch(settings, custom);
 
-    // Patches don't change the version, and the overlay has no use for the position of the GUI's window.
-    json expected = patch;
-    expected["version"] = AppSettings{}.version;
-    expected["window"] = AppSettings{}.window;
-
-    EXPECT_EQ(json(settings), expected);
+    EXPECT_EQ(json(settings), OverlayPart(custom));
 }
 
 TEST(Contract, EveryOptionIsKnown)

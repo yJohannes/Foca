@@ -78,8 +78,6 @@
     <ClCompile Include="src\Overlay\OverlayWindow.cpp" />
     <ClCompile Include="src\Settings\AppSettings.cpp" />
     <ClCompile Include="src\Settings\SettingsManager.cpp" />
-    <ClCompile Include="src\Settings\SettingsPatch.cpp" />
-    <ClCompile Include="src\Settings\SettingsSync.cpp" />
     <ClCompile Include="src\Theme\SystemTheme.cpp" />
     <ClCompile Include="src\Windowing\Model\Layer.cpp" />
     <ClCompile Include="src\Windowing\Model\LayerModel.cpp" />
@@ -119,8 +117,6 @@
     <ClInclude Include="src\Settings\AppSettings.h" />
     <ClInclude Include="src\Settings\JsonReader.h" />
     <ClInclude Include="src\Settings\SettingsManager.h" />
-    <ClInclude Include="src\Settings\SettingsPatch.h" />
-    <ClInclude Include="src\Settings\SettingsSync.h" />
     <ClInclude Include="src\Theme\Mode.h" />
     <ClInclude Include="src\Theme\SystemTheme.h" />
     <ClInclude Include="src\Windowing\IWindowSystem.h" />

@@ -8,7 +8,6 @@
 #include <vector>
 
 #include "Settings/AppSettings.h"
-#include "Settings/SettingsPatch.h"
 #include "ControlWindow.h"
 #include "OverlayWindow.h"
 
@@ -47,7 +46,7 @@ namespace Foca::Overlay
 
         /// Applies the patch soon, on the window's thread. Can be called on any thread.
         /// @return false if it is closed already.
-        bool QueueSettingsPatch(Foca::Settings::SettingsPatch patch);
+        bool QueueSettingsPatch(Foca::Settings::json patch);
 
     private:
         enum HotkeyId
@@ -87,7 +86,7 @@ namespace Foca::Overlay
 
         // Changes from other threads, waiting for the window thread.
         std::mutex queued_patches_mutex_;
-        std::vector<Foca::Settings::SettingsPatch> queued_patches_;
+        std::vector<Foca::Settings::json> queued_patches_;
 
         HINSTANCE instance_ = nullptr;
 

@@ -2,7 +2,6 @@
 #include "SettingsManager.h"
 
 #include <fstream>
-#include <iomanip>
 
 #include "Core/Strings.h"
 
@@ -52,21 +51,4 @@ namespace Foca::Settings
         return j.get<AppSettings>();
     }
 
-    void SettingsManager::Save(const std::filesystem::path& path, const AppSettings& settings)
-    {
-        std::filesystem::create_directories(path.parent_path());
-
-        std::ofstream file(path);
-
-        if (!file)
-            throw std::runtime_error(
-                "Failed to open settings file: " + Core::Strings::WideToUtf8(path.wstring()));
-
-        nlohmann::json j = settings;
-        file << std::setw(2) << j;
-
-        if (!file)
-            throw std::runtime_error(
-                "Failed to write settings file: " + Core::Strings::WideToUtf8(path.wstring()));
-    }
 }
