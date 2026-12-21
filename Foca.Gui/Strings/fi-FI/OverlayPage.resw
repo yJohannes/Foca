@@ -118,16 +118,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AcrylicOpacityCard.Description" xml:space="preserve">
-    <value>Muuta akryylin läpinäkyvyyttä.</value>
+    <value>Muuta akryylin peittävyyttä.</value>
   </data>
   <data name="AcrylicOpacityCard.Header" xml:space="preserve">
-    <value>Akryylin läpikuultavuus</value>
+    <value>Akryylin peittävyys</value>
   </data>
   <data name="AcrylicToolTip1.Text" xml:space="preserve">
     <value>Käyttää natiivia akryylistä taustaa. Voidaan käyttää himmentämiseen, sävyttämiseen ja sumentamiseen.</value>
   </data>
   <data name="AcrylicToolTip2.Text" xml:space="preserve">
-    <value>Suositellaan käytettäväksi taustan läpinäkyvyydellä 100 %.</value>
+    <value>Suositellaan käytettäväksi taustan peittävyydellä 100 %.</value>
   </data>
   <data name="AppearanceHeader.Text" xml:space="preserve">
     <value>Ulkoasu</value>
@@ -154,7 +154,7 @@
     <value>Käyttää DWM-sumennusta. Voidaan käyttää himmentämiseen, sävyttämiseen ja sumentamiseen.</value>
   </data>
   <data name="BlurToolTip2.Text" xml:space="preserve">
-    <value>Suositellaan käytettäväksi taustan läpinäkyvyydellä 100 %.</value>
+    <value>Suositellaan käytettäväksi taustan peittävyydellä 100 %.</value>
   </data>
   <data name="ClickThroughCard.Description" xml:space="preserve">
     <value>Salli hiiren napsautusten mennä taustan läpi.</value>
@@ -180,10 +180,10 @@
 Voidaan käyttää himmentämiseen ja/tai sävyttämiseen.</value>
   </data>
   <data name="OverlayOpacityCard.Description" xml:space="preserve">
-    <value>Muuta taustan läpinäkyvyyttä.</value>
+    <value>Muuta taustan peittävyyttä.</value>
   </data>
   <data name="OverlayOpacityCard.Header" xml:space="preserve">
-    <value>Taustan läpinäkyvyys</value>
+    <value>Taustan peittävyys</value>
   </data>
   <data name="PageHeader.Text" xml:space="preserve">
     <value>Tausta</value>
