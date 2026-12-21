@@ -43,10 +43,10 @@ namespace Foca::Overlay
 
         // WS_EX_LAYERED: required for SetLayeredWindowAttributes
         // WS_EX_NOACTIVATE: never takes the focus, and isn't on the taskbar
-        const DWORD exStyle = WS_EX_LAYERED | WS_EX_NOACTIVATE;
+        const DWORD ex_style = WS_EX_LAYERED | WS_EX_NOACTIVATE;
 
         hwnd_ = ::CreateWindowExW(
-            exStyle,
+            ex_style,
             class_name_,
             L"Foca.Overlay",
             WS_POPUP, // borderless: this is a fullscreen overlay, not a normal app window
@@ -80,13 +80,13 @@ namespace Foca::Overlay
             ::DestroyWindow(hwnd_);
     }
 
-    LRESULT CALLBACK OverlayWindow::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+    LRESULT CALLBACK OverlayWindow::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     {
         OverlayWindow* self = nullptr;
 
         if (msg == WM_NCCREATE)
         {
-            auto cs = reinterpret_cast<CREATESTRUCTW*>(lParam);
+            auto cs = reinterpret_cast<CREATESTRUCTW*>(lparam);
             self = static_cast<OverlayWindow*>(cs->lpCreateParams);
             ::SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
         }
@@ -96,12 +96,12 @@ namespace Foca::Overlay
         }
 
         if (self)
-            return self->HandleMessage(hwnd, msg, wParam, lParam);
+            return self->HandleMessage(hwnd, msg, wparam, lparam);
 
-        return ::DefWindowProcW(hwnd, msg, wParam, lParam);
+        return ::DefWindowProcW(hwnd, msg, wparam, lparam);
     }
 
-    LRESULT OverlayWindow::HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+    LRESULT OverlayWindow::HandleMessage(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     {
         switch (msg)
         {
@@ -118,7 +118,7 @@ namespace Foca::Overlay
         // The overlay must stay where SetBounds() put it.
         case WM_WINDOWPOSCHANGING:
         {
-            auto& position = *reinterpret_cast<WINDOWPOS*>(lParam);
+            auto& position = *reinterpret_cast<WINDOWPOS*>(lparam);
 
             position.x = bounds_.left;
             position.y = bounds_.top;
@@ -130,7 +130,7 @@ namespace Foca::Overlay
 
         case WM_SETTINGCHANGE: // React live if the user flips Windows between light/dark mode.
         {
-            auto setting = reinterpret_cast<LPCWSTR>(lParam);
+            auto setting = reinterpret_cast<LPCWSTR>(lparam);
 
             if (setting
                 && ::lstrcmpiW(setting, L"ImmersiveColorSet") == 0
@@ -143,7 +143,7 @@ namespace Foca::Overlay
         }
 
         case WM_TIMER:
-            if (wParam == fade_timer_)
+            if (wparam == fade_timer_)
                 ContinueFade();
             return 0;
 
@@ -156,7 +156,7 @@ namespace Foca::Overlay
 
         }
 
-        return ::DefWindowProcW(hwnd, msg, wParam, lParam);
+        return ::DefWindowProcW(hwnd, msg, wparam, lparam);
     }
 
     void OverlayWindow::Paint(HWND hwnd) const
@@ -247,12 +247,12 @@ namespace Foca::Overlay
         if (!hwnd_)
             return;
 
-        LONG_PTR exStyle = ::GetWindowLongPtrW(hwnd_, GWL_EXSTYLE);
+        LONG_PTR ex_style = ::GetWindowLongPtrW(hwnd_, GWL_EXSTYLE);
         if (enabled)
-            exStyle |= WS_EX_TRANSPARENT;
+            ex_style |= WS_EX_TRANSPARENT;
         else
-            exStyle &= ~WS_EX_TRANSPARENT;
-        ::SetWindowLongPtrW(hwnd_, GWL_EXSTYLE, exStyle);
+            ex_style &= ~WS_EX_TRANSPARENT;
+        ::SetWindowLongPtrW(hwnd_, GWL_EXSTYLE, ex_style);
     }
 
     void OverlayWindow::SetAppearance(const Foca::Settings::OverlaySettings& settings)

@@ -31,9 +31,9 @@ namespace Foca::Overlay
         static bool IsAvailable();
 
         // Applies an accent (blur/acrylic) policy to hwnd.
-        //   color          - tint color (COLORREF, 0x00BBGGRR)
-        //   opacityPercent - 0-100, how strongly the tint color is blended in
-        static bool SetAccentPolicy(HWND hwnd, AccentState state, COLORREF color, BYTE opacityPercent);
+        //   color           - tint color (COLORREF, 0x00BBGGRR)
+        //   opacity_percent - 0-100, how strongly the tint color is blended in
+        static bool SetAccentPolicy(HWND hwnd, AccentState state, COLORREF color, BYTE opacity_percent);
 
     private:
         struct AccentPolicy

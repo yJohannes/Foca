@@ -16,9 +16,9 @@ namespace Foca
 #define FOCA_ASSERT(condition, message)                              \
     do                                                               \
     {                                                                \
-        const bool focaAssertResult = static_cast<bool>(condition);  \
+        const bool foca_assert_result = static_cast<bool>(condition);\
                                                                      \
-        if (!focaAssertResult)                                       \
+        if (!foca_assert_result)                                     \
         {                                                            \
             ::Foca::AssertFailure(                                   \
                 #condition,                                          \

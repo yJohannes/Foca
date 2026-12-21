@@ -59,13 +59,13 @@ namespace Foca::Overlay
             ::DestroyWindow(hwnd_);
     }
 
-    LRESULT CALLBACK ControlWindow::WindowProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+    LRESULT CALLBACK ControlWindow::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     {
         ControlWindow* self = nullptr;
 
         if (msg == WM_NCCREATE)
         {
-            auto cs = reinterpret_cast<CREATESTRUCTW*>(lParam);
+            auto cs = reinterpret_cast<CREATESTRUCTW*>(lparam);
             self = static_cast<ControlWindow*>(cs->lpCreateParams);
             ::SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
         }
@@ -75,12 +75,12 @@ namespace Foca::Overlay
         }
 
         if (self)
-            return self->HandleMessage(hwnd, msg, wParam, lParam);
+            return self->HandleMessage(hwnd, msg, wparam, lparam);
 
-        return ::DefWindowProcW(hwnd, msg, wParam, lParam);
+        return ::DefWindowProcW(hwnd, msg, wparam, lparam);
     }
 
-    LRESULT ControlWindow::HandleMessage(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+    LRESULT ControlWindow::HandleMessage(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     {
         switch (msg)
         {
@@ -104,7 +104,7 @@ namespace Foca::Overlay
         case WM_HOTKEY:
             FOCA_LOG_INFO("WM_HOTKEY");
             if (callbacks_.on_hotkey)
-                callbacks_.on_hotkey(static_cast<int>(wParam));
+                callbacks_.on_hotkey(static_cast<int>(wparam));
             return 0;
 
         case WM_UPDATE_REQUESTED:
@@ -119,7 +119,7 @@ namespace Foca::Overlay
             return 0;
         }
 
-        return ::DefWindowProcW(hwnd, msg, wParam, lParam);
+        return ::DefWindowProcW(hwnd, msg, wparam, lparam);
     }
 
     void ControlWindow::SetHotkey(

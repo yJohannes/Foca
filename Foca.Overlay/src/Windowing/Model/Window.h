@@ -10,7 +10,7 @@ namespace Foca::Windowing
 	struct Window
 	{
 		WindowId id;
-		std::optional<LayerId> layerId;
+		std::optional<LayerId> layer_id;
 	};
 
 }

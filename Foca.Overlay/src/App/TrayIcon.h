@@ -58,10 +58,10 @@ namespace Foca
             bool         separator = false;
         };
 
-        static LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM);
+        static LRESULT CALLBACK WindowProc(HWND, UINT, WPARAM, LPARAM);
         LRESULT HandleMessage(HWND, UINT, WPARAM, LPARAM);
 
-        void ThreadMain(void* readyPromise);
+        void ThreadMain(void* ready_promise);
         bool AddIcon();
         void RemoveIcon();
         void ShowMenu(POINT anchor);

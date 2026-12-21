@@ -31,12 +31,12 @@ namespace Foca
                                                 LOAD_LIBRARY_SEARCH_SYSTEM32);
         if (!uxtheme) return;
 
-        static auto setMode = reinterpret_cast<SetPreferredAppModeFn>(
+        static auto set_mode = reinterpret_cast<SetPreferredAppModeFn>(
             ::GetProcAddress(uxtheme, MAKEINTRESOURCEA(135)));
         static auto flush = reinterpret_cast<FlushMenuThemesFn>(
             ::GetProcAddress(uxtheme, MAKEINTRESOURCEA(136)));
 
-        if (setMode) setMode(1 /* AllowDark */);
+        if (set_mode) set_mode(1 /* AllowDark */);
         if (flush)   flush();
     }
 
@@ -96,25 +96,25 @@ namespace Foca
         }
     }
 
-    void TrayIcon::ThreadMain(void* readyPromise)
+    void TrayIcon::ThreadMain(void* ready_promise)
     {
-        auto& ready = *static_cast<std::promise<bool>*>(readyPromise);
+        auto& ready = *static_cast<std::promise<bool>*>(ready_promise);
 
         ApplyMenuTheme();
         taskbar_created_msg_ = ::RegisterWindowMessageW(L"TaskbarCreated");
 
-        HINSTANCE hInst = ::GetModuleHandleW(nullptr);
+        HINSTANCE instance = ::GetModuleHandleW(nullptr);
 
         WNDCLASSEXW wc{ sizeof(wc) };
-        wc.lpfnWndProc   = &TrayIcon::WndProc;
-        wc.hInstance     = hInst;
+        wc.lpfnWndProc   = &TrayIcon::WindowProc;
+        wc.hInstance     = instance;
         wc.lpszClassName = wnd_class;
         ::RegisterClassExW(&wc); // OK if it already exists
 
         // Hidden *top-level* window (not HWND_MESSAGE) so we receive broadcasts
         // such as TaskbarCreated and WM_SETTINGCHANGE.
         hwnd_ = ::CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, wnd_class, L"Foca Tray",
-                                WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, hInst, this);
+                                WS_POPUP, 0, 0, 0, 0, nullptr, nullptr, instance, this);
 
         if (!hwnd_ || !AddIcon()) {
             if (hwnd_) ::DestroyWindow(hwnd_);
@@ -131,7 +131,7 @@ namespace Foca
             ::DispatchMessageW(&msg);
         }
 
-        ::UnregisterClassW(wnd_class, hInst);
+        ::UnregisterClassW(wnd_class, instance);
     }
 
     bool TrayIcon::AddIcon()
@@ -193,30 +193,30 @@ namespace Foca
         }
     }
 
-    LRESULT CALLBACK TrayIcon::WndProc(HWND h, UINT m, WPARAM w, LPARAM l)
+    LRESULT CALLBACK TrayIcon::WindowProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     {
-        if (m == WM_NCCREATE) {
-            auto* cs = reinterpret_cast<CREATESTRUCTW*>(l);
-            ::SetWindowLongPtrW(h, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
+        if (msg == WM_NCCREATE) {
+            auto* cs = reinterpret_cast<CREATESTRUCTW*>(lparam);
+            ::SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(cs->lpCreateParams));
         }
-        auto* self = reinterpret_cast<TrayIcon*>(::GetWindowLongPtrW(h, GWLP_USERDATA));
-        return self ? self->HandleMessage(h, m, w, l) : ::DefWindowProcW(h, m, w, l);
+        auto* self = reinterpret_cast<TrayIcon*>(::GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+        return self ? self->HandleMessage(hwnd, msg, wparam, lparam) : ::DefWindowProcW(hwnd, msg, wparam, lparam);
     }
 
-    LRESULT TrayIcon::HandleMessage(HWND h, UINT m, WPARAM w, LPARAM l)
+    LRESULT TrayIcon::HandleMessage(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     {
         // Explorer restarted: the icon is gone, add it again.
-        if (taskbar_created_msg_ && m == taskbar_created_msg_) {
+        if (taskbar_created_msg_ && msg == taskbar_created_msg_) {
             AddIcon();
             return 0;
         }
 
-        switch (m) {
+        switch (msg) {
         case WM_TRAYICON:
-            switch (LOWORD(l)) {
+            switch (LOWORD(lparam)) {
             case WM_CONTEXTMENU: { // right click or Shift+F10 / menu key
-                POINT pt{ GET_X_LPARAM(static_cast<LPARAM>(w)),
-                        GET_Y_LPARAM(static_cast<LPARAM>(w)) };
+                POINT pt{ GET_X_LPARAM(static_cast<LPARAM>(wparam)),
+                        GET_Y_LPARAM(static_cast<LPARAM>(wparam)) };
                 ShowMenu(pt);
                 break;
             }
@@ -229,12 +229,12 @@ namespace Foca
 
         case WM_SETTINGCHANGE:
             // User switched light/dark mode -> refresh menu theme.
-            if (l && lstrcmpW(reinterpret_cast<LPCWSTR>(l), L"ImmersiveColorSet") == 0)
+            if (lparam && ::lstrcmpW(reinterpret_cast<LPCWSTR>(lparam), L"ImmersiveColorSet") == 0)
                 ApplyMenuTheme();
             return 0;
 
         case WM_CLOSE:
-            ::DestroyWindow(h);
+            ::DestroyWindow(hwnd);
             return 0;
 
         case WM_DESTROY:
@@ -242,6 +242,6 @@ namespace Foca
             ::PostQuitMessage(0);
             return 0;
         }
-        return ::DefWindowProcW(h, m, w, l);
+        return ::DefWindowProcW(hwnd, msg, wparam, lparam);
     }
 }

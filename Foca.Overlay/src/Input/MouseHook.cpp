@@ -9,12 +9,12 @@
 
 namespace Foca::Input
 {
-    MouseHook* MouseHook::s_instance_ = nullptr;
+    MouseHook* MouseHook::instance_ = nullptr;
 
     void MouseHook::Start(Handler handler)
     {
         handler_ = handler;
-        s_instance_ = this;
+        instance_ = this;
 
         mouse_hook_ = ::SetWindowsHookExW(
             WH_MOUSE_LL,
@@ -55,9 +55,9 @@ namespace Foca::Input
             mouse_hook_ = nullptr;
         }
 
-        if (s_instance_ == this)
+        if (instance_ == this)
         {
-            s_instance_ = nullptr;
+            instance_ = nullptr;
         }
 
         handler_ = nullptr;
@@ -65,35 +65,35 @@ namespace Foca::Input
 
 
     LRESULT CALLBACK MouseHook::HookProc(
-        int nCode,
-        WPARAM wParam,
-        LPARAM lParam)
+        int code,
+        WPARAM wparam,
+        LPARAM lparam)
     {
-        if (s_instance_)
+        if (instance_)
         {
-            return s_instance_->HandleHookProc(
-                nCode,
-                wParam,
-                lParam);
+            return instance_->HandleHookProc(
+                code,
+                wparam,
+                lparam);
         }
 
-        return ::CallNextHookEx(nullptr, nCode, wParam, lParam);
+        return ::CallNextHookEx(nullptr, code, wparam, lparam);
     }
 
     LRESULT CALLBACK MouseHook::HandleHookProc(
-        int nCode,
-        WPARAM wParam,
-        LPARAM lParam)
+        int code,
+        WPARAM wparam,
+        LPARAM lparam)
     {
-        if (nCode == HC_ACTION &&
-            (wParam == WM_LBUTTONDOWN || wParam == WM_RBUTTONDOWN))
+        if (code == HC_ACTION &&
+            (wparam == WM_LBUTTONDOWN || wparam == WM_RBUTTONDOWN))
         {
-            auto* info = reinterpret_cast<MSLLHOOKSTRUCT*>(lParam);
+            auto* info = reinterpret_cast<MSLLHOOKSTRUCT*>(lparam);
 
             HWND hwnd = ::WindowFromPoint(info->pt);
             hwnd = ::GetAncestor(hwnd, GA_ROOT);
 
-            const auto type = wParam == WM_LBUTTONDOWN
+            const auto type = wparam == WM_LBUTTONDOWN
                 ? MouseEvent::Type::LeftClick
                 : MouseEvent::Type::RightClick;
 
@@ -101,7 +101,7 @@ namespace Foca::Input
                 return 1; // Consume click.
         }
 
-        return ::CallNextHookEx(nullptr, nCode, wParam, lParam);
+        return ::CallNextHookEx(nullptr, code, wparam, lparam);
     }
 
 }

@@ -20,18 +20,18 @@ namespace Foca::Input
 
     private:
         static LRESULT CALLBACK HookProc(
-            int nCode,
-            WPARAM wParam,
-            LPARAM lParam);
+            int code,
+            WPARAM wparam,
+            LPARAM lparam);
 
         LRESULT HandleHookProc(
-            int nCode,
-            WPARAM wParam,
-            LPARAM lParam);
+            int code,
+            WPARAM wparam,
+            LPARAM lparam);
 
         // static instance pointer is unavoidable for LL hooks, but keep it
         // private to this one class
-        static MouseHook* s_instance_;
+        static MouseHook* instance_;
         HHOOK mouse_hook_ = nullptr;
         Handler handler_;
     };
