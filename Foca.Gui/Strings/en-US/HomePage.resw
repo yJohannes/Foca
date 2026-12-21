@@ -147,6 +147,9 @@
   <data name="GettingStartedExpander.Description" xml:space="preserve">
     <value>Press Start, and everything behind the window you're using is dimmed. Put windows in the same layer to keep them visible together.</value>
   </data>
+  <data name="HideGettingStartedLink.Content" xml:space="preserve">
+    <value>You can hide this guide on the System page.</value>
+  </data>
   <data name="LeftClick" xml:space="preserve">
     <value>Left click</value>
   </data>

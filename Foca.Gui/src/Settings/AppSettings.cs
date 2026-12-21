@@ -80,6 +80,9 @@ public sealed class SystemSettings
     public Mode Theme { get; set; } = Mode.System;
 
     public bool LaunchOnStartup { get; set; } = false;
+
+    /// <summary>The guide on the home page.</summary>
+    public bool ShowGettingStarted { get; set; } = true;
 }
 
 public sealed class WindowSettings

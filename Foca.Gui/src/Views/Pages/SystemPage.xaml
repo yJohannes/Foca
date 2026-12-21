@@ -130,6 +130,19 @@
                 </controls:SettingsCard>
 
                 <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/GettingStartedCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE82F;"/>
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ToggleSwitch OnContent=""
+                                  OffContent=""
+                                  IsOn="{x:Bind ViewModel.ShowGettingStarted, Mode=TwoWay}"/>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
                     l:Uids.Uid="/SystemPage/LaunchOnStartUpCard">
 
                     <controls:SettingsCard.HeaderIcon>

@@ -47,6 +47,7 @@ public sealed class SystemViewModelTests : IAsyncLifetime
         Assert.Equal(new HotkeySettings().ToggleOverlay, viewModel.ToggleOverlayHotkey);
         Assert.Equal("fi-FI", viewModel.Language);
         Assert.Equal(Mode.Dark, viewModel.Theme);
+        Assert.True(viewModel.ShowGettingStarted);
         Assert.True(viewModel.LaunchOnStartup);
         Assert.True(viewModel.CanChangeLaunchOnStartup);
         Assert.Empty(_app.Calls);
@@ -73,6 +74,14 @@ public sealed class SystemViewModelTests : IAsyncLifetime
         Create().Theme = Mode.Light;
 
         Assert.Equal(["theme Light", """patch {"theme":"light"}"""], _app.Calls);
+    }
+
+    [Fact]
+    public void Hiding_the_guide_is_saved()
+    {
+        Create().ShowGettingStarted = false;
+
+        Assert.Equal(["""patch {"show_getting_started":false}"""], _app.Calls);
     }
 
     [Fact]

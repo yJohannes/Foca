@@ -47,6 +47,8 @@ public sealed class SystemSettingsPatch
     public Mode? Theme { get; set; }
 
     public bool? LaunchOnStartup { get; set; }
+
+    public bool? ShowGettingStarted { get; set; }
 }
 
 public sealed class WindowSettingsPatch

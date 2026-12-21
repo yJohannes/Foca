@@ -186,6 +186,12 @@
   <data name="ImportSettingsButton.Content" xml:space="preserve">
     <value>Import Settings</value>
   </data>
+  <data name="GettingStartedCard.Header" xml:space="preserve">
+    <value>Getting started</value>
+  </data>
+  <data name="GettingStartedCard.Description" xml:space="preserve">
+    <value>Show the guide on the Home page.</value>
+  </data>
   <data name="AppThemeCard.Header" xml:space="preserve">
     <value>App theme</value>
   </data>

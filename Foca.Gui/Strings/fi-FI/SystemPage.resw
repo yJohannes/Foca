@@ -186,6 +186,12 @@
   <data name="ImportSettingsButton.Content" xml:space="preserve">
     <value>Tuo asetukset</value>
   </data>
+  <data name="GettingStartedCard.Header" xml:space="preserve">
+    <value>Näin pääset alkuun</value>
+  </data>
+  <data name="GettingStartedCard.Description" xml:space="preserve">
+    <value>Näytä ohje Koti-sivulla.</value>
+  </data>
   <data name="AppThemeCard.Header" xml:space="preserve">
     <value>Sovelluksen teema</value>
   </data>

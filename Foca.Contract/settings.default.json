@@ -19,7 +19,8 @@
     },
     "language": "en-US",
     "theme": "system",
-    "launch_on_startup": false
+    "launch_on_startup": false,
+    "show_getting_started": true
   },
   "window": {
     "x": -1,

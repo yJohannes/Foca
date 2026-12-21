@@ -89,6 +89,8 @@ namespace Foca::Settings
         Foca::Theme::Mode theme = Foca::Theme::Mode::System;
 
         bool launch_on_startup = false;
+
+        bool show_getting_started = true; // only the GUI uses it
     };
 
     struct WindowSettings

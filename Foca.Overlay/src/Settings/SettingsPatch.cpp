@@ -32,6 +32,7 @@ namespace Foca::Settings
         JsonReader::Read(j, "language", p.language);
         JsonReader::Read(j, "theme", p.theme);
         JsonReader::Read(j, "launch_on_startup", p.launch_on_startup);
+        JsonReader::Read(j, "show_getting_started", p.show_getting_started);
     }
 
     void from_json(const json& j, WindowSettingsPatch& p)

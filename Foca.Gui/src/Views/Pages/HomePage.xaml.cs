@@ -15,7 +15,10 @@ public sealed partial class HomePage : Page
         InitializeComponent();
 
         var localization = new LocalizationService();
-        var hotkeys = ServiceLocator.Settings.Current.System.Hotkeys;
+        var settings = ServiceLocator.Settings.Current.System;
+        var hotkeys = settings.Hotkeys;
+
+        GettingStartedExpander.Visibility = settings.ShowGettingStarted ? Visibility.Visible : Visibility.Collapsed;
 
         LeftClickKeys.Show("Ctrl", "Shift", localization.GetLocalizedString("/HomePage/LeftClick"));
         RightClickKeys.Show("Ctrl", "Shift", localization.GetLocalizedString("/HomePage/RightClick"));
@@ -31,6 +34,9 @@ public sealed partial class HomePage : Page
         if (hotkey is not null)
             keys.Show(hotkey.GetKeyNames());
     }
+
+    private void HideGettingStartedLink_Click(object sender, RoutedEventArgs e)
+        => App.MainWindowStatic.NavigateTo((string)((HyperlinkButton)sender).Tag);
 
     private void DashboardItemClicked(object sender, RoutedEventArgs e)
         => App.MainWindowStatic.NavigateTo((string)((SettingsCard)sender).Tag);

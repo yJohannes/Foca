@@ -12,7 +12,7 @@ using Foca.Settings;
 
 namespace Foca.ViewModels;
 
-/// <summary>Hotkeys, language, app theme, startup, and backing up the settings. Changes are saved right away.</summary>
+/// <summary>Hotkeys, language, app theme, the guide on the home page, startup, and backing up the settings. Changes are saved right away.</summary>
 public sealed partial class SystemViewModel : ObservableObject
 {
     private readonly SettingsService _settings;
@@ -37,6 +37,9 @@ public sealed partial class SystemViewModel : ObservableObject
 
     [ObservableProperty]
     private Mode _theme;
+
+    [ObservableProperty]
+    private bool _showGettingStarted;
 
     [ObservableProperty]
     private bool _launchOnStartup;
@@ -69,6 +72,7 @@ public sealed partial class SystemViewModel : ObservableObject
         QuitHotkey = settings.Hotkeys.Quit;
         Language = settings.Language;
         Theme = settings.Theme;
+        ShowGettingStarted = settings.ShowGettingStarted;
     });
 
     private void Load(Action setProperties)
@@ -105,6 +109,8 @@ public sealed partial class SystemViewModel : ObservableObject
         _themes.SetTheme(value);
         Update(s => s.Theme = value);
     }
+
+    partial void OnShowGettingStartedChanged(bool value) => Update(s => s.ShowGettingStarted = value);
 
     private void Update(Action<SystemSettingsPatch> setChanges)
     {

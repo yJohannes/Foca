@@ -147,6 +147,9 @@
   <data name="GettingStartedExpander.Description" xml:space="preserve">
     <value>Paina Aloita, niin kaikki käyttämäsi ikkunan takana himmenee. Laita ikkunat samaan kerrokseen, niin ne pysyvät näkyvissä yhdessä.</value>
   </data>
+  <data name="HideGettingStartedLink.Content" xml:space="preserve">
+    <value>Voit piilottaa tämän ohjeen Järjestelmä-sivulla.</value>
+  </data>
   <data name="LeftClick" xml:space="preserve">
     <value>Vasen painike</value>
   </data>

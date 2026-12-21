@@ -95,7 +95,8 @@ namespace Foca::Settings
             {"hotkeys", s.hotkeys},
             {"language", s.language},
             {"theme", s.theme},
-            {"launch_on_startup", s.launch_on_startup}
+            {"launch_on_startup", s.launch_on_startup},
+            {"show_getting_started", s.show_getting_started}
         };
     }
 
@@ -105,6 +106,7 @@ namespace Foca::Settings
         JsonReader::Read(j, "language", s.language);
         JsonReader::Read(j, "theme", s.theme);
         JsonReader::Read(j, "launch_on_startup", s.launch_on_startup);
+        JsonReader::Read(j, "show_getting_started", s.show_getting_started);
     }
 
     //-------------------------------------------------

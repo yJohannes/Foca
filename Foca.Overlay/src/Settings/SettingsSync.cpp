@@ -54,6 +54,7 @@ namespace Foca::Settings
             ApplyIfPresent(settings.system.language, system.language);
             ApplyIfPresent(settings.system.theme, system.theme);
             ApplyIfPresent(settings.system.launch_on_startup, system.launch_on_startup);
+            ApplyIfPresent(settings.system.show_getting_started, system.show_getting_started);
         }
     }
 

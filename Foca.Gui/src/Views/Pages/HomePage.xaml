@@ -28,6 +28,7 @@
                     Style="{StaticResource FocaTitleTextBlockStyle}" />
 
                 <controls:SettingsExpander
+                    x:Name="GettingStartedExpander"
                     l:Uids.Uid="/HomePage/GettingStartedExpander"
                     IsExpanded="False">
 
@@ -39,73 +40,83 @@
 
                         <controls:SettingsCard ContentAlignment="Left">
 
-                                <Grid ColumnSpacing="16">
+                                <StackPanel Spacing="12">
 
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
+                                    <Grid ColumnSpacing="16">
 
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                        <RowDefinition Height="Auto"/>
-                                    </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
 
-                                    <foca:KeyCaps
-                                        x:Name="LeftClickKeys"
-                                        Grid.Row="0"
-                                        Margin="0,4"/>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
 
-                                    <TextBlock
-                                        x:Name="LeftClickText"
-                                        l:Uids.Uid="/HomePage/LeftClickText"
-                                        Grid.Row="0"
-                                        Grid.Column="1"
-                                        VerticalAlignment="Center"
-                                        TextWrapping="Wrap"/>
+                                        <foca:KeyCaps
+                                            x:Name="LeftClickKeys"
+                                            Grid.Row="0"
+                                            Margin="0,4"/>
 
-                                    <foca:KeyCaps
-                                        x:Name="RightClickKeys"
-                                        Grid.Row="1"
-                                        Margin="0,4"/>
+                                        <TextBlock
+                                            x:Name="LeftClickText"
+                                            l:Uids.Uid="/HomePage/LeftClickText"
+                                            Grid.Row="0"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            TextWrapping="Wrap"/>
 
-                                    <TextBlock
-                                        x:Name="RightClickText"
-                                        l:Uids.Uid="/HomePage/RightClickText"
-                                        Grid.Row="1"
-                                        Grid.Column="1"
-                                        VerticalAlignment="Center"
-                                        TextWrapping="Wrap"/>
+                                        <foca:KeyCaps
+                                            x:Name="RightClickKeys"
+                                            Grid.Row="1"
+                                            Margin="0,4"/>
 
-                                    <foca:KeyCaps
-                                        x:Name="ToggleOverlayKeys"
-                                        Grid.Row="2"
-                                        Margin="0,4"/>
+                                        <TextBlock
+                                            x:Name="RightClickText"
+                                            l:Uids.Uid="/HomePage/RightClickText"
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            TextWrapping="Wrap"/>
 
-                                    <TextBlock
-                                        x:Name="ToggleOverlayText"
-                                        l:Uids.Uid="/HomePage/ToggleOverlayText"
-                                        Grid.Row="2"
-                                        Grid.Column="1"
-                                        VerticalAlignment="Center"
-                                        TextWrapping="Wrap"/>
+                                        <foca:KeyCaps
+                                            x:Name="ToggleOverlayKeys"
+                                            Grid.Row="2"
+                                            Margin="0,4"/>
 
-                                    <foca:KeyCaps
-                                        x:Name="QuitOverlayKeys"
-                                        Grid.Row="3"
-                                        Margin="0,4"/>
+                                        <TextBlock
+                                            x:Name="ToggleOverlayText"
+                                            l:Uids.Uid="/HomePage/ToggleOverlayText"
+                                            Grid.Row="2"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            TextWrapping="Wrap"/>
 
-                                    <TextBlock
-                                        x:Name="QuitOverlayText"
-                                        l:Uids.Uid="/HomePage/QuitOverlayText"
-                                        Grid.Row="3"
-                                        Grid.Column="1"
-                                        VerticalAlignment="Center"
-                                        TextWrapping="Wrap"/>
+                                        <foca:KeyCaps
+                                            x:Name="QuitOverlayKeys"
+                                            Grid.Row="3"
+                                            Margin="0,4"/>
 
-                                </Grid>
+                                        <TextBlock
+                                            x:Name="QuitOverlayText"
+                                            l:Uids.Uid="/HomePage/QuitOverlayText"
+                                            Grid.Row="3"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            TextWrapping="Wrap"/>
+
+                                    </Grid>
+
+                                    <HyperlinkButton
+                                        l:Uids.Uid="/HomePage/HideGettingStartedLink"
+                                        Padding="0"
+                                        Tag="Foca.Views.Pages.SystemPage"
+                                        Click="HideGettingStartedLink_Click"/>
+
+                                </StackPanel>
 
                         </controls:SettingsCard>
 
