@@ -77,7 +77,9 @@ namespace Foca::Windowing
                 continue;
 
             // Don't touch the windows of other programs on a screen where nothing changed.
-            if (!is_focused_screen && !std::ranges::search(on_screen, plan).empty())
+            const bool check_order = !is_focused_screen || screens == Screens::OutOfOrder;
+
+            if (check_order && !std::ranges::search(on_screen, plan).empty())
                 continue;
 
             plans.push_back(std::move(plan));

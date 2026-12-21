@@ -4,6 +4,7 @@
 #include "Core/Log.h"
 #include "Core/Assert.h"
 #include "Core/Strings.h"
+#include "Windowing/Model/WindowInfo.h"
 
 
 namespace Foca::Windowing
@@ -23,6 +24,36 @@ namespace Foca::Windowing
             }
 
             return Core::Strings::WideToUtf8(device_name);
+        }
+
+        bool SetZOrder(HWND hwnd, HWND insert_after_hwnd)
+        {
+            return ::SetWindowPos(
+                hwnd,
+                insert_after_hwnd,
+                0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE) != FALSE;
+        }
+
+        /// Windows doesn't let a normal program name the window of a program that runs as
+        /// administrator as the one to go below. So go below the next window under it, and
+        /// then move that window back up above hwnd.
+        bool PlaceBelowAdminWindow(HWND hwnd, HWND admin_hwnd)
+        {
+            for (HWND below = ::GetWindow(admin_hwnd, GW_HWNDNEXT); ; below = ::GetWindow(below, GW_HWNDNEXT))
+            {
+                if (below == hwnd)
+                    return true;
+
+                if (!below)
+                    return SetZOrder(hwnd, HWND_BOTTOM);
+
+                // Hidden windows between them don't matter, and other admin windows can't be named either.
+                if (!::IsWindowVisible(below) || RunsAsAdministrator(below))
+                    continue;
+
+                return SetZOrder(hwnd, below) && SetZOrder(below, hwnd);
+            }
         }
     }
 
@@ -53,21 +84,32 @@ namespace Foca::Windowing
         //     ::ShowWindow(hwnd, SW_RESTORE);
         // }
 
-        BOOL succeeded = ::SetWindowPos(
-            hwnd,
-            insert_after_hwnd,
-            0, 0, 0, 0,
-            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        if (SetZOrder(hwnd, insert_after_hwnd))
+            return true;
 
-        if (!succeeded)
+        const DWORD error = ::GetLastError();
+
+        // Expected with programs that run as administrator, such as Device Manager. Their own
+        // windows can't be moved, but other windows can go below them in another way.
+        if (error == ERROR_ACCESS_DENIED)
         {
-            FOCA_LOG_ERROR(
-                "SetWindowPos failed for HWND={:#x}, error={}",
+            const bool placed = !RunsAsAdministrator(hwnd) && PlaceBelowAdminWindow(hwnd, insert_after_hwnd);
+
+            FOCA_LOG_DEBUG(
+                "Access denied placing HWND={:#x} after HWND={:#x}. Placed another way: {}",
                 reinterpret_cast<std::uintptr_t>(hwnd),
-                ::GetLastError());
+                reinterpret_cast<std::uintptr_t>(insert_after_hwnd),
+                placed);
+
+            return placed;
         }
 
-        return succeeded != FALSE;
+        FOCA_LOG_ERROR(
+            "SetWindowPos failed for HWND={:#x}, error={}",
+            reinterpret_cast<std::uintptr_t>(hwnd),
+            error);
+
+        return false;
     }
 
     void Win32WindowSystem::FocusWindow(HWND hwnd)

@@ -38,6 +38,12 @@ namespace Foca::Windowing
         on_open_windows_changed_ = std::move(callback);
     }
 
+    void WindowManager::SetWindowFocusedCallback(WindowFocusedCallback callback)
+    {
+        std::lock_guard lock(mutex_);
+        on_window_focused_ = std::move(callback);
+    }
+
     void WindowManager::Initialize(std::vector<HWND> overlay_hwnds)
     {
         FOCA_LOG_DEBUG("Initializing WindowManager");
@@ -57,7 +63,8 @@ namespace Foca::Windowing
             .on_window_removed = std::bind_front(&WindowManager::OnWindowRemoved, this),
             .on_window_foreground = std::bind_front(&WindowManager::OnWindowForeground, this),
             .on_window_minimized = std::bind_front(&WindowManager::OnWindowMinimized, this),
-            .on_window_moved = std::bind_front(&WindowManager::OnWindowMoved, this) });
+            .on_window_moved = std::bind_front(&WindowManager::OnWindowMoved, this),
+            .on_z_order_changed = std::bind_front(&WindowManager::OnZOrderChanged, this) });
 
         FOCA_LOG_DEBUG("window_monitor_.Start()");
         window_monitor_.Start();
@@ -70,6 +77,7 @@ namespace Foca::Windowing
         {
             std::lock_guard lock(mutex_);
             overlay_hwnds_ = std::move(overlay_hwnds);
+            misplaced_overlay_hwnds_.clear();
         }
 
         ApplyFocusedLayerZOrder();
@@ -544,6 +552,14 @@ namespace Foca::Windowing
         NotifyOpenWindowsChanged();
     }
 
+    void WindowManager::OnZOrderChanged()
+    {
+        // A Store app, such as Calculator, rises to the top only after the foreground event,
+        // which leaves the overlay where it was then. Our own restacking causes this event
+        // too, but finds everything in order.
+        RestackScreens(Screens::OutOfOrder);
+    }
+
     void WindowManager::OnWindowForeground(const WindowInfo& window_info)
     {
         if (IsOverlayWindow(window_info.hwnd))
@@ -572,6 +588,15 @@ namespace Foca::Windowing
 
         NotifyLayersChanged();
         NotifyOpenWindowsChanged(); // The window can have moved to another screen without us noticing.
+
+        WindowFocusedCallback callback;
+        {
+            std::lock_guard lock(mutex_);
+            callback = on_window_focused_;
+        }
+
+        if (callback)
+            callback(window_info.hwnd);
     }
 
 
@@ -635,8 +660,49 @@ namespace Foca::Windowing
                 screens);
         }
 
+        const auto place_after = [this](HWND hwnd, HWND insert_after_hwnd)
+            {
+                return window_system_->PlaceWindowAfter(hwnd, insert_after_hwnd);
+            };
+
+        bool placement_changed = false;
+
         for (const auto& plan : plans)
-            ApplyZOrderPlan(plan);
+        {
+            const bool placed = ApplyZOrderPlan(plan, place_after);
+            const HWND overlay = plan.back();
+
+            std::lock_guard lock(mutex_);
+
+            const bool was_placed = std::ranges::find(misplaced_overlay_hwnds_, overlay) == misplaced_overlay_hwnds_.end();
+
+            if (placed == was_placed)
+                continue;
+
+            if (placed)
+                std::erase(misplaced_overlay_hwnds_, overlay);
+            else
+                misplaced_overlay_hwnds_.push_back(overlay);
+
+            placement_changed = true;
+
+            FOCA_LOG_INFO(
+                placed
+                    ? "The overlay of a screen is below the focused window again."
+                    : "The overlay of a screen can't go below the focused window. Not dimming that screen.");
+        }
+
+        // The overlay is hidden while it can't go below the focused window, instead of
+        // staying below the window that had the focus before.
+        if (placement_changed)
+            NotifyOpenWindowsChanged();
+    }
+
+    bool WindowManager::IsOverlayPlaced(HWND overlay_hwnd) const
+    {
+        std::lock_guard lock(mutex_);
+
+        return std::ranges::find(misplaced_overlay_hwnds_, overlay_hwnd) == misplaced_overlay_hwnds_.end();
     }
 
     ScreenOf WindowManager::GetScreenOf() const
@@ -663,25 +729,6 @@ namespace Foca::Windowing
         }
 
         return tracked_hwnds;
-    }
-
-    void WindowManager::ApplyZOrderPlan(const std::vector<HWND>& z_order_plan) const
-    {
-        if (z_order_plan.empty())
-            return;
-
-        /*
-         * Top -> bottom.
-         */
-        HWND above = z_order_plan.front();
-
-        for (size_t i = 1; i < z_order_plan.size(); ++i)
-        {
-            // Windows doesn't let us move the window of a program that runs as administrator.
-            // Place the next one as if it wasn't there, or the overlay would end up too low.
-            if (window_system_->PlaceWindowAfter(z_order_plan[i], above))
-                above = z_order_plan[i];
-        }
     }
 
     bool WindowManager::IsOverlayWindow(HWND hwnd) const

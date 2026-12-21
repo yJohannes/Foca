@@ -23,6 +23,7 @@ namespace Foca::Windowing
         window_foreground_callback_ = std::move(callbacks.on_window_foreground);
         window_minimized_callback_ = std::move(callbacks.on_window_minimized);
         window_moved_callback_ = std::move(callbacks.on_window_moved);
+        z_order_changed_callback_ = std::move(callbacks.on_z_order_changed);
     }
 
     void WindowMonitor::TrackAllExistingWindows()
@@ -157,6 +158,20 @@ namespace Foca::Windowing
 
         case WinEventSource::EventKind::MinimizeEnded:
             HandleMinimizeChange(event.hwnd, false);
+            break;
+
+        case WinEventSource::EventKind::WindowUncloaked:
+            // A Store app, such as Calculator, opens cloaked and already has the focus then, so
+            // the filter turned it down. No foreground event follows when it appears.
+            if (::GetForegroundWindow() == event.hwnd)
+                HandleForegroundChange(event.hwnd);
+            else
+                TrackWindow(event.hwnd);
+            break;
+
+        case WinEventSource::EventKind::ZOrderChanged:
+            if (z_order_changed_callback_)
+                z_order_changed_callback_();
             break;
 
         case WinEventSource::EventKind::MoveEnded:

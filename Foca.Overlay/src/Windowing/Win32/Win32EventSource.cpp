@@ -1,6 +1,9 @@
 #include "pch.h"
 #include "Win32EventSource.h"
 
+#include <utility>
+#include <vector>
+
 #include "Core/Log.h"
 
 
@@ -86,66 +89,42 @@ namespace Foca::Windowing
     {
         const ActiveSourceScope active_scope(this);
 
-        // Maybe even include EVENT_OBJECT_REORDER.
-        HWINEVENTHOOK object_event_hook = ::SetWinEventHook(
-            EVENT_OBJECT_CREATE, EVENT_OBJECT_HIDE,
-            nullptr,
-            &WinEventSource::WinEventHookProc,
-            0, 0,
-            WINEVENT_OUTOFCONTEXT);
+        // The ranges of events to listen to, each with its own hook.
+        constexpr std::pair<DWORD, DWORD> event_ranges[] = {
+            { EVENT_OBJECT_CREATE, EVENT_OBJECT_REORDER },
+            { EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND },
+            { EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND },
+            { EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND },
+            { EVENT_OBJECT_UNCLOAKED, EVENT_OBJECT_UNCLOAKED },
+        };
 
-        if (!object_event_hook)
-            return;
+        std::vector<HWINEVENTHOOK> hooks;
 
-        HWINEVENTHOOK foreground_event_hook = ::SetWinEventHook(
-            EVENT_SYSTEM_FOREGROUND,
-            EVENT_SYSTEM_FOREGROUND,
-            nullptr,
-            &WinEventSource::WinEventHookProc,
-            0,
-            0,
-            WINEVENT_OUTOFCONTEXT
-        );
+        auto unhook_all = [&hooks]
+            {
+                for (const HWINEVENTHOOK hook : hooks)
+                    ::UnhookWinEvent(hook);
+            };
 
-        if (!foreground_event_hook)
+        for (const auto [first, last] : event_ranges)
         {
-            ::UnhookWinEvent(object_event_hook);
-            return;
-        }
+            const HWINEVENTHOOK hook = ::SetWinEventHook(
+                first,
+                last,
+                nullptr,
+                &WinEventSource::WinEventHookProc,
+                0,
+                0,
+                WINEVENT_OUTOFCONTEXT);
 
-        HWINEVENTHOOK minimize_event_hook = ::SetWinEventHook(
-            EVENT_SYSTEM_MINIMIZESTART,
-            EVENT_SYSTEM_MINIMIZEEND,
-            nullptr,
-            &WinEventSource::WinEventHookProc,
-            0,
-            0,
-            WINEVENT_OUTOFCONTEXT
-        );
+            if (!hook)
+            {
+                FOCA_LOG_ERROR("Listening to window events {:#x}-{:#x} failed: {}", first, last, ::GetLastError());
+                unhook_all();
+                return;
+            }
 
-        if (!minimize_event_hook)
-        {
-            ::UnhookWinEvent(foreground_event_hook);
-            ::UnhookWinEvent(object_event_hook);
-            return;
-        }
-
-        HWINEVENTHOOK move_event_hook = ::SetWinEventHook(
-            EVENT_SYSTEM_MOVESIZEEND,
-            EVENT_SYSTEM_MOVESIZEEND,
-            nullptr,
-            &WinEventSource::WinEventHookProc,
-            0,
-            0,
-            WINEVENT_OUTOFCONTEXT
-        );
-
-        if (!move_event_hook)
-        {
-            ::UnhookWinEvent(minimize_event_hook);
-            ::UnhookWinEvent(foreground_event_hook);
-            ::UnhookWinEvent(object_event_hook);
-            return;
+            hooks.push_back(hook);
         }
 
         // Monitoring remains asynchronous from here onward.
@@ -186,10 +165,7 @@ namespace Foca::Windowing
             }
         }
 
-        ::UnhookWinEvent(move_event_hook);
-        ::UnhookWinEvent(minimize_event_hook);
-        ::UnhookWinEvent(foreground_event_hook);
-        ::UnhookWinEvent(object_event_hook);
+        unhook_all();
     }
 
     void CALLBACK WinEventSource::WinEventHookProc(
@@ -250,6 +226,16 @@ namespace Foca::Windowing
             return;
         }
 
+        // Windows reports a change in the order of the top-level windows on the desktop.
+        // Placing a window where it already is reports nothing.
+        if (event == EVENT_OBJECT_REORDER)
+        {
+            if (hwnd == ::GetDesktopWindow())
+                Emit(EventKind::ZOrderChanged, hwnd);
+
+            return;
+        }
+
         /*
          * All remaining events are object events.
          *
@@ -282,6 +268,10 @@ namespace Foca::Windowing
 
         case EVENT_OBJECT_DESTROY:
             Emit(EventKind::WindowDestroyed, hwnd);
+            break;
+
+        case EVENT_OBJECT_UNCLOAKED:
+            Emit(EventKind::WindowUncloaked, hwnd);
             break;
 
         default:

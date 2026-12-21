@@ -40,7 +40,7 @@ namespace Foca::Windowing
         auto reject = [&](std::string_view reason)
             {
                 FOCA_LOG_TRACE(
-                    "Rejected foreground HWND={:#x} for the reason: {}",
+                    "Not tracking HWND={:#x}: {}",
                     reinterpret_cast<std::uintptr_t>(hwnd),
                     reason);
 

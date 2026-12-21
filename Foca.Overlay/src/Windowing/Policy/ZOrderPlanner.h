@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <span>
 #include <vector>
 
@@ -28,6 +29,14 @@ namespace Foca::Windowing
         std::span<const HWND> os_z_order,
         HWND focused_hwnd,
         HWND overlay_hwnd);
+
+    using PlaceWindowAfter = std::function<bool(HWND hwnd, HWND insert_after_hwnd)>;
+
+    /// @brief Restacks the windows of a plan from PlanFocusedLayerZOrder, top to bottom.
+    /// A window that can't be moved, such as one of a program that runs as administrator,
+    /// is skipped, and the next one goes below the last one that moved.
+    /// @return false if the overlay, the last window of the plan, didn't get its place.
+    bool ApplyZOrderPlan(std::span<const HWND> plan, const PlaceWindowAfter& place_after);
 
     /// @brief Windows of one layer, top -> bottom. Empty if the layer doesn't exist.
     std::vector<HWND> ListLayerWindowsInZOrder(

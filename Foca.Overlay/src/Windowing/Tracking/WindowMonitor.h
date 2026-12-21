@@ -44,6 +44,9 @@ namespace Foca::Windowing
         using WindowMovedCallback =
             std::function<void(HWND)>;
 
+        using ZOrderChangedCallback =
+            std::function<void()>;
+
         struct Callbacks
         {
             WindowAddedCallback on_window_added;
@@ -51,6 +54,7 @@ namespace Foca::Windowing
             WindowForegroundCallback on_window_foreground;
             WindowMinimizedCallback on_window_minimized; // also called when restored
             WindowMovedCallback on_window_moved; // when the user lets go of it
+            ZOrderChangedCallback on_z_order_changed;
         };
 
         explicit WindowMonitor(WindowFilter filter = WindowFilter{});
@@ -105,6 +109,7 @@ namespace Foca::Windowing
         WindowForegroundCallback window_foreground_callback_ = nullptr;
         WindowMinimizedCallback window_minimized_callback_ = nullptr;
         WindowMovedCallback window_moved_callback_ = nullptr;
+        ZOrderChangedCallback z_order_changed_callback_ = nullptr;
 
         WindowFilter filter_;
 

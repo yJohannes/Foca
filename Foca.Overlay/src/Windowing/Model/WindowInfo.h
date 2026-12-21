@@ -22,4 +22,8 @@ namespace Foca::Windowing
     WindowInfo QueryWindowInfo(HWND hwnd);
 
     void LogWindowInfo(const WindowInfo& window_info);
+
+    /// @brief Whether the window's program runs as administrator. Windows keeps such windows
+    /// out of the reach of normal programs like Foca in some ways.
+    bool RunsAsAdministrator(HWND hwnd);
 }

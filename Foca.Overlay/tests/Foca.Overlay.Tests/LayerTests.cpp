@@ -103,6 +103,45 @@ TEST(ZOrderPlanner, PutsFocusedWindowFirstAndOverlayBelowItsLayer)
     EXPECT_EQ(PlanFocusedLayerZOrder(model, os_order, C, Overlay), (Windows{ C, A, Overlay }));
 }
 
+namespace
+{
+    /// Places windows like Windows does, except the ones of programs that run as administrator.
+    struct FakePlacement
+    {
+        std::set<HWND> admin_windows;
+        Windows placed;
+
+        PlaceWindowAfter Function()
+        {
+            return [this](HWND hwnd, HWND insert_after_hwnd)
+                {
+                    if (admin_windows.contains(hwnd) || admin_windows.contains(insert_after_hwnd))
+                        return false;
+
+                    placed.push_back(hwnd);
+                    return true;
+                };
+        }
+    };
+}
+
+TEST(ZOrderPlanner, SkipsAnAdminWindowInsideTheLayer)
+{
+    FakePlacement placement{ .admin_windows = { B } };
+
+    EXPECT_TRUE(ApplyZOrderPlan(Windows{ A, B, C, Overlay }, placement.Function()));
+    EXPECT_EQ(placement.placed, (Windows{ C, Overlay }));
+}
+
+// Windows doesn't let the overlay go below a program that runs as administrator, such as Device Manager.
+TEST(ZOrderPlanner, ReportsThatTheOverlayCannotGoBelowAFocusedAdminWindow)
+{
+    FakePlacement placement{ .admin_windows = { A } };
+
+    EXPECT_FALSE(ApplyZOrderPlan(Windows{ A, Overlay }, placement.Function()));
+    EXPECT_TRUE(placement.placed.empty());
+}
+
 TEST(ZOrderPlanner, PlansNothingForAWindowWithoutALayer)
 {
     const Windows os_order{ A };
@@ -321,6 +360,34 @@ TEST_F(TwoScreens, AScreenInOrderIsLeftAlone)
     moves_ = 0;
     Focus(R2);
     EXPECT_EQ(moves_, 1) << "Only the overlay on the right has to move.";
+}
+
+// Calculator and other Store apps rise to the top only after the foreground event.
+TEST_F(TwoScreens, AWindowThatRisesLateGetsTheOverlayBackBelowIt)
+{
+    Focus(L1);
+    Focus(R1);
+
+    used_.insert(used_.begin(), L2);
+    Restack();
+
+    std::erase(z_order_, L2);
+    z_order_.insert(z_order_.begin(), L2);
+    EXPECT_EQ(Lit(), (Set{ L2, L1, R1 })) << "The overlay stayed where L2 was.";
+
+    Restack(Screens::OutOfOrder);
+    EXPECT_EQ(Lit(), (Set{ L2, R1 }));
+}
+
+// Restacking changes the order too, which would start it again if it moved anything.
+TEST_F(TwoScreens, RestackingScreensThatAreInOrderMovesNothing)
+{
+    Focus(L1);
+    Focus(R1);
+
+    moves_ = 0;
+    Restack(Screens::OutOfOrder);
+    EXPECT_EQ(moves_, 0);
 }
 
 TEST_F(TwoScreens, ALayerOnBothScreensOnlyComesForwardWhereItIsUsed)

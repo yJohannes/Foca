@@ -117,4 +117,32 @@ namespace Foca::Windowing
             Core::Strings::WideToUtf8(window_info.executable_path)
         );
     }
+
+    bool RunsAsAdministrator(HWND hwnd)
+    {
+        DWORD process_id = 0;
+        ::GetWindowThreadProcessId(hwnd, &process_id);
+
+        const HANDLE process = ::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, process_id);
+
+        if (!process)
+            return false;
+
+        bool elevated = false;
+        HANDLE token = nullptr;
+
+        if (::OpenProcessToken(process, TOKEN_QUERY, &token))
+        {
+            TOKEN_ELEVATION elevation{};
+            DWORD size = 0;
+
+            if (::GetTokenInformation(token, TokenElevation, &elevation, sizeof(elevation), &size))
+                elevated = elevation.TokenIsElevated != 0;
+
+            ::CloseHandle(token);
+        }
+
+        ::CloseHandle(process);
+        return elevated;
+    }
 }

@@ -45,10 +45,12 @@ namespace Foca::Windowing
     {
         All,
         AllButFocused, // leaves out the screen with the focused window
+        OutOfOrder,    // only the screens where something moved, also the focused one
     };
 
     /// @brief What to restack on each screen, see PlanFocusedLayerZOrder(). Screens that are
-    /// in order already are left out, except the one with the focused window.
+    /// in order already are left out, except the one with the focused window, unless
+    /// `screens` is OutOfOrder.
     ///
     /// @param z_order Tracked windows and the overlays, top to bottom.
     /// @param used_windows Newest first, starting with the focused window. Nothing is planned

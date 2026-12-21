@@ -117,9 +117,11 @@ namespace Foca::Overlay
         if (std::ranges::find(undimmed, overlay.screen_id) != undimmed.end())
             return false;
 
+        const HWND handle = overlay.window->Handle();
+
         // With every window on the screen minimized there is nothing to put the overlay behind,
         // so show the desktop as it is.
-        return window_manager_.HasOpenWindowOnScreenOf(overlay.window->Handle());
+        return window_manager_.IsOverlayPlaced(handle) && window_manager_.HasOpenWindowOnScreenOf(handle);
     }
 
     void OverlayController::UpdateVisibility() const

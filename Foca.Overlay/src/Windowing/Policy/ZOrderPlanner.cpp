@@ -49,6 +49,28 @@ namespace Foca::Windowing
         return z_ordered_hwnds;
     }
 
+    bool ApplyZOrderPlan(std::span<const HWND> plan, const PlaceWindowAfter& place_after)
+    {
+        if (plan.size() < 2)
+            return true;
+
+        HWND above = plan.front();
+        bool placed = false;
+
+        for (size_t i = 1; i < plan.size(); ++i)
+        {
+            // Windows doesn't let us move the window of a program that runs as administrator.
+            // Place the next one as if it wasn't there, or the overlay would end up too low.
+            placed = place_after(plan[i], above);
+
+            if (placed)
+                above = plan[i];
+        }
+
+        // Fails when the focused window runs as administrator: no window can go below it then.
+        return placed;
+    }
+
     std::vector<HWND> ListLayerWindowsInZOrder(
         const LayerModel& model,
         std::span<const HWND> os_z_order,

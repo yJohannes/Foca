@@ -62,6 +62,7 @@ namespace Foca::Windowing
     public:
         using LayersChangedCallback = std::function<void()>;
         using OpenWindowsChangedCallback = std::function<void()>;
+        using WindowFocusedCallback = std::function<void(HWND)>;
 
         WindowManager();
 
@@ -73,6 +74,10 @@ namespace Foca::Windowing
 
         /// Called when HasOpenWindowOnScreenOf() may have changed. Same rules as SetLayersChangedCallback().
         void SetOpenWindowsChangedCallback(OpenWindowsChangedCallback callback);
+
+        /// Called after a tracked window got the focus and the overlays were restacked.
+        /// Same rules as SetLayersChangedCallback().
+        void SetWindowFocusedCallback(WindowFocusedCallback callback);
 
         /// @param overlay_hwnds One for each screen to dim. Which screen it is for depends on where
         /// the overlay is.
@@ -128,6 +133,10 @@ namespace Foca::Windowing
         HWND GetPreviouslyFocusedWindow(HWND hwnd) const;
         HWND GetFocusedWindow() const;
 
+        /// @return false if the overlay couldn't go below the windows it lights, which happens when
+        /// the focused window runs as administrator.
+        bool IsOverlayPlaced(HWND overlay_hwnd) const;
+
         /// @return false if the screen that `hwnd` is on has no windows, or all of them are minimized.
         bool HasOpenWindowOnScreenOf(HWND hwnd) const;
 
@@ -166,6 +175,7 @@ namespace Foca::Windowing
         void OnWindowForeground(const WindowInfo& window_info);
         void OnWindowMinimized(HWND hwnd, bool minimized);
         void OnWindowMoved(HWND hwnd);
+        void OnZOrderChanged();
 
         /* ------------------------------------------------------------------ */
         /*  Level 2: combinations of primitives. Caller must hold mutex_.      */
@@ -223,9 +233,6 @@ namespace Foca::Windowing
         /// @brief See OrderByUse().
         std::vector<HWND> GetWindowsByUse() const;
 
-        /// @brief Must be called WITHOUT mutex_ held.
-        void ApplyZOrderPlan(const std::vector<HWND>& z_order_plan) const;
-
         bool IsOverlayWindow(HWND hwnd) const;   // locks internally
         bool IsOverlayWindowLocked(HWND hwnd) const;   // caller must hold mutex_
 
@@ -236,9 +243,11 @@ namespace Foca::Windowing
 
         mutable std::mutex mutex_;
         std::vector<HWND> overlay_hwnds_;
+        std::vector<HWND> misplaced_overlay_hwnds_;
 
         LayersChangedCallback on_layers_changed_;
         OpenWindowsChangedCallback on_open_windows_changed_;
+        WindowFocusedCallback on_window_focused_;
 
         std::vector<HWND> ignored_windows_;
         LayerModel layer_model_;

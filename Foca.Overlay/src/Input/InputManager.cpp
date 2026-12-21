@@ -5,6 +5,7 @@
 
 #include "InputEvent.h"
 #include "Core/Log.h"
+#include "Windowing/Model/WindowInfo.h"
 #include "Windowing/Tracking/WindowManager.h"
 
 
@@ -15,12 +16,27 @@ namespace Foca::Input
     {
     }
 
+    namespace
+    {
+        bool IsDown(int virtual_key)
+        {
+            return (::GetAsyncKeyState(virtual_key) & 0x8000) != 0;
+        }
+
+        bool AreLayerKeysDown()
+        {
+            return IsDown(VK_CONTROL) && IsDown(VK_SHIFT);
+        }
+    }
+
     void InputManager::Start()
     {
         mouse_hook_.Start([this](const MouseEvent& event)
         {
             return HandleMouseInput(event);
         });
+
+        window_manager_.SetWindowFocusedCallback([this](HWND hwnd) { OnWindowFocused(hwnd); });
     }
 
     InputManager::~InputManager()
@@ -30,7 +46,39 @@ namespace Foca::Input
 
     void InputManager::Stop()
     {
+        window_manager_.SetWindowFocusedCallback(nullptr);
         mouse_hook_.Stop();
+    }
+
+    void InputManager::OnWindowFocused(HWND hwnd)
+    {
+        // Windows doesn't show the mouse hook clicks on the windows of a program that runs as
+        // administrator. The click still gives the window the focus, so take that as the click.
+        if (!AreLayerKeysDown() || !Windowing::RunsAsAdministrator(hwnd))
+            return;
+
+        // GetAsyncKeyState() reads the physical buttons.
+        const bool swapped = ::GetSystemMetrics(SM_SWAPBUTTON) != 0;
+
+        MouseEvent event{ .hwnd = hwnd };
+
+        if (IsDown(swapped ? VK_RBUTTON : VK_LBUTTON))
+            event.type = MouseEvent::Type::LeftClick;
+        else if (IsDown(swapped ? VK_LBUTTON : VK_RBUTTON))
+            event.type = MouseEvent::Type::RightClick;
+        else
+            return;
+
+        // The window that was in use on that screen before the click.
+        for (const HWND previous : window_manager_.GetWindowMonitor().GetFocusHistory())
+        {
+            if (previous != hwnd && window_manager_.AreOnSameScreen(previous, hwnd))
+            {
+                FOCA_LOG_DEBUG("OnWindowFocused: Taking the focus of an admin window as a click.");
+                HandleLayerClick(event, previous);
+                return;
+            }
+        }
     }
 
     bool InputManager::HandleMouseInput(const MouseEvent& event)
@@ -40,22 +88,19 @@ namespace Foca::Input
             static_cast<int>(event.type),
             fmt::ptr(event.hwnd));
 
-        const bool ctrl_down =
-            (::GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
-
-        const bool shift_down =
-            (::GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
-
-        if (!(ctrl_down && shift_down))
+        if (!AreLayerKeysDown())
             return false;
 
         // Each screen has its own. The click is about the layer in use on the screen it was on.
-        const HWND last_used = window_manager_.GetLastUsedWindowOnScreenOf(event.hwnd);
+        return HandleLayerClick(event, window_manager_.GetLastUsedWindowOnScreenOf(event.hwnd));
+    }
 
+    bool InputManager::HandleLayerClick(const MouseEvent& event, HWND last_used)
+    {
         const auto focused_layer_id = window_manager_.GetWindowLayerId(last_used);
         if (!focused_layer_id)
         {
-            FOCA_LOG_DEBUG("HandleMouseInput: No focused layer. Ignoring the click.");
+            FOCA_LOG_DEBUG("HandleLayerClick: No focused layer. Ignoring the click.");
             return false;
         }
 
@@ -63,7 +108,7 @@ namespace Foca::Input
         if (!clicked_layer_id)
         {
             // For example the desktop or the taskbar.
-            FOCA_LOG_DEBUG("HandleMouseInput: Clicked window has no layer. Ignoring the click.");
+            FOCA_LOG_DEBUG("HandleLayerClick: Clicked window has no layer. Ignoring the click.");
             return false;
         }
 
@@ -93,7 +138,7 @@ namespace Foca::Input
                     if (layer_id && *layer_id == *focused_layer_id)
                     {
                         FOCA_LOG_INFO(
-                            "HandleMouseInput: Moving focus to HWND={:#x} in the same layer.",
+                            "HandleLayerClick: Moving focus to HWND={:#x} in the same layer.",
                             reinterpret_cast<std::uintptr_t>(h));
                         window_manager_.FocusWindow(h);
                         break;

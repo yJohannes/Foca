@@ -27,6 +27,8 @@ namespace Foca::Windowing
             MinimizeStarted,
             MinimizeEnded,  // restored
             MoveEnded,      // the user let go after moving or resizing the window
+            WindowUncloaked,
+            ZOrderChanged,  // some top-level window moved up or down
         };
 
         struct Event
