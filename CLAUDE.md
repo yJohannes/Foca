@@ -71,6 +71,7 @@ These are on purpose, so don't "fix" them:
 
 ## Git
 
-- `dev` is the main branch. Bigger features get their own branch, such as `feature/multimonitor`.
+- Work happens on `dev`. Bigger features get their own branch from `dev`, such as `feature/multimonitor`.
+- `main` has only released versions. At a release, `dev` is merged into `main` and the merge is tagged, such as `v1.0.0`.
 - Commit messages look like `fix(overlay): sleep until a window event arrives`. The types in use are `feat`, `fix`, `refactor`, `chore`, `docs` and `test`, and the scopes `overlay`, `gui` and `package`.
 - Don't commit or push unless asked. Suggest a commit message instead.

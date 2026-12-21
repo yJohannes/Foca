@@ -52,5 +52,13 @@ In Partner Center, for the app you have already reserved:
 ## 5. After it's published
 
 - [ ] Install Foca from the Store on one PC and check that it starts and dims.
-- [ ] Tag the released commit, for example `git tag v1.0.0`, and push the tag.
+- [ ] Merge `dev` into `main`, tag it, and push both:
+
+  ```bash
+  git checkout main
+  git merge dev
+  git tag v1.0.0
+  git push origin main v1.0.0
+  git checkout dev
+  ```
 - [ ] Watch the crash reports in Partner Center for the first days.
