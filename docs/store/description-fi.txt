@@ -7,11 +7,11 @@ KUVAUS
 
 Foca himmentää kaiken käyttämäsi ikkunan takana, jotta voit keskittyä työhösi.
 
-Kun vaihdat ikkunaa, himmennys seuraa mukana. Mitään ei tarvitse järjestellä etukäteen: paina Aloita ja jatka töitä.
+Kun vaihdat ikkunaa, himmennys seuraa mukana. Mitään ei tarvitse järjestellä etukäteen: avaa Foca ja jatka töitä.
 
 Käytätkö useaa ikkunaa yhtä aikaa? Laita ne samaan kerrokseen, niin ne kaikki pysyvät kirkkaina, esimerkiksi asiakirja ja muistiinpanot, joiden pohjalta kirjoitat. Lisää ikkuna kerrokseesi napsauttamalla sitä Ctrl + Shift pohjassa, ja poista se napsauttamalla uudelleen. Voit myös vetää sovelluksia kerroksesta toiseen Focan ikkunassa.
 
-Tee himmennyksestä mieleisesi. Säädä sen voimakkuutta, valitse omat värit vaaleaan ja tummaan teemaan ja käytä yksiväristä, akryylistä tai sumeaa taustaa.
+Tee himmennyksestä mieleisesi. Säädä sen voimakkuutta, valitse omat värit vaaleaan ja tummaan teemaan ja käytä yksiväristä, akryylistä tai sumeaa taustaa. Himmennys häivytetään pehmeästi päälle ja pois, ja senkin voi halutessaan ottaa pois.
 
 Onko sinulla useita näyttöjä? Jokainen näyttö toimii erikseen, joten yhdellä näytöllä tekemäsi asiat eivät vaikuta muihin. Voit myös valita, mitkä näytöt himmennetään.
 
@@ -29,6 +29,7 @@ Kerrokset pitävät useita ikkunoita kirkkaina yhdessä
 Lisää tai poista ikkuna napsauttamalla sitä Ctrl + Shift pohjassa
 Säädettävä voimakkuus ja omat värit vaaleaan ja tummaan teemaan
 Yksivärinen, akryylinen tai sumea tausta
+Himmennys häivytetään pehmeästi päälle ja pois
 Toimii usealla näytöllä, ja voit valita himmennettävät näytöt
 Pikanäppäimet, joita voit muuttaa
 Voi käynnistyä, kun kirjaudut Windowsiin
