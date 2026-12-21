@@ -136,15 +136,15 @@
     <value>Home</value>
   </data>
   <data name="SystemCard.Description" xml:space="preserve">
-    <value>Configure.</value>
+    <value>Shortcuts, language and startup.</value>
   </data>
   <data name="SystemCard.Header" xml:space="preserve">
     <value>System</value>
   </data>
-  <data name="GettingStartedHeader.Text" xml:space="preserve">
+  <data name="GettingStartedExpander.Header" xml:space="preserve">
     <value>Getting started</value>
   </data>
-  <data name="GettingStartedText.Text" xml:space="preserve">
+  <data name="GettingStartedExpander.Description" xml:space="preserve">
     <value>Press Start, and everything behind the window you're using is dimmed. Put windows in the same layer to keep them visible together.</value>
   </data>
   <data name="LeftClick" xml:space="preserve">

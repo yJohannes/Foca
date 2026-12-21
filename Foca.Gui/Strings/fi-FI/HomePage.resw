@@ -136,15 +136,15 @@
     <value>Koti</value>
   </data>
   <data name="SystemCard.Description" xml:space="preserve">
-    <value>Muuta asetuksia.</value>
+    <value>Pikanäppäimet, kieli ja käynnistys.</value>
   </data>
   <data name="SystemCard.Header" xml:space="preserve">
     <value>Järjestelmä</value>
   </data>
-  <data name="GettingStartedHeader.Text" xml:space="preserve">
+  <data name="GettingStartedExpander.Header" xml:space="preserve">
     <value>Näin pääset alkuun</value>
   </data>
-  <data name="GettingStartedText.Text" xml:space="preserve">
+  <data name="GettingStartedExpander.Description" xml:space="preserve">
     <value>Paina Aloita, niin kaikki käyttämäsi ikkunan takana himmenee. Laita ikkunat samaan kerrokseen, niin ne pysyvät näkyvissä yhdessä.</value>
   </data>
   <data name="LeftClick" xml:space="preserve">
