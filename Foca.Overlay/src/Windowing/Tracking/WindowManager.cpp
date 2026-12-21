@@ -86,67 +86,6 @@ namespace Foca::Windowing
         window_monitor_.Stop();
     }
 
-    void WindowManager::AddIgnoredWindows(const std::vector<HWND>& hwnds)
-    {
-        std::lock_guard lock(mutex_);
-
-        for (const auto& hwnd : hwnds)
-        {
-            ignored_windows_.emplace_back(hwnd);
-        }
-    }
-
-
-    /* ================================================================== */
-    /*  LEVEL 1: primitives                                                */
-    /*  Basic operations on the layer model. Caller holds mutex_.          */
-    /* ================================================================== */
-
-    std::optional<LayerId> WindowManager::LayerOfLocked(HWND hwnd) const
-    {
-        return layer_model_.LayerOf(hwnd);
-    }
-
-    bool WindowManager::ContainsWindowLocked(HWND hwnd) const
-    {
-        return layer_model_.ContainsWindow(hwnd);
-    }
-
-    const std::unordered_set<HWND>* WindowManager::WindowsOfLocked(LayerId layer_id) const
-    {
-        return layer_model_.WindowsOf(layer_id);
-    }
-
-    std::unordered_map<LayerId, std::unordered_set<HWND>> WindowManager::AllLayersLocked() const
-    {
-        return layer_model_.Layers();
-    }
-
-    void WindowManager::AssignToNewLayerLocked(HWND hwnd)
-    {
-        layer_model_.AssignToNewLayer(hwnd);
-    }
-
-    void WindowManager::RemoveWindowLocked(HWND hwnd)
-    {
-        layer_model_.RemoveWindow(hwnd);
-    }
-
-    void WindowManager::MergeLayersLocked(LayerId from_layer_id, LayerId into_layer_id)
-    {
-        layer_model_.MergeLayers(from_layer_id, into_layer_id);
-    }
-
-    std::optional<LayerId> WindowManager::PopToNewLayerLocked(HWND hwnd)
-    {
-        return layer_model_.PopToNewLayer(hwnd);
-    }
-
-    bool WindowManager::MoveToLayerLocked(HWND hwnd, LayerId target_layer_id)
-    {
-        return layer_model_.MoveToLayer(hwnd, target_layer_id);
-    }
-
 
     /* ================================================================== */
     /*  LEVEL 2: combinations of primitives                                */
@@ -155,7 +94,7 @@ namespace Foca::Windowing
 
     bool WindowManager::AddWindowLocked(HWND hwnd)
     {
-        if (ContainsWindowLocked(hwnd))
+        if (layer_model_.ContainsWindow(hwnd))
         {
             FOCA_LOG_WARN(
                 "OnWindowAdded: HWND is already in a layer, keeping it there. HWND={:#x}",
@@ -163,50 +102,7 @@ namespace Foca::Windowing
             return false;
         }
 
-        AssignToNewLayerLocked(hwnd);
-        return true;
-    }
-
-    bool WindowManager::MergePreviousLayerIntoFocusedLayerLocked(HWND focused_hwnd, HWND previous_hwnd)
-    {
-        if (previous_hwnd == nullptr)
-        {
-            FOCA_LOG_DEBUG("MergePreviousLayerIntoFocusedLayer: Previous window is nullptr.");
-            return false;
-        }
-
-        const auto focused_layer_id = LayerOfLocked(focused_hwnd);
-
-        if (!focused_layer_id)
-        {
-            FOCA_LOG_WARN(
-                "MergePreviousLayerIntoFocusedLayer: Current window is not associated with any layer. HWND={:#x}",
-                reinterpret_cast<std::uintptr_t>(focused_hwnd));
-            return false;
-        }
-
-        const auto previous_layer_id = LayerOfLocked(previous_hwnd);
-
-        if (!previous_layer_id)
-        {
-            FOCA_LOG_WARN(
-                "MergePreviousLayerIntoFocusedLayer: Previous window is not associated with any layer. HWND={:#x}",
-                reinterpret_cast<std::uintptr_t>(previous_hwnd));
-            return false;
-        }
-
-        if (focused_layer_id == previous_layer_id)
-        {
-            FOCA_LOG_DEBUG("MergePreviousLayerIntoFocusedLayer: Current layer = previous layer");
-            return false;
-        }
-
-        /*
-         * Different layers:
-         *
-         * Merge the entire previous layer into the current layer.
-         */
-        MergeLayersLocked(*previous_layer_id, *focused_layer_id);
+        layer_model_.AssignToNewLayer(hwnd);
         return true;
     }
 
@@ -218,7 +114,7 @@ namespace Foca::Windowing
             return std::nullopt;
         }
 
-        const auto layer_id = PopToNewLayerLocked(hwnd);
+        const auto layer_id = layer_model_.PopToNewLayer(hwnd);
 
         if (!layer_id)
         {
@@ -234,7 +130,7 @@ namespace Foca::Windowing
     {
         FOCA_ASSERT(hwnd != nullptr, "hwnd is nullptr.");
 
-        const bool moved = MoveToLayerLocked(hwnd, target_layer_id);
+        const bool moved = layer_model_.MoveToLayer(hwnd, target_layer_id);
 
         if (!moved)
         {
@@ -252,7 +148,7 @@ namespace Foca::Windowing
         // Copy: popping windows out of the layer mutates the set we iterate.
         std::unordered_set<HWND> windows;
 
-        if (const auto* layer_hwnds = WindowsOfLocked(layer_id))
+        if (const auto* layer_hwnds = layer_model_.WindowsOf(layer_id))
             windows = *layer_hwnds;
 
         for (const auto window : windows)
@@ -279,45 +175,6 @@ namespace Foca::Windowing
 
         ApplyFocusedLayerZOrder();
         FocusWindow(focused_hwnd); // TODO: maybe not use this
-
-        NotifyLayersChanged();
-    }
-
-    void WindowManager::MergePreviousLayerIntoFocusedLayer()
-    {
-        {
-            std::lock_guard lock(mutex_);
-
-            const HWND focused_hwnd = window_monitor_.GetFocusedWindow();
-            const HWND previous_hwnd = GetPreviouslyFocusedWindow(focused_hwnd);
-
-            if (!MergePreviousLayerIntoFocusedLayerLocked(focused_hwnd, previous_hwnd))
-                return;
-        }
-
-        // Keep current focused and place the merged layer above the overlay.
-        ApplyFocusedLayerZOrder();
-
-        NotifyLayersChanged();
-    }
-
-    void WindowManager::MoveFocusedWindowToNewLayer()
-    {
-        const auto focus_history = window_monitor_.GetFocusHistory();
-
-        if (focus_history.empty())
-            return;
-
-        MoveWindowToNewLayer(focus_history[0]);
-    }
-
-    void WindowManager::SeparateAllWindowsFromLayer(LayerId layer_id)
-    {
-        {
-            std::lock_guard lock(mutex_);
-
-            SeparateAllWindowsFromLayerLocked(layer_id);
-        }
 
         NotifyLayersChanged();
     }
@@ -388,23 +245,6 @@ namespace Foca::Windowing
         return window_monitor_;
     }
 
-    HWND WindowManager::GetPreviouslyFocusedWindow(HWND hwnd) const
-    {
-        const auto focus_history = window_monitor_.GetFocusHistory();
-
-        const auto it = std::find(focus_history.begin(), focus_history.end(), hwnd);
-
-        if (it == focus_history.end() || std::next(it) == focus_history.end())
-            return nullptr;
-
-        return *std::next(it);
-    }
-
-    HWND WindowManager::GetFocusedWindow() const
-    {
-        return window_monitor_.GetFocusedWindow();
-    }
-
     bool WindowManager::HasOpenWindowOnScreenOf(HWND hwnd) const
     {
         const HMONITOR screen = window_system_->GetScreen(hwnd);
@@ -436,65 +276,7 @@ namespace Foca::Windowing
     {
         std::lock_guard lock(mutex_);
 
-        return LayerOfLocked(hwnd);
-    }
-
-    std::optional<LayerId> WindowManager::GetFocusedLayerId() const
-    {
-        return GetWindowLayerId(window_monitor_.GetFocusedWindow());
-    }
-
-    std::vector<LayerId> WindowManager::GetLayerIdsInZOrder() const
-    {
-        std::vector<LayerId> layer_ids;
-
-        const LayersSnapshot snapshot = GetLayersSnapshot();
-
-        layer_ids.reserve(snapshot.layers_top_to_bottom.size());
-
-        for (const LayerView& layer : snapshot.layers_top_to_bottom)
-            layer_ids.push_back(layer.id);
-
-        return layer_ids;
-    }
-
-    std::unordered_set<HWND> WindowManager::GetLayerWindows(LayerId layer_id) const
-    {
-        std::lock_guard lock(mutex_);
-
-        const auto* layer_hwnds = WindowsOfLocked(layer_id);
-
-        if (!layer_hwnds)
-            return {};
-
-        return *layer_hwnds;
-    }
-
-    std::vector<HWND> WindowManager::GetLayerWindowsInZOrder(LayerId layer_id) const
-    {
-        std::lock_guard lock(mutex_);
-
-        return ListLayerWindowsInZOrder(
-            layer_model_,
-            SnapshotTrackedWindowsInZOrder(),
-            layer_id);
-    }
-
-    std::unordered_map<LayerId, std::unordered_set<HWND>>
-        WindowManager::GetAllLayers() const
-    {
-        std::lock_guard lock(mutex_);
-
-        return AllLayersLocked();
-    }
-
-    bool WindowManager::LayerContainsWindow(LayerId layer_id, HWND hwnd) const
-    {
-        std::lock_guard lock(mutex_);
-
-        const auto* layer_hwnds = WindowsOfLocked(layer_id);
-
-        return layer_hwnds && layer_hwnds->contains(hwnd);
+        return layer_model_.LayerOf(hwnd);
     }
 
     LayersSnapshot WindowManager::GetLayersSnapshot() const
@@ -527,8 +309,7 @@ namespace Foca::Windowing
         NotifyLayersChanged();
         NotifyOpenWindowsChanged();
 
-        // Dont do this because not all newly opened windows should be brought to foreground.
-        // ApplyFocusedLayerZOrder();
+        // No restacking here: not every new window comes to the front.
     }
 
     void WindowManager::OnWindowRemoved(HWND hwnd)
@@ -536,7 +317,7 @@ namespace Foca::Windowing
         {
             std::lock_guard lock(mutex_);
 
-            RemoveWindowLocked(hwnd);
+            layer_model_.RemoveWindow(hwnd);
         }
 
         // Closing the last used window of another screen causes no foreground event.
@@ -648,17 +429,9 @@ namespace Foca::Windowing
         {
             std::lock_guard lock(mutex_);
 
-            std::vector<HWND> z_order;
-
-            for (const HWND hwnd : window_system_->GetTopLevelWindowsTopToBottom())
-            {
-                if (window_monitor_.IsTrackedWindow(hwnd) || IsOverlayWindowLocked(hwnd))
-                    z_order.push_back(hwnd);
-            }
-
             plans = PlanScreens(
                 layer_model_,
-                z_order,
+                SnapshotTrackedWindowsInZOrder(/*with_overlays*/ true),
                 overlay_hwnds_,
                 GetWindowsByUse(),
                 GetScreenOf(),
@@ -723,13 +496,13 @@ namespace Foca::Windowing
         return OrderByUse(window_monitor_.GetUsedWindows(), windows);
     }
 
-    std::vector<HWND> WindowManager::SnapshotTrackedWindowsInZOrder() const
+    std::vector<HWND> WindowManager::SnapshotTrackedWindowsInZOrder(bool with_overlays) const
     {
         std::vector<HWND> tracked_hwnds;
 
         for (const HWND hwnd : window_system_->GetTopLevelWindowsTopToBottom())
         {
-            if (window_monitor_.IsTrackedWindow(hwnd))
+            if (window_monitor_.IsTrackedWindow(hwnd) || (with_overlays && IsOverlayWindowLocked(hwnd)))
                 tracked_hwnds.push_back(hwnd);
         }
 

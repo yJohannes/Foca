@@ -29,9 +29,8 @@ namespace Foca::Windowing
      *
      * Internal structure of the layer operations (three levels):
      *
-     *   Level 1  Primitives   Basic single-step operations on the layer model:
-     *                         add, remove, merge, pop, move, lookup.
-     *                         Named *Locked. Caller holds mutex_. No logging
+     *   Level 1  Primitives   The methods of layer_model_: add, remove, merge,
+     *                         pop, move, lookup. Caller holds mutex_. No logging
      *                         policy, no notification, no restacking.
      *
      *   Level 2  Combinations Functions that combine primitives into one
@@ -53,8 +52,7 @@ namespace Foca::Windowing
      *  - Every public method and every monitor callback takes mutex_.
      *  - The z-order is PLANNED under the lock and APPLIED outside it
      *    (SetWindowPos can send messages to other threads).
-     *  - Layer ids are not stable handles. Prefer GetLayersSnapshot() over
-     *    "get ids, then query each id", and check the return values of the
+     *  - Layer ids are not stable handles. Check the return values of the
      *    Move* methods.
      */
     class WindowManager
@@ -84,9 +82,6 @@ namespace Foca::Windowing
         /// Stops the window events. No callbacks run after this returns.
         void Shutdown();
 
-        /// @brief Appends the given windows to the ignored windows list.
-        void AddIgnoredWindows(const std::vector<HWND>& hwnds);
-
         /* ------------------------------------------------------------------ */
         /*  Level 3: operations (public interface)                            */
         /* ------------------------------------------------------------------ */
@@ -98,10 +93,6 @@ namespace Foca::Windowing
          * @param layer_id Layer ID to break.
          */
         void BreakLayer(HWND focused_hwnd, LayerId layer_id);
-
-        void MergePreviousLayerIntoFocusedLayer();
-        void MoveFocusedWindowToNewLayer();
-        void SeparateAllWindowsFromLayer(LayerId layer_id);
 
         /// @brief Pop the specified window from its current layer and create a new layer for it.
         /// @return The layer the window is in afterwards, or nullopt if the window
@@ -124,10 +115,6 @@ namespace Foca::Windowing
 
         const WindowMonitor& GetWindowMonitor() const;
 
-        /// @brief Get the window that was focused before `hwnd`.
-        HWND GetPreviouslyFocusedWindow(HWND hwnd) const;
-        HWND GetFocusedWindow() const;
-
         /// @return false if the overlay couldn't go below the windows it lights, which happens when
         /// the focused window runs as administrator.
         bool IsOverlayPlaced(HWND overlay_hwnd) const;
@@ -148,16 +135,8 @@ namespace Foca::Windowing
          * (nullopt / empty / false), not an assertion.
          */
         std::optional<LayerId> GetWindowLayerId(HWND hwnd) const;
-        std::optional<LayerId> GetFocusedLayerId() const;
-        std::vector<LayerId> GetLayerIdsInZOrder() const;
-        std::unordered_set<HWND> GetLayerWindows(LayerId layer_id) const;
-        std::vector<HWND> GetLayerWindowsInZOrder(LayerId layer_id) const;
-        std::unordered_map<LayerId, std::unordered_set<HWND>> GetAllLayers() const;
-        bool LayerContainsWindow(LayerId layer_id, HWND hwnd) const;
 
-        /// @brief All layers, their windows and the focused window, captured
-        /// atomically. Use this instead of GetLayerIdsInZOrder() followed by
-        /// GetLayerWindowsInZOrder(id).
+        /// @brief All layers, their windows and the focused window, captured atomically.
         LayersSnapshot GetLayersSnapshot() const;
 
     private:
@@ -180,11 +159,6 @@ namespace Foca::Windowing
         /// @return false (and changes nothing) if the window is already in a layer.
         bool AddWindowLocked(HWND hwnd);
 
-        /// @brief Merge the layer of `previous_hwnd` into the layer of `focused_hwnd`.
-        /// @return true if layers were merged, false if there was nothing to merge
-        /// (missing window, window without layer, or both already in the same layer).
-        bool MergePreviousLayerIntoFocusedLayerLocked(HWND focused_hwnd, HWND previous_hwnd);
-
         /// @brief Pop `hwnd` into a new layer of its own. Logs if the window has no layer.
         std::optional<LayerId> MoveWindowToNewLayerLocked(HWND hwnd);
 
@@ -193,21 +167,6 @@ namespace Foca::Windowing
 
         /// @brief Give every window of the layer its own layer.
         void SeparateAllWindowsFromLayerLocked(LayerId layer_id);
-
-        /* ------------------------------------------------------------------ */
-        /*  Level 1: primitives on the layer model. Caller must hold mutex_.   */
-        /* ------------------------------------------------------------------ */
-
-        std::optional<LayerId> LayerOfLocked(HWND hwnd) const;
-        bool ContainsWindowLocked(HWND hwnd) const;
-        const std::unordered_set<HWND>* WindowsOfLocked(LayerId layer_id) const;
-        std::unordered_map<LayerId, std::unordered_set<HWND>> AllLayersLocked() const;
-
-        void AssignToNewLayerLocked(HWND hwnd);
-        void RemoveWindowLocked(HWND hwnd);
-        void MergeLayersLocked(LayerId from_layer_id, LayerId into_layer_id);
-        std::optional<LayerId> PopToNewLayerLocked(HWND hwnd);
-        bool MoveToLayerLocked(HWND hwnd, LayerId target_layer_id);
 
         /* ------------------------------------------------------------------ */
         /*  Notification, z-order (not layer operations; unchanged logic)      */
@@ -219,9 +178,9 @@ namespace Foca::Windowing
         /// @brief Locks internally. Call WITHOUT mutex_ held.
         void RestackScreens(Screens screens);
 
-        /// @brief Tracked windows in current OS z-order, topmost first.
-        /// Caller must hold mutex_.
-        std::vector<HWND> SnapshotTrackedWindowsInZOrder() const;
+        /// @brief Tracked windows in current OS z-order, topmost first, and the overlays if
+        /// `with_overlays`. Caller must hold mutex_.
+        std::vector<HWND> SnapshotTrackedWindowsInZOrder(bool with_overlays = false) const;
 
         ScreenOf GetScreenOf() const;
 
@@ -243,7 +202,6 @@ namespace Foca::Windowing
         LayersChangedCallback on_layers_changed_;
         OpenWindowsChangedCallback on_open_windows_changed_;
 
-        std::vector<HWND> ignored_windows_;
         LayerModel layer_model_;
         std::unique_ptr<IWindowSystem> window_system_;
 
