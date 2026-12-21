@@ -3,7 +3,8 @@
     x:Class="Foca.Views.Controls.WindowCard"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:media="using:Microsoft.UI.Xaml.Media">
+    xmlns:media="using:Microsoft.UI.Xaml.Media"
+    xmlns:l="using:WinUI3Localizer">
 
     <Border
         x:Name="Card"
@@ -54,12 +55,34 @@
                 </Grid>
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock
-                        Text="{x:Bind Window.AppName, Mode=OneWay}"
-                        FontSize="13"
-                        FontWeight="SemiBold"
-                        MaxLines="1"
-                        TextTrimming="CharacterEllipsis" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Windows shows this shield on anything that runs as administrator.
+                             Before the name, so a long name can still be shortened. -->
+                        <FontIcon
+                            Glyph="&#xEA18;"
+                            FontSize="12"
+                            Margin="0,0,4,0"
+                            Visibility="{x:Bind Window.IsAdmin, Mode=OneWay}">
+                            <ToolTipService.ToolTip>
+                                <ToolTip>
+                                    <TextBlock l:Uids.Uid="/LayersPage/AdminTip" TextWrapping="Wrap" />
+                                </ToolTip>
+                            </ToolTipService.ToolTip>
+                        </FontIcon>
+
+                        <TextBlock
+                            Grid.Column="1"
+                            Text="{x:Bind Window.AppName, Mode=OneWay}"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            MaxLines="1"
+                            TextTrimming="CharacterEllipsis" />
+                    </Grid>
                     <TextBlock
                         Text="{x:Bind Window.Title, Mode=OneWay}"
                         FontSize="11"

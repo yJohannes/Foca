@@ -130,7 +130,8 @@ public sealed partial class LayersViewModel : ObservableObject
                 Hwnd = hwnd,
                 AppName = info.AppName,
                 Title = info.WindowTitle,
-                Icon = info.Icon
+                Icon = info.Icon,
+                IsAdmin = info.IsAdmin
             };
         }
     }
@@ -262,11 +263,15 @@ public sealed partial class LayersViewModel : ObservableObject
         }
     }
 
-    public bool CanDropOnLayer(LayerItem target) => IsDragging && _dragSource != target;
+    // The overlay can't move the windows of a program that runs as administrator, so a layer
+    // with one couldn't come forward together. They can still be taken out of a layer.
+    public bool CanDropOnLayer(LayerItem target)
+        => IsDragging && _dragSource != target && !_dragWindow!.IsAdmin && !target.Windows.Any(w => w.IsAdmin);
 
     // From the pool, or out of a layer that has other windows. A window that already
     // sits alone in its own layer would change nothing.
-    public bool CanDropOnNewLayer => IsDragging && (_dragSource is null || _dragSource.Windows.Count > 1);
+    public bool CanDropOnNewLayer
+        => IsDragging && !_dragWindow!.IsAdmin && (_dragSource is null || _dragSource.Windows.Count > 1);
 
     /// <summary>Only a window that is in a layer can be taken out of it.</summary>
     public bool CanDropOnPool => IsDragging && _dragSource is not null;

@@ -21,6 +21,9 @@ public sealed partial class WindowItem : ObservableObject
 
     public bool NoIcon => Icon is null;
 
+    /// <summary>Its app runs as administrator, so the overlay can't move it, and it can't be in a layer.</summary>
+    public bool IsAdmin { get; set; }
+
     [ObservableProperty]
     private bool _isFocused;
 }

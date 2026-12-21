@@ -69,6 +69,49 @@ public class LayersViewModelTests
     }
 
     [Fact]
+    public async Task Windows_of_admin_programs_are_marked()
+    {
+        _overlay.Admins.Add(Edge);
+        await Publish((1, [Word]), (2, [Edge]));
+
+        Assert.True(_viewModel.Pool.Single(w => w.AppName == "Edge").IsAdmin);
+        Assert.False(_viewModel.Pool.Single(w => w.AppName == "Word").IsAdmin);
+    }
+
+    [Fact]
+    public async Task Admin_windows_cannot_join_a_layer_or_have_others_join_theirs()
+    {
+        _overlay.Admins.Add(Edge);
+        await Publish((1, [Word]), (2, [Edge]), (3, [Excel, Paint]));
+        var layer = _viewModel.Layers.Single();
+
+        Drag("Edge");
+        Assert.False(_viewModel.CanDropOnLayer(layer));
+        Assert.False(_viewModel.CanDropOnNewLayer);
+        _viewModel.EndDrag();
+
+        Drag("Word");
+        Assert.True(_viewModel.CanDropOnLayer(layer));
+        _viewModel.EndDrag();
+    }
+
+    [Fact]
+    public async Task An_admin_window_already_in_a_layer_can_be_taken_out_but_nothing_added()
+    {
+        _overlay.Admins.Add(Edge);
+        await Publish((1, [Word]), (3, [Edge, Paint]));
+        var layer = _viewModel.Layers.Single();
+
+        Drag("Word");
+        Assert.False(_viewModel.CanDropOnLayer(layer));
+        _viewModel.EndDrag();
+
+        Drag("Edge");
+        Assert.True(_viewModel.CanDropOnPool);
+        _viewModel.EndDrag();
+    }
+
+    [Fact]
     public async Task Layers_keep_the_order_of_their_ids()
     {
         await Publish((5, [Word, Edge]), (2, [Excel, Paint]));
@@ -384,6 +427,7 @@ public class LayersViewModelTests
         public Func<Task> BeforeAnswer { get; set; } = () => Task.CompletedTask;
         public Task BeforeInfo { get; set; } = Task.CompletedTask;
         public string Title { get; set; } = "Title";
+        public HashSet<long> Admins { get; } = [];
 
         public Task<bool> MoveWindowToLayerAsync(long hwnd, uint layerId)
         {
@@ -408,7 +452,7 @@ public class LayersViewModelTests
         {
             await BeforeInfo;
             return Names.TryGetValue(hwnd.ToInt64(), out var name)
-                ? new WindowAppInfo(hwnd, 0, "", name, Title, Icon: null)
+                ? new WindowAppInfo(hwnd, 0, "", name, Title, Icon: null, IsAdmin: Admins.Contains(hwnd.ToInt64()))
                 : null;
         }
 

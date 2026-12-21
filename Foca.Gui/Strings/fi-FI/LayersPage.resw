@@ -117,6 +117,9 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AdminTip.Text" xml:space="preserve">
+    <value>Toimii järjestelmänvalvojana. Windows ei anna Focan lisätä sitä kerrokseen.</value>
+  </data>
   <data name="AddRemoveTipBody.Text" xml:space="preserve">
     <value>Lisää ikkuna käyttämääsi kerrokseen napsauttamalla sitä Ctrl + Shift pohjassa. Poista se napsauttamalla uudelleen.</value>
   </data>

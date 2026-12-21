@@ -33,6 +33,8 @@ public sealed class AppInfoService : IAppInfoService
         string? path = GetExePath(pid);
         if (path is null) return null;
 
+        bool isAdmin = RunsAsAdministrator(pid);
+
         // UWP/packaged apps are hosted by ApplicationFrameHost; find the real process behind the window.
         if (Path.GetFileName(path).Equals("ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase))
         {
@@ -48,7 +50,7 @@ public sealed class AppInfoService : IAppInfoService
         string title = GetTitle(hwnd);
         ImageSource? icon = await GetIconAsync(path);
 
-        return new WindowAppInfo(hwnd, pid, path, name, title, icon);
+        return new WindowAppInfo(hwnd, pid, path, name, title, icon, isAdmin);
     }
 
     // ---------- Name / title ----------
@@ -155,6 +157,23 @@ public sealed class AppInfoService : IAppInfoService
             return Win32.QueryFullProcessImageName(h, 0, sb, ref size) ? sb.ToString() : null;
         }
         finally { Win32.CloseHandle(h); }
+    }
+
+    private static bool RunsAsAdministrator(uint pid)
+    {
+        IntPtr process = Win32.OpenProcess(Win32.PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+        if (process == IntPtr.Zero) return false;
+        try
+        {
+            if (!Win32.OpenProcessToken(process, Win32.TOKEN_QUERY, out IntPtr token)) return false;
+            try
+            {
+                return Win32.GetTokenInformation(token, Win32.TokenElevation, out uint elevated, sizeof(uint), out _)
+                    && elevated != 0;
+            }
+            finally { Win32.CloseHandle(token); }
+        }
+        finally { Win32.CloseHandle(process); }
     }
 
     private static uint FindHostedProcessId(IntPtr frameHost, uint hostPid)
