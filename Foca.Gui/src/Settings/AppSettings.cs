@@ -83,6 +83,9 @@ public sealed class SystemSettings
 
     /// <summary>The guide on the home page.</summary>
     public bool ShowGettingStarted { get; set; } = true;
+
+    /// <summary>Starts the overlay when the settings app opens, if it isn't running yet.</summary>
+    public bool StartDimmingOnOpen { get; set; } = true;
 }
 
 public sealed class WindowSettings

@@ -162,6 +162,12 @@
   <data name="DarkButton.Content" xml:space="preserve">
     <value>Tumma</value>
   </data>
+  <data name="StartDimmingOnOpenCard.Header" xml:space="preserve">
+    <value>Aloita himmennys, kun Foca avataan</value>
+  </data>
+  <data name="StartDimmingOnOpenCard.Description" xml:space="preserve">
+    <value>Käynnistä overlay, kun avaat tämän sovelluksen, jos se ei ole jo käynnissä.</value>
+  </data>
   <data name="LaunchOnStartUpCard.Header" xml:space="preserve">
     <value>Käynnistä automaattisesti</value>
   </data>

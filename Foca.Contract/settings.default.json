@@ -20,7 +20,8 @@
     "language": "en-US",
     "theme": "system",
     "launch_on_startup": false,
-    "show_getting_started": true
+    "show_getting_started": true,
+    "start_dimming_on_open": true
   },
   "window": {
     "x": -1,

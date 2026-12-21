@@ -53,6 +53,8 @@ public sealed class SystemSettingsPatch
     public bool? LaunchOnStartup { get; set; }
 
     public bool? ShowGettingStarted { get; set; }
+
+    public bool? StartDimmingOnOpen { get; set; }
 }
 
 public sealed class WindowSettingsPatch

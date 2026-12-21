@@ -20,7 +20,8 @@
     "language": "fi-FI",
     "theme": "light",
     "launch_on_startup": true,
-    "show_getting_started": false
+    "show_getting_started": false,
+    "start_dimming_on_open": false
   },
   "window": {
     "x": 10,

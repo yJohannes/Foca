@@ -143,6 +143,19 @@
                 </controls:SettingsCard>
 
                 <controls:SettingsCard
+                    l:Uids.Uid="/SystemPage/StartDimmingOnOpenCard">
+
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE768;"/>
+                    </controls:SettingsCard.HeaderIcon>
+
+                    <ToggleSwitch OnContent=""
+                                  OffContent=""
+                                  IsOn="{x:Bind ViewModel.StartDimmingOnOpen, Mode=TwoWay}"/>
+
+                </controls:SettingsCard>
+
+                <controls:SettingsCard
                     l:Uids.Uid="/SystemPage/LaunchOnStartUpCard">
 
                     <controls:SettingsCard.HeaderIcon>

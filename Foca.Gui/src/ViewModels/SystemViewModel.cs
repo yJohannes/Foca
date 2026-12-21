@@ -42,6 +42,9 @@ public sealed partial class SystemViewModel : ObservableObject
     private bool _showGettingStarted;
 
     [ObservableProperty]
+    private bool _startDimmingOnOpen;
+
+    [ObservableProperty]
     private bool _launchOnStartup;
 
     // False until the real state is known.
@@ -73,6 +76,7 @@ public sealed partial class SystemViewModel : ObservableObject
         Language = settings.Language;
         Theme = settings.Theme;
         ShowGettingStarted = settings.ShowGettingStarted;
+        StartDimmingOnOpen = settings.StartDimmingOnOpen;
     });
 
     private void Load(Action setProperties)
@@ -111,6 +115,8 @@ public sealed partial class SystemViewModel : ObservableObject
     }
 
     partial void OnShowGettingStartedChanged(bool value) => Update(s => s.ShowGettingStarted = value);
+
+    partial void OnStartDimmingOnOpenChanged(bool value) => Update(s => s.StartDimmingOnOpen = value);
 
     private void Update(Action<SystemSettingsPatch> setChanges)
     {

@@ -62,6 +62,9 @@ public sealed partial class MainWindow : Window, IThemeService
         overlay.QuitRequested += () => DispatcherQueue.TryEnqueue(SaveAndClose);
         SetFocaRunToggleButtonState(overlay.IsConnected);
 
+        if (ServiceLocator.Settings.Current.System.StartDimmingOnOpen)
+            StartDimmingOnOpen();
+
         // The button text is set from code, so the localizer doesn't update it.
         Localizer.Get().LanguageChanged += (_, _) =>
             OnOverlayConnectionChanged(overlay.IsConnected);
@@ -218,6 +221,20 @@ public sealed partial class MainWindow : Window, IThemeService
 
     private void OnOverlayConnectionChanged(bool connected)
         => DispatcherQueue.TryEnqueue(() => SetFocaRunToggleButtonState(connected));
+
+    // A second overlay exits right away, so this is safe when one is already running.
+    private static async void StartDimmingOnOpen()
+    {
+        try
+        {
+            if (!await ServiceLocator.OverlayController.TryLaunchOverlay())
+                Log.Warning("Couldn't start the overlay on open.");
+        }
+        catch (Exception ex)
+        {
+            Log.Error($"Failed to start the overlay on open: {ex}");
+        }
+    }
 
     private async void FocaRunToggleButton_Click(object sender, RoutedEventArgs e)
     {

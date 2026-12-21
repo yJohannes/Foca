@@ -48,6 +48,7 @@ public sealed class SystemViewModelTests : IAsyncLifetime
         Assert.Equal("fi-FI", viewModel.Language);
         Assert.Equal(Mode.Dark, viewModel.Theme);
         Assert.True(viewModel.ShowGettingStarted);
+        Assert.True(viewModel.StartDimmingOnOpen);
         Assert.True(viewModel.LaunchOnStartup);
         Assert.True(viewModel.CanChangeLaunchOnStartup);
         Assert.Empty(_app.Calls);
@@ -82,6 +83,14 @@ public sealed class SystemViewModelTests : IAsyncLifetime
         Create().ShowGettingStarted = false;
 
         Assert.Equal(["""patch {"show_getting_started":false}"""], _app.Calls);
+    }
+
+    [Fact]
+    public void Not_starting_the_dimming_on_open_is_saved()
+    {
+        Create().StartDimmingOnOpen = false;
+
+        Assert.Equal(["""patch {"start_dimming_on_open":false}"""], _app.Calls);
     }
 
     [Fact]
