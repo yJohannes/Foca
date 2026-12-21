@@ -9,6 +9,7 @@
 #include "Core/Strings.h"
 
 #include "Windowing/Model/Types.h"
+#include "Windowing/Model/WindowInfo.h"
 #include "Windowing/Tracking/WindowMonitor.h"
 #include "Windowing/Win32/Win32WindowSystem.h"
 
@@ -38,11 +39,7 @@ namespace Foca::Windowing
         on_open_windows_changed_ = std::move(callback);
     }
 
-    void WindowManager::SetWindowFocusedCallback(WindowFocusedCallback callback)
-    {
-        std::lock_guard lock(mutex_);
-        on_window_focused_ = std::move(callback);
-    }
+
 
     void WindowManager::Initialize(std::vector<HWND> overlay_hwnds)
     {
@@ -343,6 +340,23 @@ namespace Foca::Windowing
 
     bool WindowManager::MoveWindowToExistingLayer(HWND hwnd, LayerId target_layer_id)
     {
+        std::vector<HWND> joining{ hwnd };
+
+        {
+            std::lock_guard lock(mutex_);
+
+            if (const auto* layer_hwnds = layer_model_.WindowsOf(target_layer_id))
+                joining.insert(joining.end(), layer_hwnds->begin(), layer_hwnds->end());
+        }
+
+        // The overlay can't move the windows of a program that runs as administrator, so such a
+        // window couldn't come forward with the rest of its layer.
+        if (std::ranges::any_of(joining, RunsAsAdministrator))
+        {
+            FOCA_LOG_INFO("MoveWindowToExistingLayer: A window of a program that runs as administrator can't be in a layer.");
+            return false;
+        }
+
         bool moved = false;
 
         {
@@ -588,15 +602,6 @@ namespace Foca::Windowing
 
         NotifyLayersChanged();
         NotifyOpenWindowsChanged(); // The window can have moved to another screen without us noticing.
-
-        WindowFocusedCallback callback;
-        {
-            std::lock_guard lock(mutex_);
-            callback = on_window_focused_;
-        }
-
-        if (callback)
-            callback(window_info.hwnd);
     }
 
 

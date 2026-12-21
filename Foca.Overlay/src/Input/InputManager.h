@@ -30,12 +30,6 @@ namespace Foca::Input
         bool HandleMouseInput(const MouseEvent& event);
 
     private:
-        /// @param last_used The last used window on the screen of the click.
-        /// @return false if the click changed nothing, so the window should get it.
-        bool HandleLayerClick(const MouseEvent& event, HWND last_used);
-
-        void OnWindowFocused(HWND hwnd);
-
         Windowing::WindowManager& window_manager_;
         MouseHook mouse_hook_;
     };
