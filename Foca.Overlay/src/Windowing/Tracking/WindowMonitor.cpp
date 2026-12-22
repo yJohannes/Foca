@@ -139,8 +139,15 @@ namespace Foca::Windowing
     {
         switch (event.kind)
         {
+        // A window can get the focus before it can be tracked, and then no foreground event
+        // follows when it can. Device Manager gets it while still hidden, and a Store app, such
+        // as Calculator, while still cloaked.
         case WinEventSource::EventKind::WindowShown:
-            TrackWindow(event.hwnd);
+        case WinEventSource::EventKind::WindowUncloaked:
+            if (::GetForegroundWindow() == event.hwnd)
+                HandleForegroundChange(event.hwnd);
+            else
+                TrackWindow(event.hwnd);
             break;
 
         case WinEventSource::EventKind::WindowHidden:
@@ -158,15 +165,6 @@ namespace Foca::Windowing
 
         case WinEventSource::EventKind::MinimizeEnded:
             HandleMinimizeChange(event.hwnd, false);
-            break;
-
-        case WinEventSource::EventKind::WindowUncloaked:
-            // A Store app, such as Calculator, opens cloaked and already has the focus then, so
-            // the filter turned it down. No foreground event follows when it appears.
-            if (::GetForegroundWindow() == event.hwnd)
-                HandleForegroundChange(event.hwnd);
-            else
-                TrackWindow(event.hwnd);
             break;
 
         case WinEventSource::EventKind::ZOrderChanged:
