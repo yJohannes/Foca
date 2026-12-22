@@ -42,8 +42,10 @@ namespace Foca::Overlay
         }
 
         // WS_EX_LAYERED: required for SetLayeredWindowAttributes
-        // WS_EX_NOACTIVATE: never takes the focus, and isn't on the taskbar
-        const DWORD ex_style = WS_EX_LAYERED | WS_EX_NOACTIVATE;
+        // WS_EX_NOACTIVATE: never takes the focus
+        // WS_EX_TOOLWINDOW: never on the taskbar or in Alt+Tab. WS_EX_NOACTIVATE alone isn't
+        // enough: Explorer can add the window when it rebuilds the taskbar, such as after sleep.
+        const DWORD ex_style = WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW;
 
         hwnd_ = ::CreateWindowExW(
             ex_style,
