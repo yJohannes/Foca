@@ -39,12 +39,15 @@ namespace Foca::Windowing
         /// @return false if nothing changed or the window isn't tracked.
         bool SetMinimized(HWND hwnd, bool minimized);
 
-        /// @return true if at least one tracked window isn't minimized.
+        /// @return false if nothing changed or the window isn't tracked.
+        bool SetCloaked(HWND hwnd, bool cloaked);
+
+        /// @return true if at least one tracked window is open: not minimized or cloaked.
         bool HasOpenWindow() const;
 
         bool IsTracked(HWND hwnd) const;
 
-        /// @return true if the window is tracked and not minimized.
+        /// @return true if the window is tracked and open: not minimized or cloaked.
         bool IsOpen(HWND hwnd) const;
 
         std::optional<WindowInfo> Find(HWND hwnd) const;

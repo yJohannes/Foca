@@ -75,11 +75,23 @@ namespace Foca::Windowing
         return true;
     }
 
+    bool WindowRegistry::SetCloaked(HWND hwnd, bool cloaked)
+    {
+        const auto it = tracked_windows_.find(hwnd);
+
+        if (it == tracked_windows_.end() || it->second.cloaked == cloaked)
+            return false;
+
+        it->second.cloaked = cloaked;
+
+        return true;
+    }
+
     bool WindowRegistry::HasOpenWindow() const
     {
         return std::ranges::any_of(
             tracked_windows_,
-            [](const auto& entry) { return !entry.second.minimized; });
+            [](const auto& entry) { return entry.second.IsOpen(); });
     }
 
     bool WindowRegistry::IsTracked(HWND hwnd) const
@@ -91,7 +103,7 @@ namespace Foca::Windowing
     {
         const auto it = tracked_windows_.find(hwnd);
 
-        return it != tracked_windows_.end() && !it->second.minimized;
+        return it != tracked_windows_.end() && it->second.IsOpen();
     }
 
     std::optional<WindowInfo> WindowRegistry::Find(HWND hwnd) const

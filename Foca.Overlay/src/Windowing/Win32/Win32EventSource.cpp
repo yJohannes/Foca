@@ -95,7 +95,7 @@ namespace Foca::Windowing
             { EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND },
             { EVENT_SYSTEM_MINIMIZESTART, EVENT_SYSTEM_MINIMIZEEND },
             { EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND },
-            { EVENT_OBJECT_UNCLOAKED, EVENT_OBJECT_UNCLOAKED },
+            { EVENT_OBJECT_CLOAKED, EVENT_OBJECT_UNCLOAKED },
         };
 
         std::vector<HWINEVENTHOOK> hooks;
@@ -268,6 +268,10 @@ namespace Foca::Windowing
 
         case EVENT_OBJECT_DESTROY:
             Emit(EventKind::WindowDestroyed, hwnd);
+            break;
+
+        case EVENT_OBJECT_CLOAKED:
+            Emit(EventKind::WindowCloaked, hwnd);
             break;
 
         case EVENT_OBJECT_UNCLOAKED:

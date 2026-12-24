@@ -22,6 +22,7 @@ namespace Foca::Windowing
         window_removed_callback_ = std::move(callbacks.on_window_removed);
         window_foreground_callback_ = std::move(callbacks.on_window_foreground);
         window_minimized_callback_ = std::move(callbacks.on_window_minimized);
+        window_cloaked_callback_ = std::move(callbacks.on_window_cloaked);
         window_moved_callback_ = std::move(callbacks.on_window_moved);
         z_order_changed_callback_ = std::move(callbacks.on_z_order_changed);
     }
@@ -144,10 +145,19 @@ namespace Foca::Windowing
         // as Calculator, while still cloaked.
         case WinEventSource::EventKind::WindowShown:
         case WinEventSource::EventKind::WindowUncloaked:
+            if (event.kind == WinEventSource::EventKind::WindowUncloaked)
+                HandleCloakChange(event.hwnd, false);
+
             if (::GetForegroundWindow() == event.hwnd)
                 HandleForegroundChange(event.hwnd);
             else
                 TrackWindow(event.hwnd);
+            break;
+
+        // Switching to another virtual desktop cloaks the windows of the old one. They stay
+        // tracked, so they are still in their layers when the user comes back.
+        case WinEventSource::EventKind::WindowCloaked:
+            HandleCloakChange(event.hwnd, true);
             break;
 
         case WinEventSource::EventKind::WindowHidden:
@@ -193,6 +203,21 @@ namespace Foca::Windowing
         // Do not invoke callbacks while holding mutex_.
         if (changed && window_minimized_callback_)
             window_minimized_callback_(hwnd, minimized);
+    }
+
+    void WindowMonitor::HandleCloakChange(HWND hwnd, bool cloaked)
+    {
+        bool changed = false;
+
+        {
+            std::lock_guard lock(mutex_);
+
+            changed = registry_.SetCloaked(hwnd, cloaked);
+        }
+
+        // Do not invoke callbacks while holding mutex_.
+        if (changed && window_cloaked_callback_)
+            window_cloaked_callback_(hwnd, cloaked);
     }
 
     void WindowMonitor::HandleForegroundChange(HWND hwnd)

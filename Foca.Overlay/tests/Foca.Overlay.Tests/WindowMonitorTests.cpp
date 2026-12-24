@@ -77,6 +77,71 @@ TEST(WindowMonitor, ReportsMinimizingAndRestoring)
     ::DestroyWindow(window);
 }
 
+// Switching to another virtual desktop cloaks the windows of the old one. Nothing must be dimmed
+// on the new desktop when its last window closes.
+TEST(WindowMonitor, ACloakedWindowIsNotOpen)
+{
+    const HWND window = ::CreateWindowExW(
+        WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"Static", L"Foca test", WS_POPUP,
+        0, 0, 10, 10, nullptr, nullptr, nullptr, nullptr);
+    ASSERT_TRUE(window);
+    ::ShowWindow(window, SW_SHOWNOACTIVATE);
+
+    std::atomic<int> cloaked = 0;
+    std::atomic<int> uncloaked = 0;
+
+    WindowMonitor monitor(WindowFilter([window](HWND hwnd) { return hwnd == window; }));
+    monitor.Initialize({
+        .on_window_cloaked = [&](HWND, bool is_cloaked) { ++(is_cloaked ? cloaked : uncloaked); } });
+    monitor.Start();
+    EXPECT_TRUE(monitor.HasOpenWindow());
+
+    // Only the events: the window stays where it is, so the test doesn't disturb the desktop.
+    const auto notify = [window](DWORD event)
+        {
+            ::NotifyWinEvent(event, window, OBJID_WINDOW, CHILDID_SELF);
+        };
+
+    // The hooks are installed on another thread, so repeat until the first event arrives.
+    for (int i = 0; i < 200 && cloaked == 0; ++i)
+    {
+        notify(EVENT_OBJECT_CLOAKED);
+        ::Sleep(10);
+    }
+
+    ::Sleep(50);
+    EXPECT_GT(cloaked, 0);
+    EXPECT_FALSE(monitor.HasOpenWindow());
+    EXPECT_TRUE(monitor.IsTrackedWindow(window)) << "It keeps its layer.";
+
+    const int uncloaked_before = uncloaked;
+    notify(EVENT_OBJECT_UNCLOAKED);
+
+    // Uncloaking tracks the window again, which asks this thread for its title. Answer it,
+    // or stopping the monitor would wait forever.
+    const auto answer_messages = [](int ms)
+        {
+            for (int i = 0; i < ms / 10; ++i)
+            {
+                MSG msg{};
+                while (::PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
+                    ::DispatchMessageW(&msg);
+
+                ::Sleep(10);
+            }
+        };
+
+    for (int i = 0; i < 200 && uncloaked == uncloaked_before; ++i)
+        answer_messages(10);
+
+    EXPECT_GT(uncloaked, uncloaked_before);
+    EXPECT_TRUE(monitor.HasOpenWindow());
+
+    answer_messages(100);
+    monitor.Stop();
+    ::DestroyWindow(window);
+}
+
 // Dragging a window to another screen changes what is dimmed there.
 TEST(WindowMonitor, ReportsWhenTheUserLetsGoOfAWindow)
 {

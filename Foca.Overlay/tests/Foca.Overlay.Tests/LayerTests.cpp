@@ -202,6 +202,30 @@ TEST(WindowRegistry, KnowsIfAnyWindowIsOpen)
     EXPECT_FALSE(registry.HasOpenWindow());
 }
 
+// The windows on the other virtual desktops are cloaked. Closing the last window on this one
+// must leave nothing to dim, but the cloaked windows keep their layers for when they return.
+TEST(WindowRegistry, CloakedWindowsAreTrackedButNotOpen)
+{
+    WindowRegistry registry;
+    registry.Track({ .hwnd = A });
+    registry.Track({ .hwnd = B });
+    registry.SetFocused(B);
+    registry.SetFocused(A);
+
+    EXPECT_TRUE(registry.SetCloaked(B, true));
+    EXPECT_FALSE(registry.SetCloaked(B, true)) << "Already cloaked.";
+    EXPECT_FALSE(registry.SetCloaked(C, true)) << "Not tracked.";
+    EXPECT_TRUE(registry.IsTracked(B));
+    EXPECT_FALSE(registry.IsOpen(B));
+    EXPECT_EQ(registry.GetUsedWindows(), (Windows{ A }));
+
+    registry.Untrack(A);
+    EXPECT_FALSE(registry.HasOpenWindow());
+
+    registry.SetCloaked(B, false);
+    EXPECT_TRUE(registry.HasOpenWindow());
+}
+
 TEST(WindowRegistry, UntrackingForgetsTheFocus)
 {
     WindowRegistry registry;

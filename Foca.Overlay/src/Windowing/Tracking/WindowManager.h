@@ -148,6 +148,7 @@ namespace Foca::Windowing
         void OnWindowRemoved(HWND hwnd);
         void OnWindowForeground(const WindowInfo& window_info);
         void OnWindowMinimized(HWND hwnd, bool minimized);
+        void OnWindowCloaked(HWND hwnd, bool cloaked);
         void OnWindowMoved(HWND hwnd);
         void OnZOrderChanged();
 

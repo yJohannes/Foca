@@ -41,6 +41,9 @@ namespace Foca::Windowing
         using WindowMinimizedCallback =
             std::function<void(HWND, bool minimized)>;
 
+        using WindowCloakedCallback =
+            std::function<void(HWND, bool cloaked)>;
+
         using WindowMovedCallback =
             std::function<void(HWND)>;
 
@@ -53,6 +56,7 @@ namespace Foca::Windowing
             WindowRemovedCallback on_window_removed;
             WindowForegroundCallback on_window_foreground;
             WindowMinimizedCallback on_window_minimized; // also called when restored
+            WindowCloakedCallback on_window_cloaked; // also called when uncloaked
             WindowMovedCallback on_window_moved; // when the user lets go of it
             ZOrderChangedCallback on_z_order_changed;
         };
@@ -73,7 +77,7 @@ namespace Foca::Windowing
         void Stop();
 
         bool IsTrackedWindow(HWND hwnd) const;
-        bool IsOpenWindow(HWND hwnd) const; // tracked and not minimized
+        bool IsOpenWindow(HWND hwnd) const; // tracked, and not minimized or cloaked
         bool HasOpenWindow() const;
 
         std::vector<WindowInfo> GetTrackedWindows() const;
@@ -98,6 +102,7 @@ namespace Foca::Windowing
         void HandleSourceEvent(const WinEventSource::Event& event);
         void HandleForegroundChange(HWND hwnd);
         void HandleMinimizeChange(HWND hwnd, bool minimized);
+        void HandleCloakChange(HWND hwnd, bool cloaked);
 
         /// @return true if the window was newly added.
         bool TrackWindow(HWND hwnd);
@@ -108,6 +113,7 @@ namespace Foca::Windowing
         WindowRemovedCallback window_removed_callback_ = nullptr;
         WindowForegroundCallback window_foreground_callback_ = nullptr;
         WindowMinimizedCallback window_minimized_callback_ = nullptr;
+        WindowCloakedCallback window_cloaked_callback_ = nullptr;
         WindowMovedCallback window_moved_callback_ = nullptr;
         ZOrderChangedCallback z_order_changed_callback_ = nullptr;
 

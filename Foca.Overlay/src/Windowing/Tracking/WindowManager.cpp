@@ -60,6 +60,7 @@ namespace Foca::Windowing
             .on_window_removed = std::bind_front(&WindowManager::OnWindowRemoved, this),
             .on_window_foreground = std::bind_front(&WindowManager::OnWindowForeground, this),
             .on_window_minimized = std::bind_front(&WindowManager::OnWindowMinimized, this),
+            .on_window_cloaked = std::bind_front(&WindowManager::OnWindowCloaked, this),
             .on_window_moved = std::bind_front(&WindowManager::OnWindowMoved, this),
             .on_z_order_changed = std::bind_front(&WindowManager::OnZOrderChanged, this) });
 
@@ -251,7 +252,7 @@ namespace Foca::Windowing
 
         return std::ranges::any_of(
             window_monitor_.GetTrackedWindows(),
-            [&](const WindowInfo& window) { return !window.minimized && window_system_->GetScreen(window.hwnd) == screen; });
+            [&](const WindowInfo& window) { return window.IsOpen() && window_system_->GetScreen(window.hwnd) == screen; });
     }
 
     HWND WindowManager::GetLastUsedWindowOnScreenOf(HWND hwnd) const
@@ -335,6 +336,15 @@ namespace Foca::Windowing
         // When minimizing, only the other screens need an update: this screen gets one from the
         // foreground event that follows.
         RestackScreens(minimized ? Screens::AllButFocused : Screens::All);
+
+        NotifyOpenWindowsChanged();
+    }
+
+    void WindowManager::OnWindowCloaked(HWND /*hwnd*/, bool /*cloaked*/)
+    {
+        // A window that was lit can now be on another virtual desktop, or one comes back from
+        // there. No foreground event follows when the new desktop has no windows.
+        RestackScreens(Screens::All);
 
         NotifyOpenWindowsChanged();
     }
