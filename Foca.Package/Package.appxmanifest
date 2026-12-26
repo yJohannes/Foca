@@ -9,13 +9,13 @@
   IgnorableNamespaces="uap rescap uap18 desktop">
 
   <Identity
-    Name="jhans.Foca"
+    Name="yJohannes.Foca"
     Publisher="CN=EE84E6D3-6FDE-43A5-B7E6-7BAC5D0B24AE"
     Version="1.0.0.0" />
 
   <Properties>
     <DisplayName>Foca</DisplayName>
-    <PublisherDisplayName>jhans</PublisherDisplayName>
+    <PublisherDisplayName>yJohannes</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
 
