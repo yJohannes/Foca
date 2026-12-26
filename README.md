@@ -2,6 +2,10 @@
 
 Foca dims the windows in the background so you can focus on your work. It runs on Windows 10 (version 1809 or later) and Windows 11.
 
+![The Foca settings app in focus, with a code editor and a browser dimmed behind it](docs/foca.png)
+
+<sub>The desktop is black but the windows still have a colorful Mica tint, thanks to my other tool, [Mica Color Changer](https://github.com/yJohannes/MicaColorChanger).</sub>
+
 Each window starts in its own layer, and everything outside the focused window's layer is dimmed. Put windows in the same layer to keep them visible together.
 
 | Shortcut | What it does |
