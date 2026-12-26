@@ -1,7 +1,5 @@
 # Changelog
 
-What changed for the people who use Foca, newest version first.
-
 ## 1.0.0 - 2026-12-26
 
 The first release.

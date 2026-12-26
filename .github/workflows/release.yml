@@ -38,6 +38,10 @@ jobs:
           $tag = 'v' + ([version]$manifest.Package.Identity.Version).ToString(3)
           $released = @(gh release list --limit 1000 --json tagName --jq '.[].tagName')
           $is_new = ($tag -notin $released).ToString().ToLower()
+          # The release text needs it, so stop before the long build.
+          if ($is_new -eq 'true' -and (Get-Content CHANGELOG.md -Raw) -notmatch "(?m)^## $([regex]::Escape($tag.TrimStart('v')))\b") {
+            throw "CHANGELOG.md has no section for $tag."
+          }
           "tag=$tag", "is_new=$is_new" | Tee-Object -Append $env:GITHUB_OUTPUT
 
   release:
@@ -112,11 +116,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
+          $version = [regex]::Escape($env:TAG.TrimStart('v'))
+          # From the heading of this version to the next one.
+          $changes = [regex]::Match((Get-Content CHANGELOG.md -Raw), "(?ms)^## $version\b[^\n]*\n(.*?)(?=^## |\z)").Groups[1].Value.Trim()
           @'
           **To install:** download and open the `Foca-Setup` file. Windows may warn about it, because the installer isn't signed with a paid certificate. Then choose **More info** and **Run anyway**.
 
           The `symbols.zip` file is only for reading crash dumps.
-          '@ | Set-Content "$env:RUNNER_TEMP\notes.md"
+          '@, "## What's new", $changes -join "`n`n" | Set-Content "$env:RUNNER_TEMP\notes.md"
           $assets = (Get-ChildItem "$env:RUNNER_TEMP\assets").FullName
           gh release create $env:TAG @assets --target $env:GITHUB_SHA --title "Foca $env:TAG" `
             --notes-file "$env:RUNNER_TEMP\notes.md" --generate-notes
