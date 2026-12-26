@@ -74,6 +74,6 @@ These are on purpose, so don't "fix" them:
 ## Git
 
 - Work happens on `dev`. Bigger features get their own branch from `dev`, such as `feature/multimonitor`.
-- `main` has only released versions. At a release, `dev` is merged into `main` and the merge is tagged, such as `v1.0.0`.
+- `main` has only released versions. At a release, `dev` is merged into `main`. When `main` is pushed with a new version in `Package.appxmanifest`, `.github/workflows/release.yml` builds it, tags it, such as `v1.0.0`, and makes a GitHub release.
 - Commit messages look like `fix(overlay): sleep until a window event arrives`. The types in use are `feat`, `fix`, `refactor`, `chore`, `docs` and `test`, and the scopes `overlay`, `gui` and `package`.
 - Don't commit or push unless asked. Suggest a commit message instead.

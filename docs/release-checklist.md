@@ -7,7 +7,7 @@ Everything to do for a release, in order. Copy the list into an issue or a note 
 - [ ] Every feature branch is merged into `dev`, and the working tree is clean.
 - [ ] The overlay and its tests build in Debug and Release without warnings, and every test passes. The commands are in `CLAUDE.md`.
 - [ ] The settings app's tests pass, and the app builds in Debug and Release without warnings.
-- [ ] The version is raised in `Foca.Package/Package.appxmanifest` (`Version="1.0.0.0"` for the first release). The Store needs a higher version for every update, and the last number must stay 0.
+- [ ] The version is raised in `Foca.Package/Package.appxmanifest` and `Foca.Overlay/Foca.Overlay.rc` (`Version="1.0.0.0"` for the first release). The Store needs a higher version for every update, and the last number must stay 0.
 - [ ] `Foca.Package/THIRD-PARTY-NOTICES.txt` and `Foca.Gui/src/Services/Libraries.cs` list every library in use.
 - [ ] A license is chosen for Foca itself, if the code will be public.
 
@@ -52,13 +52,13 @@ In Partner Center, for the app you have already reserved:
 ## 5. After it's published
 
 - [ ] Install Foca from the Store on one PC and check that it starts and dims.
-- [ ] Merge `dev` into `main`, tag it, and push both:
+- [ ] Merge `dev` into `main` and push it. GitHub then builds the version, tags it and makes a release. Don't tag it yourself:
 
   ```bash
   git checkout main
   git merge dev
-  git tag v1.0.0
-  git push origin main v1.0.0
+  git push origin main
   git checkout dev
   ```
+- [ ] Check that the release is on GitHub, and see the **Actions** tab if it isn't. Its package is signed with its own certificate, so it isn't the one for the Store.
 - [ ] Watch the crash reports in Partner Center for the first days.
