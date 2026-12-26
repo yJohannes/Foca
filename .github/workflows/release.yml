@@ -5,6 +5,8 @@ name: Release
 on:
   push:
     branches: [main]
+  # Adds a button to the Actions tab, for when a push didn't start it or a run failed.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,8 +18,10 @@ defaults:
     shell: pwsh
 
 jobs:
-  # Runs on Linux, because Windows minutes cost more and most pushes may not need them.
+  # A small job of its own, so that a push without a new version doesn't start the long one.
   version:
+    # The button can also be used on other branches, but only main is released.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
