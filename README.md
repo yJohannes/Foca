@@ -47,3 +47,7 @@ dotnet test Foca.Gui/tests/Foca.Gui.Tests/Foca.Gui.Tests.csproj
 ```
 
 When you change a setting or a method that both programs use, change `Foca.Contract` first. Then the tests show what is left to do on each side.
+
+## License
+
+Foca is under the [MIT license](LICENSE). The libraries it uses have their own, listed in [THIRD-PARTY-NOTICES.txt](Foca.Package/THIRD-PARTY-NOTICES.txt).
