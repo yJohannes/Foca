@@ -83,14 +83,29 @@ jobs:
           Foca.Overlay/tests/Foca.Overlay.Tests/x64/Release/Foca.Overlay.Tests.exe
           dotnet test Foca.Gui/tests/Foca.Gui.Tests/Foca.Gui.Tests.csproj -c Release
 
-      # Leaves out the libraries for other processors, which are most of the size.
-      - name: Collect the files
+      - name: Create the installer
         run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          [xml]$manifest = Get-Content Foca.Package/Package.appxmanifest -Raw
           $package = Get-Item "$env:RUNNER_TEMP\package\*_Test"
           $assets = New-Item -ItemType Directory "$env:RUNNER_TEMP\assets"
           Move-Item "$package\*.appxsym" "$assets\Foca-$env:TAG-symbols.zip"
-          Get-ChildItem "$package\Dependencies" -Exclude x64 | Remove-Item -Recurse
-          Compress-Archive "$package\*" "$assets\Foca-$env:TAG-x64.zip"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Qp "/O$assets" "/DAppVersion=$($env:TAG.TrimStart('v'))" `
+            "/DPackageName=$($manifest.Package.Identity.Name)" "/DPackageFolder=$package" Foca.Package/Setup.iss
+
+      - name: Test the installer
+        run: |
+          [xml]$manifest = Get-Content Foca.Package/Package.appxmanifest -Raw
+          $identity = $manifest.Package.Identity
+          $log = "$env:RUNNER_TEMP\setup.log"
+          $setup = Start-Process (Get-Item "$env:RUNNER_TEMP\assets\Foca-Setup-*.exe") -PassThru -Wait `
+            -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=`"$log`""
+          Get-Content $log
+          if ($setup.ExitCode -ne 0) { throw "The installer failed with exit code $($setup.ExitCode)." }
+          $installed = powershell.exe -NoProfile -Command "Get-AppxPackage $($identity.Name) | ForEach-Object { `$_.PackageFamilyName + ' ' + `$_.Version }"
+          "Installed: $installed"
+          # The installer starts Foca by this name.
+          if ($installed -ne "$($identity.Name)_rngs9x2xdrskr $($identity.Version)") { throw 'Foca was not installed as expected.' }
 
       - name: Publish the release
         env:
@@ -98,7 +113,7 @@ jobs:
         run: |
           $PSNativeCommandUseErrorActionPreference = $true
           @'
-          **To install:** download the `x64.zip` file, extract it, right-click `Install.ps1` and choose **Run with PowerShell**. It asks for administrator rights to trust the certificate that this release is signed with.
+          **To install:** download and open the `Foca-Setup` file. Windows may warn about it, because the installer isn't signed with a paid certificate. Then choose **More info** and **Run anyway**.
 
           The `symbols.zip` file is only for reading crash dumps.
           '@ | Set-Content "$env:RUNNER_TEMP\notes.md"

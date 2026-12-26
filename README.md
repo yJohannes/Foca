@@ -20,7 +20,7 @@ The two keyboard shortcuts can be changed in the settings app. You can also mana
 | [`Foca.Overlay`](Foca.Overlay/README.md) | The overlay (C++). Follows the open windows, keeps the layers and does the dimming |
 | [`Foca.Gui`](Foca.Gui/README.md) | The settings app (C#, WinUI 3) |
 | [`Foca.Contract`](Foca.Contract/README.md) | Sample JSON that the tests of both programs check, so the two keep understanding each other |
-| `Foca.Package` | The MSIX package that installs both |
+| `Foca.Package` | The MSIX package that installs both, and the installer for the GitHub releases |
 
 The programs talk over a named pipe. The overlay keeps running when the settings app is closed.
 
