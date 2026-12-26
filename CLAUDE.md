@@ -66,6 +66,7 @@ These are on purpose, so don't "fix" them:
 - The dimming fades when it turns on or off, but not when another window gets the focus. Only Foca's own setting turns fading off, not "Animation effects" in the settings of Windows.
 - Windows shows an auto-hidden taskbar when the last window is minimized. Foca leaves that alone.
 - Windows keeps programs that run as administrator, such as Device Manager, out of Foca's reach. Foca goes around it to put the overlay below them. If that fails, nothing is dimmed on that screen while such a window has the focus. Foca can't move their windows, so they can't be in a layer, neither with Ctrl+Shift+click nor in the settings app. The settings app marks them with a shield.
+- A debug build is packaged as its own app, "Foca Dev", so it can be installed next to the real one. Only one overlay runs at a time, because both use the same pipe and shortcuts.
 - Foca has no update check as of now. The Microsoft Store updates it.
 - Foca has no sounds and no AI libraries. `Foca.Gui.csproj` leaves out the ones that come with the Windows App SDK.
 - Foca doesn't use the network, and the About page promises that.

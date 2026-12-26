@@ -34,7 +34,7 @@ You need Visual Studio 2026 with the tools for C++ desktop and WinUI application
    git clone --recurse-submodules https://github.com/yJohannes/Foca.git
    ```
 
-2. Open `Foca.slnx`, choose **x64**, set `Foca.Package` as the startup project and start it.
+2. Open `Foca.slnx`, choose **x64**, set `Foca.Package` as the startup project and start it. A debug build is installed as **Foca Dev**, next to the real Foca if you have it. Quit the real one first, because only one overlay can run at a time.
 
 If a pull changes the version of a submodule, run `git submodule update --init --recursive`.
 
