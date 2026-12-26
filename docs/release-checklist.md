@@ -8,6 +8,7 @@ Everything to do for a release, in order. Copy the list into an issue or a note 
 - [ ] The overlay and its tests build in Debug and Release without warnings, and every test passes. The commands are in `CLAUDE.md`.
 - [ ] The settings app's tests pass, and the app builds in Debug and Release without warnings.
 - [ ] The version is raised in `Foca.Package/Package.appxmanifest` and `Foca.Overlay/Foca.Overlay.rc` (`Version="1.0.0.0"` for the first release). The Store needs a higher version for every update, and the last number must stay 0.
+- [ ] `CHANGELOG.md` has the new version and what changed in it.
 - [ ] `Foca.Package/THIRD-PARTY-NOTICES.txt` and `Foca.Gui/src/Services/Libraries.cs` list every library in use.
 - [ ] A license is chosen for Foca itself, if the code will be public.
 
