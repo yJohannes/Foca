@@ -184,6 +184,17 @@
 
                                     <StackPanel Spacing="6">
                                         <TextBlock
+                                            l:Uids.Uid="/LayersPage/ShortcutTipTitle"
+                                            FontWeight="SemiBold" />
+                                        <foca:KeyCaps x:Name="ToggleLayerKeys" />
+                                        <TextBlock
+                                            l:Uids.Uid="/LayersPage/ShortcutTipBody"
+                                            TextWrapping="Wrap"
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    </StackPanel>
+
+                                    <StackPanel Spacing="6">
+                                        <TextBlock
                                             l:Uids.Uid="/LayersPage/SplitTipTitle"
                                             FontWeight="SemiBold" />
                                         <StackPanel Orientation="Horizontal" Spacing="6">

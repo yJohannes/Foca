@@ -229,6 +229,31 @@ namespace Foca::Windowing
         return moved;
     }
 
+    void WindowManager::ToggleLayerOfFocusedWindow()
+    {
+        std::optional<LayerToggle> toggle;
+
+        {
+            std::lock_guard lock(mutex_);
+
+            toggle = PlanLayerToggle(layer_model_, GetWindowsByUse(), GetScreenOf());
+        }
+
+        if (!toggle)
+        {
+            FOCA_LOG_DEBUG("ToggleLayerOfFocusedWindow: Nothing to add or take out.");
+            return;
+        }
+
+        // Each of these notifies on its own.
+        const bool changed = toggle->join_layer
+            ? MoveWindowToExistingLayer(toggle->hwnd, *toggle->join_layer)
+            : MoveWindowToNewLayer(toggle->hwnd).has_value();
+
+        if (changed)
+            ApplyFocusedLayerZOrder();
+    }
+
     void WindowManager::ApplyFocusedLayerZOrder()
     {
         RestackScreens(Screens::All);

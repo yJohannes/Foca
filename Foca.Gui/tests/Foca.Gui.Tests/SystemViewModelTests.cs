@@ -45,6 +45,7 @@ public sealed class SystemViewModelTests : IAsyncLifetime
 
         Assert.Equal(new HotkeySettings().Quit, viewModel.QuitHotkey);
         Assert.Equal(new HotkeySettings().ToggleOverlay, viewModel.ToggleOverlayHotkey);
+        Assert.Null(viewModel.ToggleLayerHotkey);
         Assert.Equal("fi-FI", viewModel.Language);
         Assert.Equal(Mode.Dark, viewModel.Theme);
         Assert.True(viewModel.ShowGettingStarted);
@@ -61,11 +62,13 @@ public sealed class SystemViewModelTests : IAsyncLifetime
 
         viewModel.QuitHotkey = CtrlX;
         viewModel.ToggleOverlayHotkey = null;
+        viewModel.ToggleLayerHotkey = CtrlX;
 
         Assert.Equal(
         [
             """patch {"hotkeys":{"quit":{"ctrl":true,"shift":false,"alt":false,"win":false,"key":88}}}""",
-            """patch {"hotkeys":{"toggle_overlay":null}}"""
+            """patch {"hotkeys":{"toggle_overlay":null}}""",
+            """patch {"hotkeys":{"toggle_layer":{"ctrl":true,"shift":false,"alt":false,"win":false,"key":88}}}"""
         ], _app.Calls);
     }
 

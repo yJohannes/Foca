@@ -15,6 +15,7 @@
     "hotkeys": {
       "quit": { "ctrl": true, "shift": false, "alt": true, "win": false, "key": 81 },
       "toggle_overlay": { "ctrl": true, "shift": false, "alt": true, "win": false, "key": 84 },
+      "toggle_layer": null,
       "toggle_click_through": { "ctrl": true, "shift": false, "alt": true, "win": false, "key": 75 }
     },
     "language": "en-US",

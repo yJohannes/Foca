@@ -61,6 +61,19 @@
                         </controls:SettingsCard>
 
                         <controls:SettingsCard
+                            l:Uids.Uid="/SystemPage/ToggleLayerCard">
+
+                            <controls:SettingsCard.HeaderIcon>
+                                <FontIcon Glyph="&#xE81E;" />
+                            </controls:SettingsCard.HeaderIcon>
+
+                            <foca:HotkeyPicker x:Name="LayerHotkeyPicker"
+                                Width="200"
+                                Hotkey="{x:Bind ViewModel.ToggleLayerHotkey, Mode=TwoWay}"/>
+
+                        </controls:SettingsCard>
+
+                        <controls:SettingsCard
                             l:Uids.Uid="/SystemPage/QuitOverlayCard">
 
                             <controls:SettingsCard.HeaderIcon>

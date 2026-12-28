@@ -162,6 +162,9 @@
   <data name="RightClickText.Text" xml:space="preserve">
     <value>Jaa ikkunan kerros</value>
   </data>
+  <data name="ToggleLayerText.Text" xml:space="preserve">
+    <value>Lisää nykyinen ikkuna edellisen ikkunan kerrokseen tai poista se siitä</value>
+  </data>
   <data name="ToggleOverlayText.Text" xml:space="preserve">
     <value>Laita himmennys päälle tai pois</value>
   </data>

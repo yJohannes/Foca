@@ -84,6 +84,7 @@ namespace Foca::Settings
         // std::nullopt = no hotkey assigned.
         std::optional<Hotkey> quit = Hotkey{ true, false, true, false, 81 };
         std::optional<Hotkey> toggle_overlay = Hotkey{ true, false, true, false, 84 };
+        std::optional<Hotkey> toggle_layer; // not assigned until the user picks one
         // std::optional<Hotkey> toggle_click_through = Hotkey{ true, false, true, false, 75 };
 
         bool operator==(const HotkeySettings&) const = default;
@@ -121,7 +122,7 @@ namespace Foca::Settings
 
     // Writing is only for the tests and the log. A missing hotkey is written as null.
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(Hotkey, ctrl, shift, alt, win, key)
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(HotkeySettings, quit, toggle_overlay)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(HotkeySettings, quit, toggle_overlay, toggle_layer)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(SystemSettings, hotkeys)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(
         OverlaySettings,

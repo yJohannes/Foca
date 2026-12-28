@@ -104,6 +104,10 @@ namespace Foca::Windowing
         /// @return false if the target layer no longer exists.
         bool MoveWindowToExistingLayer(HWND hwnd, LayerId target_layer_id);
 
+        /// @brief Adds the focused window to the layer of the window used before it, or takes it
+        /// out of its layer. The focus stays where it is. See PlanLayerToggle().
+        void ToggleLayerOfFocusedWindow();
+
         /// @brief Puts every overlay below the layer of the last used window on its screen.
         void ApplyFocusedLayerZOrder();
 
