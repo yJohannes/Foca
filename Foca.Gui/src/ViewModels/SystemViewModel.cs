@@ -200,6 +200,14 @@ public sealed partial class SystemViewModel : ObservableObject
     [RelayCommand]
     private async Task ResetAsync()
     {
+        bool confirmed = await _dialogs.ConfirmAsync(
+            _localization.GetLocalizedString("/SystemPage/ResetConfirmTitle"),
+            _localization.GetLocalizedString("/SystemPage/ResetConfirmMessage"),
+            _localization.GetLocalizedString("/SystemPage/ResetConfirmButton"));
+
+        if (!confirmed)
+            return;
+
         _settings.Reset();
         await ApplyReplacedSettingsAsync();
     }

@@ -216,6 +216,15 @@
   <data name="ResetSettingsCard.Header" xml:space="preserve">
     <value>Reset settings</value>
   </data>
+  <data name="ResetConfirmTitle" xml:space="preserve">
+    <value>Reset all settings?</value>
+  </data>
+  <data name="ResetConfirmMessage" xml:space="preserve">
+    <value>Your colors, shortcuts, language and other settings go back to their defaults. To keep a copy, export your settings first.</value>
+  </data>
+  <data name="ResetConfirmButton" xml:space="preserve">
+    <value>Reset</value>
+  </data>
   <data name="OpenDataFolderCard.Header" xml:space="preserve">
     <value>Open save folder</value>
   </data>

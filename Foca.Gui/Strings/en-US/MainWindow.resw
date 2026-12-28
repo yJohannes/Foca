@@ -141,6 +141,9 @@
   <data name="NavItemSystem.Content" xml:space="preserve">
     <value>System</value>
   </data>
+  <data name="DialogCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
   <data name="ErrorDialogClose" xml:space="preserve">
     <value>OK</value>
   </data>

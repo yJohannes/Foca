@@ -216,6 +216,15 @@
   <data name="ResetSettingsCard.Header" xml:space="preserve">
     <value>Palauta oletusasetukset</value>
   </data>
+  <data name="ResetConfirmTitle" xml:space="preserve">
+    <value>Palautetaanko oletusasetukset?</value>
+  </data>
+  <data name="ResetConfirmMessage" xml:space="preserve">
+    <value>Värit, pikanäppäimet, kieli ja muut asetukset palaavat oletusarvoihin. Jos haluat säilyttää nykyiset, vie asetukset ensin.</value>
+  </data>
+  <data name="ResetConfirmButton" xml:space="preserve">
+    <value>Palauta</value>
+  </data>
   <data name="OpenDataFolderCard.Header" xml:space="preserve">
     <value>Avaa tallennuskansio</value>
   </data>
