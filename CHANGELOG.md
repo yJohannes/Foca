@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 - 2026-12-28
 
 - A keyboard shortcut that adds the window you're using to the layer of the window you used before it, or takes it out. It isn't set until you choose one on the System page.
 - Ctrl + Shift + click now works as usual in the window you're using, and in every window while the dimming is turned off. Before, Foca took those clicks, so a link didn't open in a new tab, for example.
