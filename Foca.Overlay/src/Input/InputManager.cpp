@@ -53,7 +53,7 @@ namespace Foca::Input
         mouse_hook_.Stop();
     }
 
-    bool InputManager::HandleMouseInput(const MouseEvent& event)
+    bool InputManager::HandleMouseInput(MouseEvent event)
     {
         FOCA_LOG_DEBUG(
             "Received MouseEvent: type={}, hwnd={}",
@@ -68,6 +68,9 @@ namespace Foca::Input
 
         if (!(ctrl_down && shift_down))
             return false;
+
+        // The overlay is in the way when the user turned off clicking through it.
+        event.hwnd = window_manager_.SkipOverlay(event.hwnd, event.point);
 
         // Each screen has its own. The click is about the layer in use on the screen it was on.
         const HWND window_in_use = window_manager_.GetLastUsedWindowOnScreenOf(event.hwnd);

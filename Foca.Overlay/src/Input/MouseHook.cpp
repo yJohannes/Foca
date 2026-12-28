@@ -97,7 +97,7 @@ namespace Foca::Input
                 ? MouseEvent::Type::LeftClick
                 : MouseEvent::Type::RightClick;
 
-            if (handler_({ .type = type, .hwnd = hwnd }))
+            if (handler_({ .type = type, .hwnd = hwnd, .point = info->pt }))
                 return 1; // Consume click.
         }
 

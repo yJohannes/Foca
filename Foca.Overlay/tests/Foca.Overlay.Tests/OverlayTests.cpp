@@ -31,6 +31,7 @@ namespace
         std::vector<HWND> GetTopLevelWindowsTopToBottom() const override { return {}; }
         bool PlaceWindowAfter(HWND, HWND) override { return true; }
         void FocusWindow(HWND) override {}
+        HWND GetWindowBelow(HWND, POINT) const override { return nullptr; }
         HMONITOR GetScreen(HWND) const override { return nullptr; }
         std::vector<Screen> GetScreens() const override { return screens_; }
 
@@ -350,6 +351,44 @@ TEST(Screens, EachHasItsOwnId)
     }
 
     EXPECT_EQ(ids.size(), screens.size());
+}
+
+// Ctrl+Shift+click needs this when the overlay doesn't let clicks through.
+TEST(WindowSystem, FindsTheVisibleWindowBelowAnother)
+{
+    // Outside the screens, so the windows on the desktop don't matter.
+    constexpr int left = -30000;
+
+    const auto create = [](int x, DWORD ex_style = 0)
+    {
+        return ::CreateWindowExW(
+            WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | ex_style, L"Static", L"Foca test", WS_POPUP,
+            x, left, 10, 10, nullptr, nullptr, nullptr, nullptr);
+    };
+
+    const HWND top = create(left);
+    const HWND hidden = create(left);
+    const HWND click_through = create(left, WS_EX_TRANSPARENT | WS_EX_LAYERED);
+    const HWND beside = create(left + 20);
+    const HWND below = create(left);
+
+    for (const HWND hwnd : { top, click_through, beside, below })
+        ::ShowWindow(hwnd, SW_SHOWNA);
+
+    HWND above = top;
+
+    for (const HWND hwnd : { hidden, click_through, beside, below })
+    {
+        ::SetWindowPos(hwnd, above, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        above = hwnd;
+    }
+
+    const Win32WindowSystem windows;
+    EXPECT_EQ(windows.GetWindowBelow(top, { left + 5, left + 5 }), below);
+    EXPECT_EQ(windows.GetWindowBelow(below, { left + 5, left + 5 }), nullptr);
+
+    for (const HWND hwnd : { top, hidden, click_through, beside, below })
+        ::DestroyWindow(hwnd);
 }
 
 TEST_F(OverlayTest, WindowsCannotMoveTheOverlay)

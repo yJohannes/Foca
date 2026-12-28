@@ -52,7 +52,7 @@ namespace Foca::Input
         void Stop();
 
         /// @return true if the click was for Foca, so the program doesn't get it.
-        bool HandleMouseInput(const MouseEvent& event);
+        bool HandleMouseInput(MouseEvent event);
 
     private:
         Windowing::WindowManager& window_manager_;
