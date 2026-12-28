@@ -46,6 +46,10 @@ namespace Foca::Overlay
         /// @return false if the user turned the dimming off. Can be called on any thread.
         bool IsEnabled() const { return enabled_; }
 
+        /// @return false if the user turned the dimming off, or chose not to dim the screen that
+        /// `hwnd` is on.
+        bool IsEnabledOnScreenOf(HWND hwnd) const;
+
         /// The language setting. Can be called on any thread.
         std::string GetLanguage() const;
 
@@ -86,6 +90,9 @@ namespace Foca::Overlay
             std::string screen_id;
             std::unique_ptr<OverlayWindow> window;
         };
+
+        /// @return false if the user chose not to dim the screen.
+        bool IsChosen(const ScreenOverlay& overlay) const;
 
         /// @return false if the user chose not to dim the screen, or no window is open on it.
         bool ShouldDim(const ScreenOverlay& overlay) const;

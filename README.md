@@ -16,7 +16,7 @@ Each window starts in its own layer, and everything outside the focused window's
 | **Ctrl + Alt + T** | Turns the dimming on or off |
 | **Ctrl + Alt + Q** | Quits the overlay |
 
-In the window you're using, and while the dimming is off, Ctrl + Shift + click works as usual in the program.
+In the window you're using, and where the dimming is off, Ctrl + Shift + click works as usual in the program.
 
 The keyboard shortcuts can be set and changed in the settings app. You can also manage layers there.
 

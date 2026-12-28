@@ -11,6 +11,7 @@
 - Clearer texts: the Overlay page is now called Dimming, and "hotkeys" are called shortcuts everywhere.
 - Acrylic opacity can only be changed when the material is Acrylic, because the others don't use it.
 - The button that deletes a layer is always visible, so it also works with touch and the keyboard.
+- On a screen you chose not to dim, Ctrl + Shift + click is left to the program.
 
 ## 1.0.0 - 2026-12-26
 

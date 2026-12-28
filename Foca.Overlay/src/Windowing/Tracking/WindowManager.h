@@ -128,6 +128,8 @@ namespace Foca::Windowing
         /// With one screen this is the focused window. Can be nullptr.
         HWND GetLastUsedWindowOnScreenOf(HWND hwnd) const;
 
+        bool AreOnSameScreen(HWND a, HWND b) const;
+
         /// @brief The window behind the overlay at this point if `hwnd` is an overlay, or else `hwnd`.
         HWND SkipOverlay(HWND hwnd, POINT point) const;
 

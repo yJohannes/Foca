@@ -33,8 +33,16 @@ namespace
         bool PlaceWindowAfter(HWND, HWND) override { return true; }
         void FocusWindow(HWND) override {}
         HWND GetWindowBelow(HWND, POINT) const override { return nullptr; }
-        HMONITOR GetScreen(HWND) const override { return nullptr; }
         std::vector<Screen> GetScreens() const override { return screens_; }
+
+        /// The tests put a second screen at 300. This doesn't use the list of screens, because
+        /// it is called on the window event thread too.
+        HMONITOR GetScreen(HWND hwnd) const override
+        {
+            RECT rect{};
+            ::GetWindowRect(hwnd, &rect);
+            return reinterpret_cast<HMONITOR>(std::intptr_t{ rect.left < 300 ? 1 : 2 });
+        }
 
     private:
         const std::vector<Screen>& screens_;
@@ -335,9 +343,14 @@ TEST_F(OverlayTest, OnlyTheChosenScreensAreDimmed)
     expect_dimmed(FindOverlayAt(0));
     EXPECT_FALSE(::IsWindowVisible(FindOverlayAt(300)));
 
+    // Ctrl+Shift+click is for the program on a screen that isn't dimmed.
+    EXPECT_TRUE(controller_.IsEnabledOnScreenOf(FindOverlayAt(0)));
+    EXPECT_FALSE(controller_.IsEnabledOnScreenOf(FindOverlayAt(300)));
+
     set_undimmed("[]");
     expect_dimmed(FindOverlayAt(0));
     expect_dimmed(FindOverlayAt(300));
+    EXPECT_TRUE(controller_.IsEnabledOnScreenOf(FindOverlayAt(300)));
 }
 
 TEST(Screens, EachHasItsOwnId)

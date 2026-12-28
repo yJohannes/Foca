@@ -149,11 +149,24 @@ namespace Foca::Overlay
             on_enabled_changed_(enabled);
     }
 
-    bool OverlayController::ShouldDim(const ScreenOverlay& overlay) const
+    bool OverlayController::IsChosen(const ScreenOverlay& overlay) const
     {
         const auto& undimmed = settings_.overlay.undimmed_screens;
 
-        if (std::ranges::find(undimmed, overlay.screen_id) != undimmed.end())
+        return std::ranges::find(undimmed, overlay.screen_id) == undimmed.end();
+    }
+
+    bool OverlayController::IsEnabledOnScreenOf(HWND hwnd) const
+    {
+        return enabled_ && std::ranges::any_of(overlays_, [&](const ScreenOverlay& overlay)
+        {
+            return IsChosen(overlay) && window_manager_.AreOnSameScreen(overlay.window->Handle(), hwnd);
+        });
+    }
+
+    bool OverlayController::ShouldDim(const ScreenOverlay& overlay) const
+    {
+        if (!IsChosen(overlay))
             return false;
 
         const HWND handle = overlay.window->Handle();
