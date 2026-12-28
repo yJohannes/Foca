@@ -56,7 +56,7 @@ namespace Foca::Settings
 
         Foca::Theme::Mode theme = Foca::Theme::Mode::System;
 
-        std::string dark_mode_color = "#333333";
+        std::string dark_mode_color = "#000000";
         std::string light_mode_color = "#000000";
 
         bool click_through = true;

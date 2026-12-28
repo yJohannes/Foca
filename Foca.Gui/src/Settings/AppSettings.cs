@@ -28,7 +28,7 @@ public sealed class OverlaySettings
 
     public Mode Theme { get; set; } = Mode.System;
 
-    public string DarkModeColor { get; set; } = "#333333";
+    public string DarkModeColor { get; set; } = "#000000";
 
     public string LightModeColor { get; set; } = "#000000";
 

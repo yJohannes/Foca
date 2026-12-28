@@ -5,7 +5,7 @@
     "acrylic_opacity": 50,
     "overlay_opacity": 30,
     "theme": "system",
-    "dark_mode_color": "#333333",
+    "dark_mode_color": "#000000",
     "light_mode_color": "#000000",
     "click_through": true,
     "fade": true,
