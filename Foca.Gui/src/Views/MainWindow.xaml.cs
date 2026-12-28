@@ -58,16 +58,15 @@ public sealed partial class MainWindow : Window, IThemeService
         ServiceLocator.InitOverlayIpc();
 
         var overlay = ServiceLocator.OverlayController;
-        overlay.ConnectionChanged += OnOverlayConnectionChanged;
+        overlay.DimmingChanged += UpdateRunToggleButton;
         overlay.QuitRequested += () => DispatcherQueue.TryEnqueue(SaveAndClose);
-        SetFocaRunToggleButtonState(overlay.IsConnected);
+        SetFocaRunToggleButtonState(overlay.IsDimming);
 
         if (ServiceLocator.Settings.Current.System.StartDimmingOnOpen)
             StartDimmingOnOpen();
 
         // The button text is set from code, so the localizer doesn't update it.
-        Localizer.Get().LanguageChanged += (_, _) =>
-            OnOverlayConnectionChanged(overlay.IsConnected);
+        Localizer.Get().LanguageChanged += (_, _) => UpdateRunToggleButton();
     }
 
     private void ConfigureAppWindow()
@@ -154,7 +153,7 @@ public sealed partial class MainWindow : Window, IThemeService
 
         try
         {
-            ServiceLocator.OverlayController.ConnectionChanged -= OnOverlayConnectionChanged;
+            ServiceLocator.OverlayController.DimmingChanged -= UpdateRunToggleButton;
             _placement.Stop();
             await ServiceLocator.Settings.SaveNowAsync();
 
@@ -219,8 +218,9 @@ public sealed partial class MainWindow : Window, IThemeService
         MainNavigationView.IsBackEnabled = PageHost.CanGoBack;
     }
 
-    private void OnOverlayConnectionChanged(bool connected)
-        => DispatcherQueue.TryEnqueue(() => SetFocaRunToggleButtonState(connected));
+    // Reads the state when it runs, so the last of several changes always wins.
+    private void UpdateRunToggleButton()
+        => DispatcherQueue.TryEnqueue(() => SetFocaRunToggleButtonState(ServiceLocator.OverlayController.IsDimming));
 
     // A second overlay exits right away, so this is safe when one is already running.
     private static async void StartDimmingOnOpen()
@@ -242,12 +242,13 @@ public sealed partial class MainWindow : Window, IThemeService
         {
             var overlay = ServiceLocator.OverlayController;
 
+            // Not closing a running overlay, because it would forget the layers.
             bool result = overlay.IsConnected
-                ? await overlay.TryStopOverlay()
+                ? await overlay.SetDimmingAsync(!overlay.IsDimming)
                 : await overlay.TryLaunchOverlay();
 
             Log.Debug($"Toggle overlay result: {result}");
-            // No manual state update: the ConnectionChanged event does it.
+            // No manual state update: the DimmingChanged event does it.
         }
         catch (Exception ex)
         {
@@ -274,14 +275,14 @@ public sealed partial class MainWindow : Window, IThemeService
         };
     }
 
-    private void SetFocaRunToggleButtonState(bool isRunning)
+    private void SetFocaRunToggleButtonState(bool isDimming)
     {
         if (_isAppWindowClosing)
             return;
 
         var l = Localizer.Get();
 
-        if (isRunning)
+        if (isDimming)
         {
             FocaRunToggleButtonText.Text =
                 l.GetLocalizedString("/MainWindow/FocaRunToggleButtonTextStop");

@@ -2,8 +2,11 @@
 
 #include <Windows.h>
 
+#include <atomic>
+#include <functional>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -40,8 +43,16 @@ namespace Foca::Overlay
 
         const Foca::Settings::AppSettings& GetSettings() const { return settings_; }
 
-        /// @return false if the user turned the dimming off with the hotkey.
+        /// @return false if the user turned the dimming off. Can be called on any thread.
         bool IsEnabled() const { return enabled_; }
+
+        /// Turns the dimming on or off soon, on the window's thread. The layers are kept.
+        /// Can be called on any thread.
+        /// @return false if it is closed already.
+        bool RequestEnabled(bool enabled);
+
+        /// Called on the window's thread after the dimming was turned on or off, however that started.
+        void SetEnabledChangedCallback(std::function<void(bool)> callback) { on_enabled_changed_ = std::move(callback); }
 
         /// Closes the overlay soon, which ends the message loop. Can be called on any thread.
         /// @return false if it is closed already.
@@ -61,6 +72,7 @@ namespace Foca::Overlay
 
         void OnHotkey(int id);
         void OnUpdate();
+        void SetEnabled(bool enabled);
 
         void ApplyHotkeys();
         void ApplyQueuedSettingsPatches();
@@ -86,11 +98,13 @@ namespace Foca::Overlay
         Windowing::WindowManager& window_manager_;
 
         Foca::Settings::AppSettings settings_; // window thread only, so it needs no lock
-        bool enabled_ = true; // toggled with the hotkey
+        std::atomic<bool> enabled_ = true; // changed only on the window thread
+        std::function<void(bool)> on_enabled_changed_;
 
         // Changes from other threads, waiting for the window thread.
-        std::mutex queued_patches_mutex_;
+        std::mutex queue_mutex_;
         std::vector<Foca::Settings::json> queued_patches_;
+        std::optional<bool> queued_enabled_;
 
         HINSTANCE instance_ = nullptr;
 

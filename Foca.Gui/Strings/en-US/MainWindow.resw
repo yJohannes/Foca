@@ -121,7 +121,7 @@
     <value>Start</value>
   </data>
   <data name="FocaRunToggleButtonTextStop" xml:space="preserve">
-    <value>Running</value>
+    <value>Stop</value>
   </data>
   <data name="NavItemAbout.AutomationProperties.Name" xml:space="preserve">
     <value>About</value>

@@ -20,6 +20,8 @@ namespace Foca.Ipc;
 /// Methods exposed by the overlay (all positional params):
 ///   ping()                              -> "pong"
 ///   overlay.close()                     -> true
+///   dimming.get()                       -> true/false
+///   dimming.set(on)                     -> true/false
 ///   settings.apply(patch)               -> true/false
 ///   layers.get()                        -> LayerSnapshot
 ///   layers.move_window(hwnd, layerId)   -> true/false
@@ -27,6 +29,7 @@ namespace Foca.Ipc;
 ///   layers.break_layer(null, layerId)   -> true/false
 /// Pushed by the overlay (notifications):
 ///   layers.changed(LayerSnapshot)
+///   dimming.changed(on)
 ///   app.quit()                          the user quit all of Foca from the tray icon
 /// </summary>
 public sealed class OverlayController : ILayerCommands, IAsyncDisposable
@@ -38,7 +41,8 @@ public sealed class OverlayController : ILayerCommands, IAsyncDisposable
     {
         _connection = connection;
         _settings = settings;
-        _connection.AddTarget(new QuitNotification(this));
+        _connection.AddTarget(new Notifications(this));
+        _connection.ConnectionChanged += OnConnectionChanged;
         _settings.Changed += OnSettingsChanged;
     }
 
@@ -54,10 +58,73 @@ public sealed class OverlayController : ILayerCommands, IAsyncDisposable
     public event Action? QuitRequested;
 
     // Separate, because StreamJsonRpc inspects every public member of a registered target.
-    private sealed class QuitNotification(OverlayController owner)
+    private sealed class Notifications(OverlayController owner)
     {
+        [JsonRpcMethod("dimming.changed")]
+        public void OnDimmingChanged(bool isOn) => owner.SetIsDimming(isOn);
+
         [JsonRpcMethod("app.quit")]
         public void OnQuit() => owner.QuitRequested?.Invoke();
+    }
+
+    // ------------------------------------------------------------------
+    // Dimming
+    // ------------------------------------------------------------------
+
+    private readonly object _dimmingGate = new();
+    private bool _isDimming;
+    private int _dimmingVersion;
+
+    /// <summary>False if the overlay isn't running, or the user turned the dimming off.</summary>
+    public bool IsDimming { get { lock (_dimmingGate) return _isDimming; } }
+
+    /// <summary>Raised on a thread-pool thread when <see cref="IsDimming"/> may have changed.</summary>
+    public event Action? DimmingChanged;
+
+    /// <summary>Turns the dimming of a running overlay on or off. It keeps its layers.</summary>
+    public Task<bool> SetDimmingAsync(bool isOn) => _connection.TryCallAsync("dimming.set", isOn);
+
+    private int SetIsDimming(bool isOn)
+    {
+        int version;
+
+        lock (_dimmingGate)
+        {
+            _isDimming = isOn;
+            version = ++_dimmingVersion;
+        }
+
+        DimmingChanged?.Invoke();
+        return version;
+    }
+
+    private async void OnConnectionChanged(bool connected)
+    {
+        // An overlay that has just started is dimming.
+        int version = SetIsDimming(connected);
+
+        if (!connected)
+            return;
+
+        try
+        {
+            bool isOn = await _connection.InvokeAsync<bool>("dimming.get");
+
+            // A dimming.changed that arrived meanwhile is newer than this answer.
+            lock (_dimmingGate)
+            {
+                if (version != _dimmingVersion || isOn == _isDimming)
+                    return;
+
+                _isDimming = isOn;
+            }
+
+            DimmingChanged?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            Log.Warning($"dimming.get failed: {ex.Message}");
+        }
     }
 
     // ------------------------------------------------------------------
@@ -181,6 +248,7 @@ public sealed class OverlayController : ILayerCommands, IAsyncDisposable
     public ValueTask DisposeAsync()
     {
         _settings.Changed -= OnSettingsChanged;
+        _connection.ConnectionChanged -= OnConnectionChanged;
         return _connection.DisposeAsync();
     }
 }

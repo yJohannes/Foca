@@ -2,7 +2,7 @@
 
 The settings app for Foca, which dims background windows so you can focus on your work.
 
-Foca has two programs. The overlay (`Foca.Overlay`, C++) does the dimming. This app (C#, WinUI 3) starts and stops the overlay, changes its settings and groups windows into layers. They talk over a named pipe, and the overlay keeps running when this app is closed.
+Foca has two programs. The overlay (`Foca.Overlay`, C++) does the dimming. This app (C#, WinUI 3) starts the overlay, turns the dimming on and off, changes its settings and groups windows into layers. They talk over a named pipe, and the overlay keeps running when this app is closed.
 
 ## Requirements
 

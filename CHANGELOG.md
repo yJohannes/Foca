@@ -6,6 +6,7 @@
 - Ctrl + Shift + click now works as usual in the window you're using, and in every window while the dimming is turned off. Before, Foca took those clicks, so a link didn't open in a new tab, for example.
 - Resetting the settings asks first, so one click can't undo all your choices.
 - Ctrl + Shift + click also works on dimmed windows when clicking through the overlay is turned off.
+- The button in the title bar turns the dimming on and off, like Ctrl + Alt + T, and always shows which it is. Before, it closed the overlay, which forgot your layers. To quit Foca, use the icon in the notification area or Ctrl + Alt + Q.
 
 ## 1.0.0 - 2026-12-26
 

@@ -474,6 +474,34 @@ TEST_F(OverlayTest, TheGuiIsToldWhenFocaQuits)
     });
 }
 
+TEST_F(OverlayTest, TheGuiTurnsTheDimmingOnAndOffAndIsTold)
+{
+    const Json expected = Foca::Tests::Contract::Read("rpc.json").at("notifications").at(2);
+
+    RunWith([&](Client& gui)
+    {
+        const auto next_state = [&]
+        {
+            Json message;
+            do message = gui.Receive();
+            while (message.at("method") == "layers.changed");
+
+            EXPECT_EQ(message.at("method"), expected.at("method"));
+            return message.at("params");
+        };
+
+        EXPECT_EQ(gui.Call("dimming.get").at("result"), true);
+
+        gui.Call("dimming.set", Json::array({ true })); // Already on, so nothing is sent.
+        gui.Call("dimming.set", Json::array({ false }));
+        EXPECT_EQ(next_state(), expected.at("params"));
+        EXPECT_EQ(gui.Call("dimming.get").at("result"), false);
+
+        gui.Call("dimming.set", Json::array({ true }));
+        EXPECT_EQ(next_state(), Json::array({ true }));
+    });
+}
+
 TEST_F(OverlayTest, NewLayerWithoutAWindowReturnsNull)
 {
     RunWith([](Client& gui)

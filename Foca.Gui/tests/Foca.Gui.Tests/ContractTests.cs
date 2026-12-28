@@ -132,6 +132,8 @@ public class ContractTests
         Assert.Null(await controller.MoveWindowToNewLayerAsync(1234));
         Assert.True(await controller.MoveWindowToLayerAsync(1234, 7));
         Assert.True(await controller.BreakLayerAsync(7));
+        Assert.True(controller.IsDimming);
+        Assert.True(await controller.SetDimmingAsync(false));
         Assert.True(await controller.TryStopOverlay());
 
         static string Call(JsonNode? call) => $"{call!["method"]} {(call["params"] ?? new JsonArray()).ToJsonString()}";
@@ -142,7 +144,7 @@ public class ContractTests
 
         // A new notification needs its own check.
         var notifications = rpc["notifications"]!.AsArray();
-        Assert.Equal(2, notifications.Count);
+        Assert.Equal(3, notifications.Count);
 
         await overlay.SendAsync(notifications[0]!);
         await Until(() => layers.Current?.Rev == 6);
@@ -154,6 +156,9 @@ public class ContractTests
         controller.QuitRequested += quit.SetResult;
         await overlay.SendAsync(notifications[1]!);
         await quit.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        await overlay.SendAsync(notifications[2]!);
+        await Until(() => !controller.IsDimming);
     }
 
     private static async Task Until(Func<bool> condition)

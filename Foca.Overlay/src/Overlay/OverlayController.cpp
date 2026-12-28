@@ -72,7 +72,7 @@ namespace Foca::Overlay
 
     bool OverlayController::QueueSettingsPatch(Foca::Settings::json patch)
     {
-        std::lock_guard lock(queued_patches_mutex_);
+        std::lock_guard lock(queue_mutex_);
         queued_patches_.push_back(std::move(patch));
 
         // One request is enough for everything in the queue. More could keep the window
@@ -81,6 +81,18 @@ namespace Foca::Overlay
             return true;
 
         queued_patches_.pop_back();
+        return false;
+    }
+
+    bool OverlayController::RequestEnabled(bool enabled)
+    {
+        std::lock_guard lock(queue_mutex_);
+        queued_enabled_ = enabled;
+
+        if (control_.RequestUpdate())
+            return true;
+
+        queued_enabled_.reset();
         return false;
     }
 
@@ -97,8 +109,7 @@ namespace Foca::Overlay
             // toggling them would change nothing on the screens.
             if (std::ranges::any_of(overlays_, [this](const auto& overlay) { return ShouldDim(overlay); }))
             {
-                enabled_ = !enabled_;
-                UpdateVisibility();
+                SetEnabled(!enabled_);
             }
             break;
 
@@ -111,7 +122,30 @@ namespace Foca::Overlay
     void OverlayController::OnUpdate()
     {
         ApplyQueuedSettingsPatches();
+
+        std::optional<bool> enabled;
+
+        {
+            std::lock_guard lock(queue_mutex_);
+            enabled = std::exchange(queued_enabled_, std::nullopt);
+        }
+
+        if (enabled)
+            SetEnabled(*enabled);
+
         UpdateVisibility();
+    }
+
+    void OverlayController::SetEnabled(bool enabled)
+    {
+        if (enabled_ == enabled)
+            return;
+
+        enabled_ = enabled;
+        UpdateVisibility();
+
+        if (on_enabled_changed_)
+            on_enabled_changed_(enabled);
     }
 
     bool OverlayController::ShouldDim(const ScreenOverlay& overlay) const
@@ -216,7 +250,7 @@ namespace Foca::Overlay
         std::vector<Foca::Settings::json> patches;
 
         {
-            std::lock_guard lock(queued_patches_mutex_);
+            std::lock_guard lock(queue_mutex_);
             patches.swap(queued_patches_);
         }
 
