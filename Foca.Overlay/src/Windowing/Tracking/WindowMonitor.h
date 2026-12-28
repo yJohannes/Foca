@@ -84,7 +84,6 @@ namespace Foca::Windowing
         std::unordered_map<HWND, WindowInfo> GetTrackedWindowsMap() const;
 
         HWND GetFocusedWindow() const;
-        std::deque<HWND> GetFocusHistory() const;
 
         /// @brief See WindowRegistry::GetUsedWindows().
         std::vector<HWND> GetUsedWindows() const;

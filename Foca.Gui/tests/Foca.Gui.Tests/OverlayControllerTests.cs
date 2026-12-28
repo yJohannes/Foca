@@ -138,6 +138,16 @@ public sealed class OverlayControllerTests : IAsyncLifetime
         Assert.Equal(84, hotkeys.GetProperty("toggle_overlay").GetProperty("key").GetInt32());
     }
 
+    // The overlay can have been running, with the dimming turned off, before the app was opened.
+    [Fact]
+    public async Task The_state_of_the_dimming_is_asked_when_connecting()
+    {
+        for (int i = 0; i < 100 && _controller.IsDimming; i++) await Task.Delay(50);
+
+        Assert.True(_controller.IsConnected);
+        Assert.False(_controller.IsDimming);
+    }
+
     // The Start/Stop button depends on this now that the window has no ping loop of its own.
     [Fact]
     public async Task Connection_loss_is_reported_and_changes_are_still_saved()
@@ -149,6 +159,7 @@ public sealed class OverlayControllerTests : IAsyncLifetime
 
         Assert.False(await lost.Task.WaitAsync(TimeSpan.FromSeconds(10)));
         Assert.False(_controller.IsConnected);
+        Assert.False(_controller.IsDimming);
 
         Settings.UpdateOverlay(o => o.OverlayOpacity = 16);
         await Task.Delay(TestSettings.AfterSaveDelay);
@@ -170,6 +181,9 @@ public sealed class OverlayControllerTests : IAsyncLifetime
 
         [JsonRpcMethod("ping")]
         public string Ping() => "pong";
+
+        [JsonRpcMethod("dimming.get")]
+        public bool IsDimming() => false;
 
         [JsonRpcMethod("settings.apply")]
         public bool Apply(JsonElement patch)

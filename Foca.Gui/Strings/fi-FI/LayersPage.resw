@@ -121,7 +121,7 @@
     <value>Toimii järjestelmänvalvojana. Windows ei anna Focan lisätä sitä kerrokseen.</value>
   </data>
   <data name="AddRemoveTipBody.Text" xml:space="preserve">
-    <value>Lisää ikkuna käyttämääsi kerrokseen napsauttamalla sitä Ctrl + Shift pohjassa. Poista se napsauttamalla uudelleen.</value>
+    <value>Lisää toinen ikkuna käyttämääsi kerrokseen napsauttamalla sitä Ctrl + Shift pohjassa. Poista se napsauttamalla uudelleen.</value>
   </data>
   <data name="AddRemoveTipTitle.Text" xml:space="preserve">
     <value>Lisää tai poista ikkuna</value>
@@ -148,10 +148,10 @@
     <value>Ei vielä kerroksia. Vedä sovellus yllä olevaan ruutuun.</value>
   </data>
   <data name="OfflineBar.Message" xml:space="preserve">
-    <value>Käynnistä overlay, niin voit katsella ja muokata kerroksiasi.</value>
+    <value>Paina Aloita, niin voit katsella ja muokata kerroksiasi.</value>
   </data>
   <data name="OfflineBar.Title" xml:space="preserve">
-    <value>Overlay ei ole käynnissä.</value>
+    <value>Foca ei ole käynnissä.</value>
   </data>
   <data name="PageHeader.Text" xml:space="preserve">
     <value>Kerrokset</value>
@@ -165,8 +165,14 @@
   <data name="PoolHint.Text" xml:space="preserve">
     <value>Aloita kerros vetämällä sovellus alla olevaan ruutuun. Poista se kerroksesta vetämällä se takaisin tähän.</value>
   </data>
+  <data name="ShortcutTipBody.Text" xml:space="preserve">
+    <value>Siirry ikkunaan ja paina pikanäppäintä, niin ikkuna lisätään sitä ennen käyttämäsi ikkunan kerrokseen. Poista se painamalla uudelleen. Valitse pikanäppäin Järjestelmä-sivulla.</value>
+  </data>
+  <data name="ShortcutTipTitle.Text" xml:space="preserve">
+    <value>Käytä näppäimistöä</value>
+  </data>
   <data name="SplitTipBody.Text" xml:space="preserve">
-    <value>Jaa kerros napsauttamalla sen ikkunaa hiiren oikealla painikkeella Ctrl + Shift pohjassa. Jokainen ikkuna palaa omaan kerrokseensa.</value>
+    <value>Jaa toisen ikkunan kerros napsauttamalla ikkunaa hiiren oikealla painikkeella Ctrl + Shift pohjassa. Jokainen ikkuna palaa omaan kerrokseensa.</value>
   </data>
   <data name="SplitTipTitle.Text" xml:space="preserve">
     <value>Jaa kerros</value>

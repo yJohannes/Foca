@@ -28,7 +28,7 @@ public sealed class OverlaySettings
 
     public Mode Theme { get; set; } = Mode.System;
 
-    public string DarkModeColor { get; set; } = "#333333";
+    public string DarkModeColor { get; set; } = "#000000";
 
     public string LightModeColor { get; set; } = "#000000";
 
@@ -61,6 +61,10 @@ public sealed class HotkeySettings
         Alt = true,
         Key = VirtualKey.T
     };
+
+    // Not assigned by default, because every hotkey takes a key combination away from other programs.
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public Hotkey? ToggleLayer { get; set; }
 
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public Hotkey? ToggleClickThrough { get; set; } = new()

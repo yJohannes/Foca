@@ -118,16 +118,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AcrylicOpacityCard.Description" xml:space="preserve">
-    <value>Adjust the see-through effect on Acrylic material.</value>
+    <value>How strong the color of the Acrylic material is.</value>
   </data>
   <data name="AcrylicOpacityCard.Header" xml:space="preserve">
     <value>Acrylic opacity</value>
   </data>
   <data name="AcrylicToolTip1.Text" xml:space="preserve">
-    <value>Uses the native Acrylic backdrop. Can be used for dimming, tinting and blurring.</value>
+    <value>Blurs the background and covers it with a color.</value>
   </data>
   <data name="AcrylicToolTip2.Text" xml:space="preserve">
-    <value>Recommended to use with Overlay Opacity at 100%.</value>
+    <value>Works best with the dimming strength at 100%.</value>
   </data>
   <data name="AppearanceHeader.Text" xml:space="preserve">
     <value>Appearance</value>
@@ -139,10 +139,10 @@
     <value>Blur</value>
   </data>
   <data name="BackdropMaterialExpander.Description" xml:space="preserve">
-    <value>Select the window backdrop material. Hover the material for more information.</value>
+    <value>What the dimming looks like. Hover over a material for more information.</value>
   </data>
   <data name="BackdropMaterialExpander.Header" xml:space="preserve">
-    <value>Backdrop material</value>
+    <value>Material</value>
   </data>
   <data name="BackdropOpaqueButton.Content" xml:space="preserve">
     <value>Solid</value>
@@ -151,16 +151,16 @@
     <value>Behavior</value>
   </data>
   <data name="BlurToolTip1.Text" xml:space="preserve">
-    <value>Uses the DWM blur backdrop. Can be used for dimming, tinting and blurring.</value>
+    <value>Blurs the background and adds a tint, but doesn't make it darker.</value>
   </data>
   <data name="BlurToolTip2.Text" xml:space="preserve">
-    <value>Recommended to use with Overlay Opacity at 100%.</value>
+    <value>Works best with the dimming strength at 100%.</value>
   </data>
   <data name="ClickThroughCard.Description" xml:space="preserve">
-    <value>Allow mouse clicks to pass through the overlay.</value>
+    <value>Clicking a dimmed window works as usual. When this is off, those clicks do nothing.</value>
   </data>
   <data name="ClickThroughCard.Header" xml:space="preserve">
-    <value>Clickthrough overlay</value>
+    <value>Click through the dimming</value>
   </data>
   <data name="DarkButton.Content" xml:space="preserve">
     <value>Dark</value>
@@ -175,27 +175,25 @@
     <value>Light mode color</value>
   </data>
   <data name="OpaqueToolTip.Text" xml:space="preserve">
-    <value>Uses a solid color backdrop.
-
-Can be used for basic dimming and/or tinting the background.</value>
+    <value>Covers the background with a solid color.</value>
   </data>
   <data name="OverlayOpacityCard.Description" xml:space="preserve">
-    <value>Adjust the overlay opacity.</value>
+    <value>How much the windows in the background are covered.</value>
   </data>
   <data name="OverlayOpacityCard.Header" xml:space="preserve">
-    <value>Overlay opacity</value>
+    <value>Dimming strength</value>
   </data>
   <data name="PageHeader.Text" xml:space="preserve">
-    <value>Overlay</value>
+    <value>Dimming</value>
   </data>
   <data name="SystemButton.Content" xml:space="preserve">
     <value>System</value>
   </data>
   <data name="ThemeExpander.Description" xml:space="preserve">
-    <value>Choose the overlay theme.</value>
+    <value>Which of the colors below the dimming uses.</value>
   </data>
   <data name="ThemeExpander.Header" xml:space="preserve">
-    <value>Overlay theme</value>
+    <value>Theme</value>
   </data>
   <data name="ChooseColorButton.Content" xml:space="preserve">
     <value>Choose</value>

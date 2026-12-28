@@ -21,5 +21,6 @@ namespace Foca::Input
 
         Type type;
         HWND hwnd;
+        POINT point{}; // on the desktop
     };
 }

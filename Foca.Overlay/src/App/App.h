@@ -53,7 +53,7 @@ namespace Foca
         Windowing::WindowManager window_manager_;
         Overlay::OverlayController overlay_controller_{window_manager_};
         Overlay::OverlayRpc overlay_rpc_{overlay_controller_, window_manager_};
-        Input::InputManager input_manager_{window_manager_};
+        Input::InputManager input_manager_{window_manager_, [this](HWND hwnd) { return overlay_controller_.IsEnabledOnScreenOf(hwnd); }};
         TrayIcon tray_;
     };
 }

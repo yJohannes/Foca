@@ -28,6 +28,9 @@ public sealed partial class SystemViewModel : ObservableObject
     private Hotkey? _toggleOverlayHotkey;
 
     [ObservableProperty]
+    private Hotkey? _toggleLayerHotkey;
+
+    [ObservableProperty]
     private Hotkey? _quitHotkey;
 
     // The choice itself ("system"), not the language it currently means.
@@ -72,6 +75,7 @@ public sealed partial class SystemViewModel : ObservableObject
         var settings = _settings.Current.System;
 
         ToggleOverlayHotkey = settings.Hotkeys.ToggleOverlay;
+        ToggleLayerHotkey = settings.Hotkeys.ToggleLayer;
         QuitHotkey = settings.Hotkeys.Quit;
         Language = settings.Language;
         Theme = settings.Theme;
@@ -92,6 +96,9 @@ public sealed partial class SystemViewModel : ObservableObject
 
     partial void OnToggleOverlayHotkeyChanged(Hotkey? value)
         => Update(s => s.Hotkeys = new HotkeySettingsPatch { ToggleOverlay = new Optional<Hotkey?>(value) });
+
+    partial void OnToggleLayerHotkeyChanged(Hotkey? value)
+        => Update(s => s.Hotkeys = new HotkeySettingsPatch { ToggleLayer = new Optional<Hotkey?>(value) });
 
     partial void OnQuitHotkeyChanged(Hotkey? value)
         => Update(s => s.Hotkeys = new HotkeySettingsPatch { Quit = new Optional<Hotkey?>(value) });
@@ -161,7 +168,7 @@ public sealed partial class SystemViewModel : ObservableObject
     [RelayCommand]
     private async Task ExportAsync()
     {
-        string? path = await _dialogs.PickSaveFileAsync("settings.json", "JSON Settings", ".json");
+        string? path = await _dialogs.PickSaveFileAsync("foca-settings.json", "JSON Settings", ".json");
 
         if (path is null || await _settings.ExportAsync(path))
             return;
@@ -193,6 +200,14 @@ public sealed partial class SystemViewModel : ObservableObject
     [RelayCommand]
     private async Task ResetAsync()
     {
+        bool confirmed = await _dialogs.ConfirmAsync(
+            _localization.GetLocalizedString("/SystemPage/ResetConfirmTitle"),
+            _localization.GetLocalizedString("/SystemPage/ResetConfirmMessage"),
+            _localization.GetLocalizedString("/SystemPage/ResetConfirmButton"));
+
+        if (!confirmed)
+            return;
+
         _settings.Reset();
         await ApplyReplacedSettingsAsync();
     }

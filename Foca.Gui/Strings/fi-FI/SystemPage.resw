@@ -118,7 +118,7 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="HotkeysExpander.Description" xml:space="preserve">
-    <value>Aseta pikanäppäimet sovellukselle.</value>
+    <value>Ne toimivat kaikissa ohjelmissa.</value>
   </data>
   <data name="HotkeysExpander.Header" xml:space="preserve">
     <value>Pikanäppäimet</value>
@@ -130,16 +130,22 @@
     <value>Järjestelmä</value>
   </data>
   <data name="ToggleOverlayCard.Header" xml:space="preserve">
-    <value>Vaihda taustan näkyvyyttä</value>
+    <value>Laita himmennys päälle tai pois</value>
   </data>
   <data name="ToggleOverlayCard.Description" xml:space="preserve">
-    <value>Näytä ja piilota tausta.</value>
+    <value>Kerroksesi säilyvät.</value>
+  </data>
+  <data name="ToggleLayerCard.Header" xml:space="preserve">
+    <value>Lisää tai poista nykyinen ikkuna</value>
+  </data>
+  <data name="ToggleLayerCard.Description" xml:space="preserve">
+    <value>Lisää käyttämäsi ikkunan sitä ennen käyttämäsi ikkunan kerrokseen tai poistaa sen kerroksesta. Esimerkiksi Ctrl + Alt + G.</value>
   </data>
   <data name="QuitOverlayCard.Header" xml:space="preserve">
-    <value>Sulje overlay</value>
+    <value>Sulje Foca</value>
   </data>
   <data name="QuitOverlayCard.Description" xml:space="preserve">
-    <value>Pysäyttää overlayn prosessin.</value>
+    <value>Lopettaa himmennyksen ja unohtaa kerroksesi. Tämä ikkuna jää auki.</value>
   </data>
   <data name="AppearanceAndBehaviorHeader.Text" xml:space="preserve">
     <value>Ulkoasu ja toiminta</value>
@@ -166,13 +172,13 @@
     <value>Aloita himmennys, kun Foca avataan</value>
   </data>
   <data name="StartDimmingOnOpenCard.Description" xml:space="preserve">
-    <value>Käynnistä overlay, kun avaat tämän sovelluksen, jos se ei ole jo käynnissä.</value>
+    <value>Aloita himmennys, kun avaat tämän ikkunan, jos Foca ei ole vielä käynnissä.</value>
   </data>
   <data name="LaunchOnStartUpCard.Header" xml:space="preserve">
     <value>Käynnistä automaattisesti</value>
   </data>
   <data name="LaunchOnStartUpDescription.Text" xml:space="preserve">
-    <value>Käynnistä overlay pienennettynä ilmoitusalueelle, kun kirjaudut Windowsiin. Jos tämä ei toimi oikein, katso</value>
+    <value>Aloita himmennys, kun kirjaudut Windowsiin, avaamatta tätä ikkunaa. Jos tämä ei toimi oikein, katso</value>
   </data>
   <data name="StartupAppsLink.Text" xml:space="preserve">
     <value>Käynnistyssovellukset</value>
@@ -209,6 +215,15 @@
   </data>
   <data name="ResetSettingsCard.Header" xml:space="preserve">
     <value>Palauta oletusasetukset</value>
+  </data>
+  <data name="ResetConfirmTitle" xml:space="preserve">
+    <value>Palautetaanko oletusasetukset?</value>
+  </data>
+  <data name="ResetConfirmMessage" xml:space="preserve">
+    <value>Värit, pikanäppäimet, kieli ja muut asetukset palaavat oletusarvoihin. Jos haluat säilyttää nykyiset, vie asetukset ensin.</value>
+  </data>
+  <data name="ResetConfirmButton" xml:space="preserve">
+    <value>Palauta</value>
   </data>
   <data name="OpenDataFolderCard.Header" xml:space="preserve">
     <value>Avaa tallennuskansio</value>

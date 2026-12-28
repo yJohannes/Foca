@@ -118,28 +118,34 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="HotkeysExpander.Description" xml:space="preserve">
-    <value>Configure hotkeys for the overlay.</value>
+    <value>They work in every program.</value>
   </data>
   <data name="HotkeysExpander.Header" xml:space="preserve">
-    <value>Hotkeys</value>
+    <value>Keyboard shortcuts</value>
   </data>
   <data name="HotkeysHeader.Text" xml:space="preserve">
-    <value>Hotkeys</value>
+    <value>Shortcuts</value>
   </data>
   <data name="PageHeader.Text" xml:space="preserve">
     <value>System</value>
   </data>
   <data name="ToggleOverlayCard.Header" xml:space="preserve">
-    <value>Toggle overlay visibility</value>
+    <value>Turn the dimming on or off</value>
   </data>
   <data name="ToggleOverlayCard.Description" xml:space="preserve">
-    <value>Show and hide the overlay.</value>
+    <value>Your layers are kept.</value>
+  </data>
+  <data name="ToggleLayerCard.Header" xml:space="preserve">
+    <value>Add or remove the current window</value>
+  </data>
+  <data name="ToggleLayerCard.Description" xml:space="preserve">
+    <value>Adds the window you're using to the layer of the window you used before it, or takes it out. For example Ctrl + Alt + G.</value>
   </data>
   <data name="QuitOverlayCard.Header" xml:space="preserve">
-    <value>Quit overlay</value>
+    <value>Quit Foca</value>
   </data>
   <data name="QuitOverlayCard.Description" xml:space="preserve">
-    <value>Stops the overlay process.</value>
+    <value>Stops the dimming and forgets your layers. This window stays open.</value>
   </data>
   <data name="AppearanceAndBehaviorHeader.Text" xml:space="preserve">
     <value>Appearance and behavior</value>
@@ -166,13 +172,13 @@
     <value>Start dimming when Foca opens</value>
   </data>
   <data name="StartDimmingOnOpenCard.Description" xml:space="preserve">
-    <value>Start the overlay when you open this app, if it isn't running yet.</value>
+    <value>Start the dimming when you open this window, if Foca isn't running yet.</value>
   </data>
   <data name="LaunchOnStartUpCard.Header" xml:space="preserve">
     <value>Launch on startup</value>
   </data>
   <data name="LaunchOnStartUpDescription.Text" xml:space="preserve">
-    <value>Start the overlay minimized to the tray when you log in to Windows. If this isn't working correctly, see</value>
+    <value>Start the dimming when you sign in to Windows, without opening this window. If this isn't working correctly, see</value>
   </data>
   <data name="StartupAppsLink.Text" xml:space="preserve">
     <value>Startup Apps</value>
@@ -209,6 +215,15 @@
   </data>
   <data name="ResetSettingsCard.Header" xml:space="preserve">
     <value>Reset settings</value>
+  </data>
+  <data name="ResetConfirmTitle" xml:space="preserve">
+    <value>Reset all settings?</value>
+  </data>
+  <data name="ResetConfirmMessage" xml:space="preserve">
+    <value>Your colors, shortcuts, language and other settings go back to their defaults. To keep a copy, export your settings first.</value>
+  </data>
+  <data name="ResetConfirmButton" xml:space="preserve">
+    <value>Reset</value>
   </data>
   <data name="OpenDataFolderCard.Header" xml:space="preserve">
     <value>Open save folder</value>

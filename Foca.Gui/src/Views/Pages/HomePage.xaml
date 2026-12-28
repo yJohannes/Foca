@@ -54,6 +54,7 @@
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
                                             <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
                                         <foca:KeyCaps
@@ -83,27 +84,40 @@
                                             TextWrapping="Wrap"/>
 
                                         <foca:KeyCaps
-                                            x:Name="ToggleOverlayKeys"
+                                            x:Name="ToggleLayerKeys"
                                             Grid.Row="2"
                                             Margin="0,4"/>
 
                                         <TextBlock
-                                            x:Name="ToggleOverlayText"
-                                            l:Uids.Uid="/HomePage/ToggleOverlayText"
+                                            x:Name="ToggleLayerText"
+                                            l:Uids.Uid="/HomePage/ToggleLayerText"
                                             Grid.Row="2"
                                             Grid.Column="1"
                                             VerticalAlignment="Center"
                                             TextWrapping="Wrap"/>
 
                                         <foca:KeyCaps
-                                            x:Name="QuitOverlayKeys"
+                                            x:Name="ToggleOverlayKeys"
                                             Grid.Row="3"
+                                            Margin="0,4"/>
+
+                                        <TextBlock
+                                            x:Name="ToggleOverlayText"
+                                            l:Uids.Uid="/HomePage/ToggleOverlayText"
+                                            Grid.Row="3"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            TextWrapping="Wrap"/>
+
+                                        <foca:KeyCaps
+                                            x:Name="QuitOverlayKeys"
+                                            Grid.Row="4"
                                             Margin="0,4"/>
 
                                         <TextBlock
                                             x:Name="QuitOverlayText"
                                             l:Uids.Uid="/HomePage/QuitOverlayText"
-                                            Grid.Row="3"
+                                            Grid.Row="4"
                                             Grid.Column="1"
                                             VerticalAlignment="Center"
                                             TextWrapping="Wrap"/>

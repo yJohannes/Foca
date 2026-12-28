@@ -121,7 +121,7 @@
     <value>Start</value>
   </data>
   <data name="FocaRunToggleButtonTextStop" xml:space="preserve">
-    <value>Running</value>
+    <value>Stop</value>
   </data>
   <data name="NavItemAbout.AutomationProperties.Name" xml:space="preserve">
     <value>About</value>
@@ -136,10 +136,13 @@
     <value>Layers</value>
   </data>
   <data name="NavItemOverlay.Content" xml:space="preserve">
-    <value>Overlay</value>
+    <value>Dimming</value>
   </data>
   <data name="NavItemSystem.Content" xml:space="preserve">
     <value>System</value>
+  </data>
+  <data name="DialogCancel" xml:space="preserve">
+    <value>Cancel</value>
   </data>
   <data name="ErrorDialogClose" xml:space="preserve">
     <value>OK</value>

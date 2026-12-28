@@ -118,16 +118,16 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="AcrylicOpacityCard.Description" xml:space="preserve">
-    <value>Muuta akryylin peittävyyttä.</value>
+    <value>Kuinka voimakas akryylimateriaalin väri on.</value>
   </data>
   <data name="AcrylicOpacityCard.Header" xml:space="preserve">
     <value>Akryylin peittävyys</value>
   </data>
   <data name="AcrylicToolTip1.Text" xml:space="preserve">
-    <value>Käyttää natiivia akryylistä taustaa. Voidaan käyttää himmentämiseen, sävyttämiseen ja sumentamiseen.</value>
+    <value>Sumentaa taustan ja peittää sen värillä.</value>
   </data>
   <data name="AcrylicToolTip2.Text" xml:space="preserve">
-    <value>Suositellaan käytettäväksi taustan peittävyydellä 100 %.</value>
+    <value>Toimii parhaiten, kun himmennyksen voimakkuus on 100 %.</value>
   </data>
   <data name="AppearanceHeader.Text" xml:space="preserve">
     <value>Ulkoasu</value>
@@ -139,10 +139,10 @@
     <value>Sumea</value>
   </data>
   <data name="BackdropMaterialExpander.Description" xml:space="preserve">
-    <value>Valitse taustan materiaali. Vie hiiri materiaalin päälle lisätietoja varten.</value>
+    <value>Miltä himmennys näyttää. Vie hiiri materiaalin päälle, niin näet lisätietoja.</value>
   </data>
   <data name="BackdropMaterialExpander.Header" xml:space="preserve">
-    <value>Taustan materiaali</value>
+    <value>Materiaali</value>
   </data>
   <data name="BackdropOpaqueButton.Content" xml:space="preserve">
     <value>Yksivärinen</value>
@@ -151,16 +151,16 @@
     <value>Toiminta</value>
   </data>
   <data name="BlurToolTip1.Text" xml:space="preserve">
-    <value>Käyttää DWM-sumennusta. Voidaan käyttää himmentämiseen, sävyttämiseen ja sumentamiseen.</value>
+    <value>Sumentaa ja sävyttää taustan, mutta ei tummenna sitä.</value>
   </data>
   <data name="BlurToolTip2.Text" xml:space="preserve">
-    <value>Suositellaan käytettäväksi taustan peittävyydellä 100 %.</value>
+    <value>Toimii parhaiten, kun himmennyksen voimakkuus on 100 %.</value>
   </data>
   <data name="ClickThroughCard.Description" xml:space="preserve">
-    <value>Salli hiiren napsautusten mennä taustan läpi.</value>
+    <value>Himmennetyn ikkunan napsauttaminen toimii normaalisti. Kun tämä on pois päältä, napsautukset eivät tee mitään.</value>
   </data>
   <data name="ClickThroughCard.Header" xml:space="preserve">
-    <value>Klikkaukset läpäisevä</value>
+    <value>Napsauta himmennyksen läpi</value>
   </data>
   <data name="DarkButton.Content" xml:space="preserve">
     <value>Tumma</value>
@@ -175,27 +175,25 @@
     <value>Vaalean teeman väri</value>
   </data>
   <data name="OpaqueToolTip.Text" xml:space="preserve">
-    <value>Käyttää yksiväristä taustaa.
-
-Voidaan käyttää himmentämiseen ja/tai sävyttämiseen.</value>
+    <value>Peittää taustan yhdellä värillä.</value>
   </data>
   <data name="OverlayOpacityCard.Description" xml:space="preserve">
-    <value>Muuta taustan peittävyyttä.</value>
+    <value>Kuinka paljon taustalla olevat ikkunat peittyvät.</value>
   </data>
   <data name="OverlayOpacityCard.Header" xml:space="preserve">
-    <value>Taustan peittävyys</value>
+    <value>Himmennyksen voimakkuus</value>
   </data>
   <data name="PageHeader.Text" xml:space="preserve">
-    <value>Tausta</value>
+    <value>Himmennys</value>
   </data>
   <data name="SystemButton.Content" xml:space="preserve">
     <value>Järjestelmä</value>
   </data>
   <data name="ThemeExpander.Description" xml:space="preserve">
-    <value>Valitse taustan teema</value>
+    <value>Kumpaa alla olevista väreistä himmennys käyttää.</value>
   </data>
   <data name="ThemeExpander.Header" xml:space="preserve">
-    <value>Taustan teema</value>
+    <value>Teema</value>
   </data>
   <data name="ChooseColorButton.Content" xml:space="preserve">
     <value>Valitse</value>

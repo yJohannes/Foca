@@ -22,6 +22,7 @@ public sealed partial class HomePage : Page
 
         LeftClickKeys.Show("Ctrl", "Shift", localization.GetLocalizedString("/HomePage/LeftClick"));
         RightClickKeys.Show("Ctrl", "Shift", localization.GetLocalizedString("/HomePage/RightClick"));
+        ShowHotkey(ToggleLayerKeys, ToggleLayerText, hotkeys.ToggleLayer);
         ShowHotkey(ToggleOverlayKeys, ToggleOverlayText, hotkeys.ToggleOverlay);
         ShowHotkey(QuitOverlayKeys, QuitOverlayText, hotkeys.Quit);
     }

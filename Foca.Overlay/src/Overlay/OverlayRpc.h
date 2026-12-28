@@ -32,7 +32,7 @@ namespace Foca::Overlay
         OverlayRpc(const OverlayRpc&) = delete;
         OverlayRpc& operator=(const OverlayRpc&) = delete;
 
-        /// Call after the controller has started.
+        /// Call after the controller has started, on the same thread.
         bool Start();
 
         /// Stop the controller first: the pipe thread can be waiting for its window, and

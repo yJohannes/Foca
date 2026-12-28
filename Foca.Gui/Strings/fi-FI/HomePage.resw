@@ -127,10 +127,10 @@
     <value>Kerrokset</value>
   </data>
   <data name="OverlayCard.Description" xml:space="preserve">
-    <value>Sumenna ja himmennä taustaa.</value>
+    <value>Voimakkuus, värit, sumennus ja näytöt.</value>
   </data>
   <data name="OverlayCard.Header" xml:space="preserve">
-    <value>Tausta</value>
+    <value>Himmennys</value>
   </data>
   <data name="PageHeaderText.Text" xml:space="preserve">
     <value>Koti</value>
@@ -162,10 +162,13 @@
   <data name="RightClickText.Text" xml:space="preserve">
     <value>Jaa ikkunan kerros</value>
   </data>
+  <data name="ToggleLayerText.Text" xml:space="preserve">
+    <value>Lisää nykyinen ikkuna edellisen ikkunan kerrokseen tai poista se siitä</value>
+  </data>
   <data name="ToggleOverlayText.Text" xml:space="preserve">
     <value>Laita himmennys päälle tai pois</value>
   </data>
   <data name="QuitOverlayText.Text" xml:space="preserve">
-    <value>Sulje overlay</value>
+    <value>Sulje Foca</value>
   </data>
 </root>

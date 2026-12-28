@@ -131,7 +131,8 @@
                     <controls:SettingsExpander.Items>
 
                         <controls:SettingsCard
-                            l:Uids.Uid="/OverlayPage/AcrylicOpacityCard">
+                            l:Uids.Uid="/OverlayPage/AcrylicOpacityCard"
+                            IsEnabled="{x:Bind ViewModel.IsAcrylic, Mode=OneWay}">
 
                             <controls:SettingsCard.HeaderIcon>
                                 <FontIcon Glyph="&#xEDA8;" />

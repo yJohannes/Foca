@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "Win32WindowSystem.h"
 
+#include <dwmapi.h>
+
 #include "Core/Log.h"
 #include "Core/Assert.h"
 #include "Core/Strings.h"
@@ -115,6 +117,30 @@ namespace Foca::Windowing
     void Win32WindowSystem::FocusWindow(HWND hwnd)
     {
         ::SetForegroundWindow(hwnd);
+    }
+
+    HWND Win32WindowSystem::GetWindowBelow(HWND hwnd, POINT point) const
+    {
+        for (HWND below = ::GetWindow(hwnd, GW_HWNDNEXT); below; below = ::GetWindow(below, GW_HWNDNEXT))
+        {
+            RECT bounds{};
+
+            if (!::IsWindowVisible(below) || !::GetWindowRect(below, &bounds) || !::PtInRect(&bounds, point))
+                continue;
+
+            // Clicks go through it, as with the overlays of other programs.
+            if (::GetWindowLongPtrW(below, GWL_EXSTYLE) & WS_EX_TRANSPARENT)
+                continue;
+
+            // For example on another virtual desktop.
+            DWORD cloaked = 0;
+            ::DwmGetWindowAttribute(below, DWMWA_CLOAKED, &cloaked, sizeof(cloaked));
+
+            if (!cloaked)
+                return below;
+        }
+
+        return nullptr;
     }
 
     HMONITOR Win32WindowSystem::GetScreen(HWND hwnd) const

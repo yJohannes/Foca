@@ -45,6 +45,7 @@ public sealed class SystemViewModelTests : IAsyncLifetime
 
         Assert.Equal(new HotkeySettings().Quit, viewModel.QuitHotkey);
         Assert.Equal(new HotkeySettings().ToggleOverlay, viewModel.ToggleOverlayHotkey);
+        Assert.Null(viewModel.ToggleLayerHotkey);
         Assert.Equal("fi-FI", viewModel.Language);
         Assert.Equal(Mode.Dark, viewModel.Theme);
         Assert.True(viewModel.ShowGettingStarted);
@@ -61,11 +62,13 @@ public sealed class SystemViewModelTests : IAsyncLifetime
 
         viewModel.QuitHotkey = CtrlX;
         viewModel.ToggleOverlayHotkey = null;
+        viewModel.ToggleLayerHotkey = CtrlX;
 
         Assert.Equal(
         [
             """patch {"hotkeys":{"quit":{"ctrl":true,"shift":false,"alt":false,"win":false,"key":88}}}""",
-            """patch {"hotkeys":{"toggle_overlay":null}}"""
+            """patch {"hotkeys":{"toggle_overlay":null}}""",
+            """patch {"hotkeys":{"toggle_layer":{"ctrl":true,"shift":false,"alt":false,"win":false,"key":88}}}"""
         ], _app.Calls);
     }
 
@@ -131,17 +134,29 @@ public sealed class SystemViewModelTests : IAsyncLifetime
 
         await viewModel.ExportCommand.ExecuteAsync(null);
         _app.Calls.Clear();
+        _app.Confirms = true;
         await viewModel.ResetCommand.ExecuteAsync(null);
 
         Assert.Equal(new HotkeySettings().Quit, viewModel.QuitHotkey);
         Assert.Equal("en-US", viewModel.Language);
-        Assert.Equal(["everything", "theme System", "language en-US"], _app.Calls);
+        Assert.Equal(["confirm /SystemPage/ResetConfirmTitle", "everything", "theme System", "language en-US"], _app.Calls);
 
         _app.Calls.Clear();
         await viewModel.ImportCommand.ExecuteAsync(null);
 
         Assert.Equal(CtrlX, viewModel.QuitHotkey);
         Assert.Equal(["everything", "theme Dark", "language fi-FI"], _app.Calls);
+    }
+
+    [Fact]
+    public async Task Cancelling_a_reset_changes_nothing()
+    {
+        var viewModel = Create();
+
+        await viewModel.ResetCommand.ExecuteAsync(null);
+
+        Assert.Equal("fi-FI", viewModel.Language);
+        Assert.Equal(["confirm /SystemPage/ResetConfirmTitle"], _app.Calls);
     }
 
     [Fact]
@@ -167,6 +182,7 @@ public sealed class SystemViewModelTests : IAsyncLifetime
         public StartupState Startup { get; set; } = new(false, false);
         public bool AllowStartup { get; set; }
         public string? PickedFile { get; set; }
+        public bool Confirms { get; set; }
 
         private Task<bool> Record(string call)
         {
@@ -184,6 +200,13 @@ public sealed class SystemViewModelTests : IAsyncLifetime
         }
 
         public Task ShowErrorAsync(string title, string message) => Record("error " + title);
+
+        public Task<bool> ConfirmAsync(string title, string message, string confirmText)
+        {
+            Record("confirm " + title);
+            return Task.FromResult(Confirms);
+        }
+
         public Task<string?> PickSaveFileAsync(string suggestedName, string typeName, string extension) => Task.FromResult(PickedFile);
         public Task<string?> PickOpenFileAsync(string extension) => Task.FromResult(PickedFile);
 

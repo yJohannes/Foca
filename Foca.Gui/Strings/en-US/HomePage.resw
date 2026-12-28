@@ -127,10 +127,10 @@
     <value>Layers</value>
   </data>
   <data name="OverlayCard.Description" xml:space="preserve">
-    <value>Blur and dim the background.</value>
+    <value>Strength, colors, blur and screens.</value>
   </data>
   <data name="OverlayCard.Header" xml:space="preserve">
-    <value>Overlay</value>
+    <value>Dimming</value>
   </data>
   <data name="PageHeaderText.Text" xml:space="preserve">
     <value>Home</value>
@@ -162,10 +162,13 @@
   <data name="RightClickText.Text" xml:space="preserve">
     <value>Split up a window's layer</value>
   </data>
+  <data name="ToggleLayerText.Text" xml:space="preserve">
+    <value>Add the current window to the previous one's layer, or take it out</value>
+  </data>
   <data name="ToggleOverlayText.Text" xml:space="preserve">
     <value>Turn the dimming on or off</value>
   </data>
   <data name="QuitOverlayText.Text" xml:space="preserve">
-    <value>Quit the overlay</value>
+    <value>Quit Foca</value>
   </data>
 </root>

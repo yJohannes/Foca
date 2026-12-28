@@ -2,6 +2,7 @@
 
 #include <deque>
 #include <functional>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -40,6 +41,25 @@ namespace Foca::Windowing
         std::span<const HWND> used_windows,
         const ScreenOf& screen_of,
         HMONITOR screen);
+
+    struct LayerToggle
+    {
+        HWND hwnd = nullptr;                // the focused window
+        std::optional<LayerId> join_layer;  // nullopt = take it out, to a layer of its own
+    };
+
+    /// @brief What the layer shortcut does. The focused window is taken out if other open windows
+    /// of its layer are on its screen. If it is the only one, it joins the layer of the window
+    /// that was used before it on the same screen.
+    ///
+    /// Only windows on the screen count, so the user can see which of the two will happen.
+    ///
+    /// @param used_windows Newest first, starting with the focused window. See OrderByUse().
+    /// @return nullopt if there is nothing to do.
+    std::optional<LayerToggle> PlanLayerToggle(
+        const LayerModel& model,
+        std::span<const HWND> used_windows,
+        const ScreenOf& screen_of);
 
     enum class Screens
     {

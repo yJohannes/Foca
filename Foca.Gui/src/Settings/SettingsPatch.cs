@@ -33,12 +33,14 @@ public sealed class HotkeySettingsPatch
     // Optional(hk)    = replace the hotkey
     public Optional<Hotkey?>? Quit { get; set; }
     public Optional<Hotkey?>? ToggleOverlay { get; set; }
+    public Optional<Hotkey?>? ToggleLayer { get; set; }
     public Optional<Hotkey?>? ToggleClickThrough { get; set; }
 
     public static HotkeySettingsPatch Everything(HotkeySettings hotkeys) => new()
     {
         Quit = new Optional<Hotkey?>(hotkeys.Quit),
         ToggleOverlay = new Optional<Hotkey?>(hotkeys.ToggleOverlay),
+        ToggleLayer = new Optional<Hotkey?>(hotkeys.ToggleLayer),
         ToggleClickThrough = new Optional<Hotkey?>(hotkeys.ToggleClickThrough)
     };
 }
@@ -79,7 +81,8 @@ public sealed class SettingsPatch
             .Deserialize<OverlaySettingsPatch>(JsonOptions.Options),
         System = new SystemSettingsPatch
         {
-            Hotkeys = HotkeySettingsPatch.Everything(settings.System.Hotkeys)
+            Hotkeys = HotkeySettingsPatch.Everything(settings.System.Hotkeys),
+            Language = settings.System.Language
         }
     };
 }

@@ -15,6 +15,8 @@
     { "method": "layers.new_layer", "params": [ 1234 ], "result": null },
     { "method": "layers.move_window", "params": [ 1234, 7 ], "result": true },
     { "method": "layers.break_layer", "params": [ null, 7 ], "result": true },
+    { "method": "dimming.get", "params": [], "result": true },
+    { "method": "dimming.set", "params": [ false ], "result": true },
     { "method": "overlay.close", "params": [], "result": true }
   ],
   "notifications": [
@@ -22,6 +24,7 @@
       "method": "layers.changed",
       "params": [ { "rev": 6, "focused_window_hwnd": 0, "focused_layer_id": null, "layers": [] } ]
     },
-    { "method": "app.quit", "params": [] }
+    { "method": "app.quit", "params": [] },
+    { "method": "dimming.changed", "params": [ false ] }
   ]
 }

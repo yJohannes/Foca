@@ -30,7 +30,7 @@ dotnet build Foca.Gui/Foca.Gui.csproj -p:Platform=x64
 
 ## Changing both programs
 
-`Foca.Contract` holds the JSON the two programs agree on. Change it first. The settings app owns the settings file, and the overlay reads only the part it uses: `overlay` and the hotkeys. A change is sent as JSON with only what changed, and both programs merge it into their settings, so a setting needs no code to apply it. For a new setting that is:
+`Foca.Contract` holds the JSON the two programs agree on. Change it first. The settings app owns the settings file, and the overlay reads only the part it uses: `overlay`, the hotkeys and the language. A change is sent as JSON with only what changed, and both programs merge it into their settings, so a setting needs no code to apply it. For a new setting that is:
 
 - `settings.default.json` and `settings.custom.json`
 - `AppSettings.cs` and `SettingsPatch.cs` in the settings app

@@ -15,6 +15,7 @@
     "hotkeys": {
       "quit": null,
       "toggle_overlay": { "ctrl": false, "shift": true, "alt": false, "win": true, "key": 112 },
+      "toggle_layer": { "ctrl": false, "shift": true, "alt": false, "win": true, "key": 114 },
       "toggle_click_through": { "ctrl": false, "shift": true, "alt": false, "win": true, "key": 113 }
     },
     "language": "fi-FI",

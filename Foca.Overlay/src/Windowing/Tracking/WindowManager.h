@@ -104,6 +104,10 @@ namespace Foca::Windowing
         /// @return false if the target layer no longer exists.
         bool MoveWindowToExistingLayer(HWND hwnd, LayerId target_layer_id);
 
+        /// @brief Adds the focused window to the layer of the window used before it, or takes it
+        /// out of its layer. The focus stays where it is. See PlanLayerToggle().
+        void ToggleLayerOfFocusedWindow();
+
         /// @brief Puts every overlay below the layer of the last used window on its screen.
         void ApplyFocusedLayerZOrder();
 
@@ -112,8 +116,6 @@ namespace Foca::Windowing
          *        The Windows event hook will catch it for updating.
          */
         void FocusWindow(HWND hwnd) const;
-
-        const WindowMonitor& GetWindowMonitor() const;
 
         /// @return false if the overlay couldn't go below the windows it lights, which happens when
         /// the focused window runs as administrator.
@@ -127,6 +129,9 @@ namespace Foca::Windowing
         HWND GetLastUsedWindowOnScreenOf(HWND hwnd) const;
 
         bool AreOnSameScreen(HWND a, HWND b) const;
+
+        /// @brief The window behind the overlay at this point if `hwnd` is an overlay, or else `hwnd`.
+        HWND SkipOverlay(HWND hwnd, POINT point) const;
 
         std::vector<Screen> GetScreens() const;
 

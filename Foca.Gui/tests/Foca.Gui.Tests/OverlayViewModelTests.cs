@@ -46,6 +46,20 @@ public sealed class OverlayViewModelTests : IAsyncLifetime
     private OverlayViewModel CreateViewModel() => new(_test.Service, new KeysAsTexts());
 
     [Fact]
+    public void Acrylic_opacity_can_only_be_changed_for_acrylic()
+    {
+        var viewModel = CreateViewModel();
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.False(viewModel.IsAcrylic);
+
+        viewModel.BackdropMaterial = BackdropMaterial.Acrylic;
+
+        Assert.True(viewModel.IsAcrylic);
+        Assert.Contains(nameof(viewModel.IsAcrylic), changed);
+    }
+
+    [Fact]
     public void Shows_the_settings_without_writing_them()
     {
         var viewModel = CreateViewModel();

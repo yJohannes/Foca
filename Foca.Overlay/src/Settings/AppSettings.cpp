@@ -53,12 +53,14 @@ namespace Foca::Settings
     {
         JsonReader::ReadHotkey(j, "quit", h.quit);
         JsonReader::ReadHotkey(j, "toggle_overlay", h.toggle_overlay);
+        JsonReader::ReadHotkey(j, "toggle_layer", h.toggle_layer);
         // JsonReader::ReadHotkey(j, "toggle_click_through", h.toggle_click_through);
     }
 
     void from_json(const json& j, SystemSettings& s)
     {
         JsonReader::ReadSection(j, "hotkeys", s.hotkeys);
+        JsonReader::Read(j, "language", s.language);
     }
 
     void from_json(const json& j, OverlaySettings& s)

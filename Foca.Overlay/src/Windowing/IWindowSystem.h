@@ -38,6 +38,10 @@ namespace Foca::Windowing
 
         virtual void FocusWindow(HWND hwnd) = 0;
 
+        /// @brief The first window below `hwnd` that the user can see at this point of the desktop,
+        /// or nullptr.
+        virtual HWND GetWindowBelow(HWND hwnd, POINT point) const = 0;
+
         /// @brief The screen that most of the window is on. For a minimized window, the screen
         /// it will be restored to.
         virtual HMONITOR GetScreen(HWND hwnd) const = 0;

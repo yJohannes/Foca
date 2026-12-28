@@ -118,25 +118,25 @@
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
   <data name="ClearButton.AutomationProperties.Name" xml:space="preserve">
-    <value>Remove hotkey</value>
+    <value>Remove shortcut</value>
   </data>
   <data name="ClearButton.ToolTipService.ToolTip" xml:space="preserve">
-    <value>Remove hotkey</value>
+    <value>Remove shortcut</value>
   </data>
   <data name="DisplayTextListening" xml:space="preserve">
     <value>Listening... (Esc)</value>
   </data>
   <data name="DisplayTextSetHotkey" xml:space="preserve">
-    <value>Set hotkey</value>
+    <value>Set shortcut</value>
   </data>
   <data name="HotkeyValidationResultAlreadyRegistered" xml:space="preserve">
     <value>That shortcut is already used by another application.</value>
   </data>
   <data name="HotkeyValidationResultMissingModifier" xml:space="preserve">
-    <value>Hotkeys must contain a modifier key.</value>
+    <value>Shortcuts must contain Ctrl, Alt, Shift or Win.</value>
   </data>
   <data name="HotkeyValidationResultModifierOnly" xml:space="preserve">
-    <value>Press a non-modifier key.</value>
+    <value>Press another key together with Ctrl, Alt, Shift or Win.</value>
   </data>
   <data name="HotkeyValidationResultRegistrationFailed" xml:space="preserve">
     <value>Windows could not register this shortcut.</value>

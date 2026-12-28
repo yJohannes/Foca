@@ -229,6 +229,31 @@ namespace Foca::Windowing
         return moved;
     }
 
+    void WindowManager::ToggleLayerOfFocusedWindow()
+    {
+        std::optional<LayerToggle> toggle;
+
+        {
+            std::lock_guard lock(mutex_);
+
+            toggle = PlanLayerToggle(layer_model_, GetWindowsByUse(), GetScreenOf());
+        }
+
+        if (!toggle)
+        {
+            FOCA_LOG_DEBUG("ToggleLayerOfFocusedWindow: Nothing to add or take out.");
+            return;
+        }
+
+        // Each of these notifies on its own.
+        const bool changed = toggle->join_layer
+            ? MoveWindowToExistingLayer(toggle->hwnd, *toggle->join_layer)
+            : MoveWindowToNewLayer(toggle->hwnd).has_value();
+
+        if (changed)
+            ApplyFocusedLayerZOrder();
+    }
+
     void WindowManager::ApplyFocusedLayerZOrder()
     {
         RestackScreens(Screens::All);
@@ -240,11 +265,6 @@ namespace Foca::Windowing
     }
 
     /* ---- Public interface: queries ---- */
-
-    const WindowMonitor& WindowManager::GetWindowMonitor() const
-    {
-        return window_monitor_;
-    }
 
     bool WindowManager::HasOpenWindowOnScreenOf(HWND hwnd) const
     {
@@ -266,6 +286,11 @@ namespace Foca::Windowing
     bool WindowManager::AreOnSameScreen(HWND a, HWND b) const
     {
         return window_system_->GetScreen(a) == window_system_->GetScreen(b);
+    }
+
+    HWND WindowManager::SkipOverlay(HWND hwnd, POINT point) const
+    {
+        return IsOverlayWindow(hwnd) ? window_system_->GetWindowBelow(hwnd, point) : hwnd;
     }
 
     std::vector<Screen> WindowManager::GetScreens() const

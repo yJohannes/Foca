@@ -49,6 +49,7 @@ namespace Foca::Overlay
         window_manager_.SetOpenWindowsChangedCallback([this] { control_.RequestUpdate(); });
 
         ApplyHotkeys();
+        ApplyLanguage();
         UpdateVisibility(); // Last, so the overlays appear in the right place.
 
         return true;
@@ -72,7 +73,7 @@ namespace Foca::Overlay
 
     bool OverlayController::QueueSettingsPatch(Foca::Settings::json patch)
     {
-        std::lock_guard lock(queued_patches_mutex_);
+        std::lock_guard lock(queue_mutex_);
         queued_patches_.push_back(std::move(patch));
 
         // One request is enough for everything in the queue. More could keep the window
@@ -81,6 +82,18 @@ namespace Foca::Overlay
             return true;
 
         queued_patches_.pop_back();
+        return false;
+    }
+
+    bool OverlayController::RequestEnabled(bool enabled)
+    {
+        std::lock_guard lock(queue_mutex_);
+        queued_enabled_ = enabled;
+
+        if (control_.RequestUpdate())
+            return true;
+
+        queued_enabled_.reset();
         return false;
     }
 
@@ -97,9 +110,12 @@ namespace Foca::Overlay
             // toggling them would change nothing on the screens.
             if (std::ranges::any_of(overlays_, [this](const auto& overlay) { return ShouldDim(overlay); }))
             {
-                enabled_ = !enabled_;
-                UpdateVisibility();
+                SetEnabled(!enabled_);
             }
+            break;
+
+        case ToggleLayer:
+            window_manager_.ToggleLayerOfFocusedWindow();
             break;
         }
     }
@@ -107,14 +123,50 @@ namespace Foca::Overlay
     void OverlayController::OnUpdate()
     {
         ApplyQueuedSettingsPatches();
+
+        std::optional<bool> enabled;
+
+        {
+            std::lock_guard lock(queue_mutex_);
+            enabled = std::exchange(queued_enabled_, std::nullopt);
+        }
+
+        if (enabled)
+            SetEnabled(*enabled);
+
         UpdateVisibility();
+    }
+
+    void OverlayController::SetEnabled(bool enabled)
+    {
+        if (enabled_ == enabled)
+            return;
+
+        enabled_ = enabled;
+        UpdateVisibility();
+
+        if (on_enabled_changed_)
+            on_enabled_changed_(enabled);
+    }
+
+    bool OverlayController::IsChosen(const ScreenOverlay& overlay) const
+    {
+        const auto& undimmed = settings_.overlay.undimmed_screens;
+
+        return std::ranges::find(undimmed, overlay.screen_id) == undimmed.end();
+    }
+
+    bool OverlayController::IsEnabledOnScreenOf(HWND hwnd) const
+    {
+        return enabled_ && std::ranges::any_of(overlays_, [&](const ScreenOverlay& overlay)
+        {
+            return IsChosen(overlay) && window_manager_.AreOnSameScreen(overlay.window->Handle(), hwnd);
+        });
     }
 
     bool OverlayController::ShouldDim(const ScreenOverlay& overlay) const
     {
-        const auto& undimmed = settings_.overlay.undimmed_screens;
-
-        if (std::ranges::find(undimmed, overlay.screen_id) != undimmed.end())
+        if (!IsChosen(overlay))
             return false;
 
         const HWND handle = overlay.window->Handle();
@@ -204,6 +256,19 @@ namespace Foca::Overlay
     {
         control_.SetHotkey(Quit, settings_.system.hotkeys.quit, "quit");
         control_.SetHotkey(ToggleOverlay, settings_.system.hotkeys.toggle_overlay, "toggle overlay");
+        control_.SetHotkey(ToggleLayer, settings_.system.hotkeys.toggle_layer, "toggle layer");
+    }
+
+    void OverlayController::ApplyLanguage()
+    {
+        std::lock_guard lock(language_mutex_);
+        language_ = settings_.system.language;
+    }
+
+    std::string OverlayController::GetLanguage() const
+    {
+        std::lock_guard lock(language_mutex_);
+        return language_;
     }
 
     void OverlayController::ApplyQueuedSettingsPatches()
@@ -211,7 +276,7 @@ namespace Foca::Overlay
         std::vector<Foca::Settings::json> patches;
 
         {
-            std::lock_guard lock(queued_patches_mutex_);
+            std::lock_guard lock(queue_mutex_);
             patches.swap(queued_patches_);
         }
 
@@ -242,5 +307,8 @@ namespace Foca::Overlay
 
         if (hotkeys_changed)
             ApplyHotkeys();
+
+        if (settings_.system.language != before.system.language)
+            ApplyLanguage();
     }
 }
