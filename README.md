@@ -8,6 +8,8 @@ Foca dims the windows in the background so you can focus on your work. It runs o
 
 Each window starts in its own layer, and everything outside the focused window's layer is dimmed. Put windows in the same layer to keep them visible together.
 
+Only the small overlay program has to run in the background. In Task Manager, it normally shows 0-0.1% CPU and about 1.5 MB of memory.
+
 | Shortcut | What it does |
 |---|---|
 | **Ctrl + Shift + left click** another window | Adds it to the layer you're working in, or takes it out |
