@@ -13,6 +13,7 @@
 - The button that deletes a layer is always visible, so it also works with touch and the keyboard.
 - On a screen you chose not to dim, Ctrl + Shift + click is left to the program.
 - The default color of the dimming in dark mode is black instead of dark gray. If you already use Foca, your color stays as it is until you change it or reset the settings.
+- Exported settings are called foca-settings.json, so the file is easier to recognize.
 
 ## 1.0.0 - 2026-12-26
 

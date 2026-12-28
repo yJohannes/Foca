@@ -168,7 +168,7 @@ public sealed partial class SystemViewModel : ObservableObject
     [RelayCommand]
     private async Task ExportAsync()
     {
-        string? path = await _dialogs.PickSaveFileAsync("settings.json", "JSON Settings", ".json");
+        string? path = await _dialogs.PickSaveFileAsync("foca-settings.json", "JSON Settings", ".json");
 
         if (path is null || await _settings.ExportAsync(path))
             return;
