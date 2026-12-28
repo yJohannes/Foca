@@ -12,12 +12,13 @@ Each window starts in its own layer, and everything outside the focused window's
 |---|---|
 | **Ctrl + Shift + left click** another window | Adds it to the layer you're working in, or takes it out |
 | **Ctrl + Shift + right click** another window | Splits up its layer |
+| *Not set* | Adds the window you're using to the layer of the window you used before it, or takes it out |
 | **Ctrl + Alt + T** | Turns the dimming on or off |
 | **Ctrl + Alt + Q** | Quits the overlay |
 
 In the window you're using, and while the dimming is off, Ctrl + Shift + click works as usual in the program.
 
-The two keyboard shortcuts can be changed in the settings app. You can also manage layers there.
+The keyboard shortcuts can be set and changed in the settings app. You can also manage layers there.
 
 ## Projects
 

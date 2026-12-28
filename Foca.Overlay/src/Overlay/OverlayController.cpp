@@ -101,6 +101,10 @@ namespace Foca::Overlay
                 UpdateVisibility();
             }
             break;
+
+        case ToggleLayer:
+            window_manager_.ToggleLayerOfFocusedWindow();
+            break;
         }
     }
 
@@ -204,6 +208,7 @@ namespace Foca::Overlay
     {
         control_.SetHotkey(Quit, settings_.system.hotkeys.quit, "quit");
         control_.SetHotkey(ToggleOverlay, settings_.system.hotkeys.toggle_overlay, "toggle overlay");
+        control_.SetHotkey(ToggleLayer, settings_.system.hotkeys.toggle_layer, "toggle layer");
     }
 
     void OverlayController::ApplyQueuedSettingsPatches()

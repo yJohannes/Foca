@@ -165,6 +165,12 @@
   <data name="PoolHint.Text" xml:space="preserve">
     <value>Aloita kerros vetämällä sovellus alla olevaan ruutuun. Poista se kerroksesta vetämällä se takaisin tähän.</value>
   </data>
+  <data name="ShortcutTipBody.Text" xml:space="preserve">
+    <value>Siirry ikkunaan ja paina pikanäppäintä, niin ikkuna lisätään sitä ennen käyttämäsi ikkunan kerrokseen. Poista se painamalla uudelleen. Valitse pikanäppäin Järjestelmä-sivulla.</value>
+  </data>
+  <data name="ShortcutTipTitle.Text" xml:space="preserve">
+    <value>Käytä näppäimistöä</value>
+  </data>
   <data name="SplitTipBody.Text" xml:space="preserve">
     <value>Jaa toisen ikkunan kerros napsauttamalla ikkunaa hiiren oikealla painikkeella Ctrl + Shift pohjassa. Jokainen ikkuna palaa omaan kerrokseensa.</value>
   </data>

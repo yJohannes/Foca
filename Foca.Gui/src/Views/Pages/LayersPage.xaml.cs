@@ -27,6 +27,12 @@ public sealed partial class LayersPage : Page
     {
         InitializeComponent();
         _titleTimer.Tick += (_, _) => ViewModel.RefreshTitles();
+
+        var hotkey = ServiceLocator.Settings.Current.System.Hotkeys.ToggleLayer;
+        ToggleLayerKeys.Visibility = hotkey is null ? Visibility.Collapsed : Visibility.Visible;
+
+        if (hotkey is not null)
+            ToggleLayerKeys.Show(hotkey.GetKeyNames());
     }
 
     protected override async void OnNavigatedTo(NavigationEventArgs e)

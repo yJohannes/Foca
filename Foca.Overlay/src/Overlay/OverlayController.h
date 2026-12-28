@@ -56,6 +56,7 @@ namespace Foca::Overlay
         {
             Quit = 1,
             ToggleOverlay = 2,
+            ToggleLayer = 3,
         };
 
         void OnHotkey(int id);

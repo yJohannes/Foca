@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
@@ -13,6 +14,8 @@ public sealed partial class SystemPage : Page
 {
     private readonly OverlayController _overlay = ServiceLocator.OverlayController;
 
+    private readonly HotkeyPicker[] _hotkeyPickers;
+
     public SystemViewModel ViewModel { get; } = new(
         ServiceLocator.Settings,
         new StartupService(),
@@ -24,8 +27,10 @@ public sealed partial class SystemPage : Page
     {
         InitializeComponent();
 
-        ConfigureHotkeyPicker(QuitHotkeyPicker, other: VisibilityHotkeyPicker);
-        ConfigureHotkeyPicker(VisibilityHotkeyPicker, other: QuitHotkeyPicker);
+        _hotkeyPickers = [VisibilityHotkeyPicker, LayerHotkeyPicker, QuitHotkeyPicker];
+
+        foreach (var picker in _hotkeyPickers)
+            ConfigureHotkeyPicker(picker);
 
         Loaded += SystemPage_Loaded;
         Unloaded += SystemPage_Unloaded;
@@ -45,9 +50,9 @@ public sealed partial class SystemPage : Page
     private void StartupAppsHyperlink_Click(Hyperlink sender, HyperlinkClickEventArgs args)
         => ViewModel.OpenStartupAppsCommand.Execute(null);
 
-    private void ConfigureHotkeyPicker(HotkeyPicker picker, HotkeyPicker other)
+    private void ConfigureHotkeyPicker(HotkeyPicker picker)
     {
-        picker.IsUsedElsewhere = hotkey => hotkey == other.Hotkey;
+        picker.IsUsedElsewhere = hotkey => _hotkeyPickers.Any(other => other != picker && other.Hotkey == hotkey);
 
         // Otherwise pressing a hotkey that is in use would trigger the overlay instead of being picked.
         picker.CaptureStarted += async (_, _) => await _overlay.SuspendHotkeysAsync();
@@ -60,7 +65,7 @@ public sealed partial class SystemPage : Page
         if (args.WindowActivationState != WindowActivationState.Deactivated)
             return;
 
-        QuitHotkeyPicker.CancelCapture();
-        VisibilityHotkeyPicker.CancelCapture();
+        foreach (var picker in _hotkeyPickers)
+            picker.CancelCapture();
     }
 }

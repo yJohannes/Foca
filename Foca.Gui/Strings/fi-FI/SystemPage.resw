@@ -135,6 +135,12 @@
   <data name="ToggleOverlayCard.Description" xml:space="preserve">
     <value>Näytä ja piilota tausta.</value>
   </data>
+  <data name="ToggleLayerCard.Header" xml:space="preserve">
+    <value>Lisää tai poista nykyinen ikkuna</value>
+  </data>
+  <data name="ToggleLayerCard.Description" xml:space="preserve">
+    <value>Lisää käyttämäsi ikkunan sitä ennen käyttämäsi ikkunan kerrokseen tai poistaa sen kerroksesta. Esimerkiksi Ctrl + Alt + G.</value>
+  </data>
   <data name="QuitOverlayCard.Header" xml:space="preserve">
     <value>Sulje overlay</value>
   </data>

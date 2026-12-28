@@ -165,6 +165,12 @@
   <data name="PoolHint.Text" xml:space="preserve">
     <value>Drag an app into the box below to start a layer. Drag it back here to take it out of a layer.</value>
   </data>
+  <data name="ShortcutTipBody.Text" xml:space="preserve">
+    <value>Switch to a window and press the shortcut to add it to the layer of the window you used before it. Press it again to take it out. Choose the shortcut on the System page.</value>
+  </data>
+  <data name="ShortcutTipTitle.Text" xml:space="preserve">
+    <value>Use the keyboard</value>
+  </data>
   <data name="SplitTipBody.Text" xml:space="preserve">
     <value>Right-click another window while holding Ctrl + Shift to split up its layer. Every window goes back to its own layer.</value>
   </data>

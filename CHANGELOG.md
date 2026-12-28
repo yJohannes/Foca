@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A keyboard shortcut that adds the window you're using to the layer of the window you used before it, or takes it out. It isn't set until you choose one on the System page.
+
 ## 1.0.0 - 2026-12-26
 
 The first release.

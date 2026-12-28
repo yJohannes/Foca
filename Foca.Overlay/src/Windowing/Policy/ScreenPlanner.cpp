@@ -37,6 +37,43 @@ namespace Foca::Windowing
         return it == used_windows.end() ? nullptr : *it;
     }
 
+    std::optional<LayerToggle> PlanLayerToggle(
+        const LayerModel& model,
+        std::span<const HWND> used_windows,
+        const ScreenOf& screen_of)
+    {
+        if (used_windows.empty())
+            return std::nullopt;
+
+        const HWND focused = used_windows.front();
+        const auto layer_id = model.LayerOf(focused);
+
+        if (!layer_id)
+            return std::nullopt;
+
+        const HMONITOR screen = screen_of(focused);
+        HWND previous = nullptr;
+
+        for (const HWND hwnd : used_windows.subspan(1))
+        {
+            if (screen_of(hwnd) != screen)
+                continue;
+
+            if (model.LayerOf(hwnd) == layer_id)
+                return LayerToggle{ focused, std::nullopt };
+
+            if (!previous)
+                previous = hwnd;
+        }
+
+        const auto previous_layer_id = model.LayerOf(previous);
+
+        if (!previous_layer_id)
+            return std::nullopt;
+
+        return LayerToggle{ focused, previous_layer_id };
+    }
+
     std::vector<std::vector<HWND>> PlanScreens(
         const LayerModel& model,
         std::span<const HWND> z_order,

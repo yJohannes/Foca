@@ -62,6 +62,10 @@ public sealed class HotkeySettings
         Key = VirtualKey.T
     };
 
+    // Not assigned by default, because every hotkey takes a key combination away from other programs.
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public Hotkey? ToggleLayer { get; set; }
+
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public Hotkey? ToggleClickThrough { get; set; } = new()
     {

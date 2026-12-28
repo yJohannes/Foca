@@ -329,6 +329,22 @@ namespace
             Restack(Screens::AllButFocused);
         }
 
+        /// Presses the layer shortcut.
+        void ToggleLayer()
+        {
+            const auto toggle = PlanLayerToggle(model_, ByUse(), [this](HWND hwnd) { return screens_.at(hwnd); });
+
+            if (!toggle)
+                return;
+
+            if (toggle->join_layer)
+                model_.MoveToLayer(toggle->hwnd, *toggle->join_layer);
+            else
+                model_.PopToNewLayer(toggle->hwnd);
+
+            Restack();
+        }
+
         void PutInLayerOf(HWND hwnd, HWND other) { model_.MoveToLayer(hwnd, *model_.LayerOf(other)); }
 
         std::set<HWND> Lit() const
@@ -445,6 +461,63 @@ TEST_F(TwoScreens, ClosingAWindowLightsThePreviousOneOnItsScreen)
 
     Close(R2); // For example from the taskbar, so L1 keeps the focus.
     EXPECT_EQ(Lit(), (Set{ L1, R1 }));
+}
+
+TEST_F(TwoScreens, TheLayerShortcutAddsTheFocusedWindowAndTakesItOutAgain)
+{
+    Focus(L1);
+    Focus(R1); // Used in between, but on another screen.
+    Focus(L2);
+
+    ToggleLayer();
+    EXPECT_EQ(Lit(), (Set{ L1, L2, R1 }));
+
+    ToggleLayer();
+    EXPECT_EQ(Lit(), (Set{ L2, R1 }));
+
+    ToggleLayer();
+    EXPECT_EQ(Lit(), (Set{ L1, L2, R1 }));
+}
+
+TEST_F(TwoScreens, TheLayerShortcutTakesAWindowOutEvenIfAnotherWasUsedInBetween)
+{
+    const HWND L3 = Window(13);
+    screens_[L3] = left_;
+    model_.AssignToNewLayer(L3);
+
+    PutInLayerOf(L2, L1);
+    Focus(L1);
+    Focus(L3);
+    Focus(L2);
+
+    ToggleLayer();
+    EXPECT_EQ(Lit(), (Set{ L2, R1 }));
+    EXPECT_NE(model_.LayerOf(L2), model_.LayerOf(L3));
+}
+
+TEST_F(TwoScreens, TheLayerShortcutIgnoresWindowsOfTheLayerOnAnotherScreen)
+{
+    PutInLayerOf(L2, R1);
+    Focus(L1);
+    Focus(L2);
+
+    ToggleLayer();
+    EXPECT_EQ(model_.LayerOf(L2), model_.LayerOf(L1));
+}
+
+TEST_F(TwoScreens, TheLayerShortcutDoesNothingWithoutAFocusedWindowOrAnotherOneOnItsScreen)
+{
+    const auto before = model_.Layers();
+
+    ToggleLayer();
+    EXPECT_EQ(model_.Layers(), before);
+
+    Close(L2);
+    Focus(L1);
+    const auto without_l2 = model_.Layers();
+
+    ToggleLayer();
+    EXPECT_EQ(model_.Layers(), without_l2);
 }
 
 TEST_F(TwoScreens, FindsTheLastUsedWindowOfEachScreen)

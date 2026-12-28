@@ -88,6 +88,7 @@ public sealed class OverlayController : ILayerCommands, IAsyncDisposable
         {
             Quit = null,
             ToggleOverlay = null,
+            ToggleLayer = null,
             ToggleClickThrough = null
         }) : Task.CompletedTask;
 
