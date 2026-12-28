@@ -8,6 +8,7 @@
 - Ctrl + Shift + click also works on dimmed windows when clicking through the overlay is turned off.
 - The button in the title bar turns the dimming on and off, like Ctrl + Alt + T, and always shows which it is. Before, it closed the overlay, which forgot your layers. To quit Foca, use the icon in the notification area or Ctrl + Alt + Q.
 - The menu of the icon in the notification area can turn the dimming on and off, and is in the language you chose.
+- Clearer texts: the Overlay page is now called Dimming, and "hotkeys" are called shortcuts everywhere.
 
 ## 1.0.0 - 2026-12-26
 

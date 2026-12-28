@@ -136,7 +136,7 @@
     <value>Layers</value>
   </data>
   <data name="NavItemOverlay.Content" xml:space="preserve">
-    <value>Overlay</value>
+    <value>Dimming</value>
   </data>
   <data name="NavItemSystem.Content" xml:space="preserve">
     <value>System</value>

@@ -22,7 +22,7 @@ namespace Foca.Views;
 public sealed partial class MainWindow : Window, IThemeService
 {
     // Room for all the tabs in every language. Grows with the scale of the screen.
-    private const int MinimumWidth = 520;
+    private const int MinimumWidth = 560;
     private const int MinimumHeight = 400;
 
     private readonly Dictionary<Type, NavigationViewItem> _navItems;

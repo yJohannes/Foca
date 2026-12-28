@@ -29,7 +29,7 @@ Install the package from step 2 on a Windows 10 PC (version 1809 or newer) and o
 - [ ] Solid, Acrylic and Blur all work, in light and in dark mode.
 - [ ] Ctrl + Alt + T turns the dimming on and off, and Ctrl + Alt + Q quits the overlay. Changing both shortcuts works.
 - [ ] With every window minimized, nothing is dimmed.
-- [ ] On a second screen, if there is one: each screen works on its own, and a screen that is turned off on the Overlay page isn't dimmed.
+- [ ] On a second screen, if there is one: each screen works on its own, and a screen that is turned off on the Dimming page isn't dimmed.
 - [ ] Both languages, English and Finnish, with no missing or cut-off texts.
 - [ ] **Launch on startup** starts the overlay after signing out and in, and turning it off stops that.
 - [ ] **Start dimming when Foca opens** turned off: opening Foca doesn't start the dimming.
