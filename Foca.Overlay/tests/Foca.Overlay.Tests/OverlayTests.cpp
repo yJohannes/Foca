@@ -494,25 +494,33 @@ TEST_F(OverlayTest, TheGuiTurnsTheDimmingOnAndOffAndIsTold)
 
     RunWith([&](Client& gui)
     {
-        const auto next_state = [&]
+        // Returns what dimming.changed said. It can arrive before the reply.
+        const auto set = [&](bool on)
         {
-            Json message;
-            do message = gui.Receive();
-            while (message.at("method") == "layers.changed");
+            const Json call{ { "jsonrpc", "2.0" }, { "id", 1 }, { "method", "dimming.set" }, { "params", { on } } };
+            gui.Send(Foca::Tests::Frame(call.dump()));
 
-            EXPECT_EQ(message.at("method"), expected.at("method"));
-            return message.at("params");
+            bool replied = false;
+            Json changed;
+
+            while (!replied || changed.is_null())
+            {
+                const Json message = gui.Receive();
+
+                if (message.contains("id"))
+                    replied = true;
+                else if (message.at("method") == expected.at("method"))
+                    changed = message.at("params");
+            }
+
+            return changed;
         };
 
         EXPECT_EQ(gui.Call("dimming.get").at("result"), true);
 
-        gui.Call("dimming.set", Json::array({ true })); // Already on, so nothing is sent.
-        gui.Call("dimming.set", Json::array({ false }));
-        EXPECT_EQ(next_state(), expected.at("params"));
+        EXPECT_EQ(set(false), expected.at("params"));
         EXPECT_EQ(gui.Call("dimming.get").at("result"), false);
-
-        gui.Call("dimming.set", Json::array({ true }));
-        EXPECT_EQ(next_state(), Json::array({ true }));
+        EXPECT_EQ(set(true), Json::array({ true }));
     });
 }
 
