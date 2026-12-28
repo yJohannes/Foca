@@ -113,8 +113,6 @@ namespace Foca::Windowing
          */
         void FocusWindow(HWND hwnd) const;
 
-        const WindowMonitor& GetWindowMonitor() const;
-
         /// @return false if the overlay couldn't go below the windows it lights, which happens when
         /// the focused window runs as administrator.
         bool IsOverlayPlaced(HWND overlay_hwnd) const;
@@ -125,8 +123,6 @@ namespace Foca::Windowing
         /// @brief The last used window on the screen that `hwnd` is on, which isn't dimmed.
         /// With one screen this is the focused window. Can be nullptr.
         HWND GetLastUsedWindowOnScreenOf(HWND hwnd) const;
-
-        bool AreOnSameScreen(HWND a, HWND b) const;
 
         std::vector<Screen> GetScreens() const;
 

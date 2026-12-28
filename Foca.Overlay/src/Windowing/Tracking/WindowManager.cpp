@@ -241,11 +241,6 @@ namespace Foca::Windowing
 
     /* ---- Public interface: queries ---- */
 
-    const WindowMonitor& WindowManager::GetWindowMonitor() const
-    {
-        return window_monitor_;
-    }
-
     bool WindowManager::HasOpenWindowOnScreenOf(HWND hwnd) const
     {
         const HMONITOR screen = window_system_->GetScreen(hwnd);
@@ -261,11 +256,6 @@ namespace Foca::Windowing
             GetWindowsByUse(),
             GetScreenOf(),
             window_system_->GetScreen(hwnd));
-    }
-
-    bool WindowManager::AreOnSameScreen(HWND a, HWND b) const
-    {
-        return window_system_->GetScreen(a) == window_system_->GetScreen(b);
     }
 
     std::vector<Screen> WindowManager::GetScreens() const

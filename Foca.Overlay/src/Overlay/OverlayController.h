@@ -40,6 +40,9 @@ namespace Foca::Overlay
 
         const Foca::Settings::AppSettings& GetSettings() const { return settings_; }
 
+        /// @return false if the user turned the dimming off with the hotkey.
+        bool IsEnabled() const { return enabled_; }
+
         /// Closes the overlay soon, which ends the message loop. Can be called on any thread.
         /// @return false if it is closed already.
         bool RequestClose() const;

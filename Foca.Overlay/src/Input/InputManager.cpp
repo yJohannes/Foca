@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "InputManager.h"
 
-#include <cstdint>
+#include <utility>
 
 #include "InputEvent.h"
 #include "Core/Log.h"
@@ -10,8 +10,28 @@
 
 namespace Foca::Input
 {
-    InputManager::InputManager(Windowing::WindowManager& window_manager)
+    ClickAction DecideClick(const MouseEvent& event, const ClickContext& context)
+    {
+        if (!context.dimming_on)
+            return ClickAction::PassOn;
+
+        // Without a layer it is for example the desktop or the taskbar.
+        if (!context.layer_in_use || !context.clicked_layer)
+            return ClickAction::PassOn;
+
+        // Programs have their own uses for Ctrl+Shift+click, such as opening a link in a new tab.
+        if (event.hwnd == context.window_in_use)
+            return ClickAction::PassOn;
+
+        if (event.type == MouseEvent::Type::RightClick)
+            return ClickAction::Split;
+
+        return context.clicked_layer == context.layer_in_use ? ClickAction::TakeOut : ClickAction::Add;
+    }
+
+    InputManager::InputManager(Windowing::WindowManager& window_manager, std::function<bool()> is_dimming_on)
         : window_manager_(window_manager)
+        , is_dimming_on_(std::move(is_dimming_on))
     {
     }
 
@@ -50,65 +70,36 @@ namespace Foca::Input
             return false;
 
         // Each screen has its own. The click is about the layer in use on the screen it was on.
-        const HWND last_used = window_manager_.GetLastUsedWindowOnScreenOf(event.hwnd);
+        const HWND window_in_use = window_manager_.GetLastUsedWindowOnScreenOf(event.hwnd);
+        const auto layer_in_use = window_manager_.GetWindowLayerId(window_in_use);
+        const auto clicked_layer = window_manager_.GetWindowLayerId(event.hwnd);
 
-        const auto focused_layer_id = window_manager_.GetWindowLayerId(last_used);
-        if (!focused_layer_id)
+        const auto action = DecideClick(event, {
+            .dimming_on = is_dimming_on_(),
+            .window_in_use = window_in_use,
+            .layer_in_use = layer_in_use,
+            .clicked_layer = clicked_layer });
+
+        switch (action)
         {
-            FOCA_LOG_DEBUG("HandleMouseInput: No focused layer. Ignoring the click.");
+        case ClickAction::PassOn:
+            FOCA_LOG_DEBUG("HandleMouseInput: Leaving the click to the program.");
             return false;
-        }
 
-        const auto clicked_layer_id = window_manager_.GetWindowLayerId(event.hwnd);
-        if (!clicked_layer_id)
-        {
-            // For example the desktop or the taskbar.
-            FOCA_LOG_DEBUG("HandleMouseInput: Clicked window has no layer. Ignoring the click.");
-            return false;
-        }
-
-        if (event.type == MouseEvent::Type::RightClick)
-        {
-            window_manager_.BreakLayer(event.hwnd, *clicked_layer_id);
+        case ClickAction::Split:
+            window_manager_.BreakLayer(event.hwnd, *clicked_layer);
             return true;
-        }
 
-        // If already in layer pop it out else add
-        if (*focused_layer_id == window_manager_.GetWindowLayerId(event.hwnd))
-        {
-            // If window itself is focused, pop it but move focus to
-            // another window in the layer if possible.
-            if (last_used == event.hwnd)
-            {
-                const auto focus_history =
-                    window_manager_.GetWindowMonitor().GetFocusHistory();
-
-                // Get previously focused window in the same layer and focus it.
-                for (const HWND h : focus_history)
-                {
-                    if (h == event.hwnd || !window_manager_.AreOnSameScreen(h, event.hwnd))
-                        continue;
-
-                    const auto layer_id = window_manager_.GetWindowLayerId(h);
-                    if (layer_id && *layer_id == *focused_layer_id)
-                    {
-                        FOCA_LOG_INFO(
-                            "HandleMouseInput: Moving focus to HWND={:#x} in the same layer.",
-                            reinterpret_cast<std::uintptr_t>(h));
-                        window_manager_.FocusWindow(h);
-                        break;
-                    }
-                }
-            }
+        case ClickAction::TakeOut:
             window_manager_.MoveWindowToNewLayer(event.hwnd);
-            window_manager_.ApplyFocusedLayerZOrder();
-        }
-        else
-        {
-            window_manager_.MoveWindowToExistingLayer(event.hwnd, *focused_layer_id);
-            window_manager_.ApplyFocusedLayerZOrder();
+            break;
+
+        case ClickAction::Add:
+            window_manager_.MoveWindowToExistingLayer(event.hwnd, *layer_in_use);
+            break;
         }
 
+        window_manager_.ApplyFocusedLayerZOrder();
         return true;
     }
 }

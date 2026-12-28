@@ -121,7 +121,7 @@
     <value>Runs as administrator. Windows doesn't let Foca put it in a layer.</value>
   </data>
   <data name="AddRemoveTipBody.Text" xml:space="preserve">
-    <value>Click a window while holding Ctrl + Shift to add it to the layer you're working in. Click it again to remove it.</value>
+    <value>Click another window while holding Ctrl + Shift to add it to the layer you're working in. Click it again to remove it.</value>
   </data>
   <data name="AddRemoveTipTitle.Text" xml:space="preserve">
     <value>Add or remove a window</value>
@@ -166,7 +166,7 @@
     <value>Drag an app into the box below to start a layer. Drag it back here to take it out of a layer.</value>
   </data>
   <data name="SplitTipBody.Text" xml:space="preserve">
-    <value>Right-click a window while holding Ctrl + Shift to split up its layer. Every window goes back to its own layer.</value>
+    <value>Right-click another window while holding Ctrl + Shift to split up its layer. Every window goes back to its own layer.</value>
   </data>
   <data name="SplitTipTitle.Text" xml:space="preserve">
     <value>Split a layer</value>

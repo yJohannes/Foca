@@ -122,13 +122,6 @@ namespace Foca::Windowing
         return registry_.GetFocused();
     }
 
-    std::deque<HWND> WindowMonitor::GetFocusHistory() const
-    {
-        std::lock_guard lock(mutex_);
-
-        return registry_.GetFocusHistory();
-    }
-
     std::vector<HWND> WindowMonitor::GetUsedWindows() const
     {
         std::lock_guard lock(mutex_);

@@ -24,6 +24,7 @@ Install the package from step 2 on a Windows 10 PC (version 1809 or newer) and o
 
 - [ ] Opening Foca starts the dimming, and the window you use stays bright.
 - [ ] Clicking another window moves the dimming. Ctrl + Shift + click adds a window to the layer, and clicking it again takes it out. Ctrl + Shift + right-click splits a layer.
+- [ ] Ctrl + Shift + click on a link in the browser you're using opens it in a new tab. With the dimming turned off, it does so in any window.
 - [ ] The dimming fades in and out, and the **Fade animation** switch turns the fade off.
 - [ ] Solid, Acrylic and Blur all work, in light and in dark mode.
 - [ ] Ctrl + Alt + T turns the dimming on and off, and Ctrl + Alt + Q quits the overlay. Changing both shortcuts works.

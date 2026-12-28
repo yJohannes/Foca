@@ -121,7 +121,7 @@
     <value>Toimii järjestelmänvalvojana. Windows ei anna Focan lisätä sitä kerrokseen.</value>
   </data>
   <data name="AddRemoveTipBody.Text" xml:space="preserve">
-    <value>Lisää ikkuna käyttämääsi kerrokseen napsauttamalla sitä Ctrl + Shift pohjassa. Poista se napsauttamalla uudelleen.</value>
+    <value>Lisää toinen ikkuna käyttämääsi kerrokseen napsauttamalla sitä Ctrl + Shift pohjassa. Poista se napsauttamalla uudelleen.</value>
   </data>
   <data name="AddRemoveTipTitle.Text" xml:space="preserve">
     <value>Lisää tai poista ikkuna</value>
@@ -166,7 +166,7 @@
     <value>Aloita kerros vetämällä sovellus alla olevaan ruutuun. Poista se kerroksesta vetämällä se takaisin tähän.</value>
   </data>
   <data name="SplitTipBody.Text" xml:space="preserve">
-    <value>Jaa kerros napsauttamalla sen ikkunaa hiiren oikealla painikkeella Ctrl + Shift pohjassa. Jokainen ikkuna palaa omaan kerrokseensa.</value>
+    <value>Jaa toisen ikkunan kerros napsauttamalla ikkunaa hiiren oikealla painikkeella Ctrl + Shift pohjassa. Jokainen ikkuna palaa omaan kerrokseensa.</value>
   </data>
   <data name="SplitTipTitle.Text" xml:space="preserve">
     <value>Jaa kerros</value>

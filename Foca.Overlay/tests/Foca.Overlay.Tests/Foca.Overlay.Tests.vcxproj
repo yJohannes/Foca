@@ -58,6 +58,7 @@
     <ClCompile Include="ContractTests.cpp" />
     <ClCompile Include="CrashDumpTests.cpp" />
     <ClCompile Include="FadeTests.cpp" />
+    <ClCompile Include="InputTests.cpp" />
     <ClCompile Include="LayerTests.cpp" />
     <ClCompile Include="LifetimeTests.cpp" />
     <ClCompile Include="LogTests.cpp" />
