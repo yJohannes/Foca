@@ -33,8 +33,6 @@
                 DragOver="Layer_DragOver"
                 DragLeave="Layer_DragLeave"
                 Drop="Layer_Drop"
-                PointerEntered="Layer_PointerEntered"
-                PointerExited="Layer_PointerExited"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1"
@@ -71,12 +69,12 @@
                                     Text="{x:Bind local:LayersPage.FormatWindowCount(WindowCount), Mode=OneWay}" />
                             </StackPanel>
 
-                            <!-- Delete: only while hovering the layer -->
+                            <!-- Always visible, so the keyboard and touch can reach it too -->
                             <Button
                                 Grid.Column="1"
                                 Tag="{x:Bind}"
                                 Click="DeleteLayer_Click"
-                                Visibility="{x:Bind IsHovered, Mode=OneWay}"
+                                AutomationProperties.Name="{x:Bind local:LayersPage.DeleteTooltip}"
                                 Padding="6"
                                 Background="Transparent"
                                 BorderThickness="0"
