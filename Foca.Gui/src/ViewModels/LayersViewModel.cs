@@ -247,10 +247,8 @@ public sealed partial class LayersViewModel : ObservableObject
         _dragSource = null;
 
         foreach (var layer in Layers)
-        {
             layer.IsDropTarget = false;
-            layer.IsHovered = false;
-        }
+
         IsNewLayerDropTarget = false;
         IsPoolDropTarget = false;
 

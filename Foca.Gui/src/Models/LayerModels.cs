@@ -48,8 +48,5 @@ public sealed partial class LayerItem : ObservableObject
     private int _number;
 
     [ObservableProperty]
-    private bool _isHovered;
-
-    [ObservableProperty]
     private bool _isDropTarget;
 }

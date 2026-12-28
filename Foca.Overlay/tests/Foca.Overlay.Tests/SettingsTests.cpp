@@ -120,6 +120,7 @@ INSTANTIATE_TEST_SUITE_P(Settings, InvalidSetting, testing::Values(
     R"({"overlay": {"undimmed_screens": "b"}})",
     R"({"overlay": {"undimmed_screens": ["b", 1]}})",
     R"({"system": {"hotkeys": []}})",
+    R"({"system": {"language": 5}})",
     R"({"system": {"hotkeys": {"quit": "Ctrl+Q"}}})",
     R"({"system": {"hotkeys": {"quit": {"ctrl": true}}}})",
     R"({"system": {"hotkeys": {"quit": {"ctrl": true, "key": "Q"}}}})",
@@ -243,5 +244,5 @@ TEST(SettingsPatch, OneThatIsNotAnObjectChangesNothing)
 
 TEST(SettingsPatch, SettingsOnlyTheGuiUsesAreIgnored)
 {
-    EXPECT_EQ(json(Patched(R"({"system": {"language": "fi-FI"}, "window": {"x": 5}})")), json(AppSettings{}));
+    EXPECT_EQ(json(Patched(R"({"system": {"launch_on_startup": true}, "window": {"x": 5}})")), json(AppSettings{}));
 }

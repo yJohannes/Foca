@@ -27,7 +27,7 @@ namespace Foca::Input
 
     struct ClickContext
     {
-        bool dimming_on = false;
+        bool dimming_on = false; // on the screen that was clicked
         HWND window_in_use = nullptr; // the last used window on the screen that was clicked
         std::optional<Windowing::LayerId> layer_in_use;
         std::optional<Windowing::LayerId> clicked_layer;
@@ -40,8 +40,9 @@ namespace Foca::Input
     {
     public:
         /// The window manager must outlive this object.
-        /// @param is_dimming_on Asked at each Ctrl+Shift+click, on the thread that called Start().
-        InputManager(Windowing::WindowManager& window_manager, std::function<bool()> is_dimming_on);
+        /// @param is_dimming_on Whether the screen of a window is dimmed. Asked at each
+        /// Ctrl+Shift+click, on the thread that called Start().
+        InputManager(Windowing::WindowManager& window_manager, std::function<bool(HWND)> is_dimming_on);
         ~InputManager();
 
         InputManager(const InputManager&) = delete;
@@ -52,11 +53,11 @@ namespace Foca::Input
         void Stop();
 
         /// @return true if the click was for Foca, so the program doesn't get it.
-        bool HandleMouseInput(const MouseEvent& event);
+        bool HandleMouseInput(MouseEvent event);
 
     private:
         Windowing::WindowManager& window_manager_;
-        std::function<bool()> is_dimming_on_;
+        std::function<bool(HWND)> is_dimming_on_;
         MouseHook mouse_hook_;
     };
 }

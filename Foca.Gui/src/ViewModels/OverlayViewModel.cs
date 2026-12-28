@@ -27,6 +27,7 @@ public sealed partial class OverlayViewModel : ObservableObject
     private double _acrylicOpacity;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAcrylic))]
     private BackdropMaterial _backdropMaterial;
 
     [ObservableProperty]
@@ -60,6 +61,9 @@ public sealed partial class OverlayViewModel : ObservableObject
         _clickThrough = overlay.ClickThrough;
         _fade = overlay.Fade;
     }
+
+    /// <summary>The other materials don't use <see cref="AcrylicOpacity"/>.</summary>
+    public bool IsAcrylic => BackdropMaterial == BackdropMaterial.Acrylic;
 
     /// <summary>Empty until <see cref="SetScreens"/> is called.</summary>
     public ObservableCollection<ScreenViewModel> Screens { get; } = [];

@@ -283,6 +283,16 @@ namespace Foca::Windowing
             window_system_->GetScreen(hwnd));
     }
 
+    bool WindowManager::AreOnSameScreen(HWND a, HWND b) const
+    {
+        return window_system_->GetScreen(a) == window_system_->GetScreen(b);
+    }
+
+    HWND WindowManager::SkipOverlay(HWND hwnd, POINT point) const
+    {
+        return IsOverlayWindow(hwnd) ? window_system_->GetWindowBelow(hwnd, point) : hwnd;
+    }
+
     std::vector<Screen> WindowManager::GetScreens() const
     {
         return window_system_->GetScreens();

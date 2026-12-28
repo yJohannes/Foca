@@ -50,6 +50,7 @@ namespace Foca::Overlay
     bool OverlayRpc::Start()
     {
         window_manager_.SetLayersChangedCallback([this] { PublishLayers(); });
+        controller_.SetEnabledChangedCallback([this](bool enabled) { server_.Notify("dimming.changed", Json::array({ enabled })); });
         return server_.Start();
     }
 
@@ -57,6 +58,7 @@ namespace Foca::Overlay
     {
         server_.Stop();
         window_manager_.SetLayersChangedCallback(nullptr);
+        controller_.SetEnabledChangedCallback(nullptr);
     }
 
     void OverlayRpc::NotifyQuit()
@@ -76,6 +78,14 @@ namespace Foca::Overlay
 
             FOCA_LOG_ERROR("overlay.close failed: couldn't ask the window to close.");
             return false;
+        });
+
+        server_.Register("dimming.get", [this](const Json&) { return controller_.IsEnabled(); });
+
+        // True means it was accepted. dimming.changed follows when it is done.
+        server_.Register("dimming.set", [this](const Json& params)
+        {
+            return controller_.RequestEnabled(params.at(0).get<bool>());
         });
 
         // The patch arrives as params[0]. True means it was accepted: the window thread applies it

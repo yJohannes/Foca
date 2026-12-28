@@ -62,6 +62,7 @@
     </ClCompile>
     <ClCompile Include="src\App\App.cpp" />
     <ClCompile Include="src\App\TrayIcon.cpp" />
+    <ClCompile Include="src\App\TrayTexts.cpp" />
     <ClCompile Include="src\Core\Assert.cpp" />
     <ClCompile Include="src\Core\Color.cpp" />
     <ClCompile Include="src\Core\CrashDumps.cpp" />
@@ -96,6 +97,7 @@
     <ClInclude Include="src\App\App.h" />
     <ClInclude Include="src\App\GuiLauncher.h" />
     <ClInclude Include="src\App\TrayIcon.h" />
+    <ClInclude Include="src\App\TrayTexts.h" />
     <ClInclude Include="src\Core\Assert.h" />
     <ClInclude Include="src\Core\CrashDumps.h" />
     <ClInclude Include="src\Core\Color.h" />

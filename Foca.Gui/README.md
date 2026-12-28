@@ -2,7 +2,7 @@
 
 The settings app for Foca, which dims background windows so you can focus on your work.
 
-Foca has two programs. The overlay (`Foca.Overlay`, C++) does the dimming. This app (C#, WinUI 3) starts and stops the overlay, changes its settings and groups windows into layers. They talk over a named pipe, and the overlay keeps running when this app is closed.
+Foca has two programs. The overlay (`Foca.Overlay`, C++) does the dimming. This app (C#, WinUI 3) starts the overlay, turns the dimming on and off, changes its settings and groups windows into layers. They talk over a named pipe, and the overlay keeps running when this app is closed.
 
 ## Requirements
 
@@ -50,4 +50,4 @@ Settings and logs are stored in `%LocalAppData%\Foca`. For the installed app, Wi
 
 ## Adding texts
 
-Add each text to the same file under both `Strings/en-US` and `Strings/fi-FI`. A new file must also be added to the list in `src/Services/LocalizationService.cs`. The tests check both.
+Add each text to the same file under both `Strings/en-US` and `Strings/fi-FI`. A new file must also be added to the list in `src/Services/LocalizationService.cs`. The tests check both. The texts of the tray menu are in the overlay, in `src/App/TrayTexts.cpp`.

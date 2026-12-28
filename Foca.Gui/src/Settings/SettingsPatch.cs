@@ -81,7 +81,8 @@ public sealed class SettingsPatch
             .Deserialize<OverlaySettingsPatch>(JsonOptions.Options),
         System = new SystemSettingsPatch
         {
-            Hotkeys = HotkeySettingsPatch.Everything(settings.System.Hotkeys)
+            Hotkeys = HotkeySettingsPatch.Everything(settings.System.Hotkeys),
+            Language = settings.System.Language
         }
     };
 }

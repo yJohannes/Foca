@@ -13,7 +13,7 @@ using Foca.ViewModels;
 
 namespace Foca.Views.Pages;
 
-/// <summary>The part of the Layers page that needs the screen: drag and drop, hovering and scrolling.</summary>
+/// <summary>The part of the Layers page that needs the screen: drag and drop, and scrolling.</summary>
 public sealed partial class LayersPage : Page
 {
     private readonly DispatcherTimer _titleTimer = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -143,12 +143,8 @@ public sealed partial class LayersPage : Page
     private async void Pool_Drop(object sender, DragEventArgs e) => await ViewModel.DropOnPoolAsync();
 
     // ------------------------------------------------------------------
-    // Layer hover + delete
+    // Deleting a layer
     // ------------------------------------------------------------------
-
-    private void Layer_PointerEntered(object sender, PointerRoutedEventArgs e) => LayerOf(sender).IsHovered = true;
-
-    private void Layer_PointerExited(object sender, PointerRoutedEventArgs e) => LayerOf(sender).IsHovered = false;
 
     private async void DeleteLayer_Click(object sender, RoutedEventArgs e)
         => await ViewModel.DeleteLayerAsync(LayerOf(sender));

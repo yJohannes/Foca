@@ -148,10 +148,10 @@
     <value>Ei vielä kerroksia. Vedä sovellus yllä olevaan ruutuun.</value>
   </data>
   <data name="OfflineBar.Message" xml:space="preserve">
-    <value>Käynnistä overlay, niin voit katsella ja muokata kerroksiasi.</value>
+    <value>Paina Aloita, niin voit katsella ja muokata kerroksiasi.</value>
   </data>
   <data name="OfflineBar.Title" xml:space="preserve">
-    <value>Overlay ei ole käynnissä.</value>
+    <value>Foca ei ole käynnissä.</value>
   </data>
   <data name="PageHeader.Text" xml:space="preserve">
     <value>Kerrokset</value>

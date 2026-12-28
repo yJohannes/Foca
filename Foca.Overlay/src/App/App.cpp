@@ -7,6 +7,7 @@
 #include "Core/Paths.h"
 #include "Settings/SettingsManager.h"
 #include "GuiLauncher.h"
+#include "TrayTexts.h"
 
 
 namespace Foca
@@ -111,12 +112,25 @@ namespace Foca
 
     void App::SetupTray()
     {
+        // These run on the tray thread, each time the menu opens.
+        const auto text = [this](std::wstring TrayTexts::* which)
+        {
+            return [this, which] { return GetTrayTexts(overlay_controller_.GetLanguage()).*which; };
+        };
+
+        const auto dimming_text = [this]
+        {
+            const auto texts = GetTrayTexts(overlay_controller_.GetLanguage());
+            return overlay_controller_.IsEnabled() ? texts.turn_off : texts.turn_on;
+        };
+
         tray_.SetIcon(::LoadIconW(hinstance_, MAKEINTRESOURCEW(IDI_FOCA)))
             .SetTooltip(L"Foca")
             .SetDefaultAction([this] { OpenSettings(); })
-            .AddItem(L"Settings", [this] { OpenSettings(); })
+            .AddItem(dimming_text, [this] { overlay_controller_.RequestEnabled(!overlay_controller_.IsEnabled()); })
+            .AddItem(text(&TrayTexts::settings), [this] { OpenSettings(); })
             .AddSeparator()
-            .AddItem(L"Quit Foca", [this] { RequestQuit(); });
+            .AddItem(text(&TrayTexts::quit), [this] { RequestQuit(); });
 
         if (!tray_.Start())
         {

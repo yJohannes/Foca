@@ -16,19 +16,29 @@ public sealed class DialogService : IDialogService
     public DialogService(Window window) => _window = window;
 
     public async Task ShowErrorAsync(string title, string message)
+        => await CreateDialog(title, message, closeText: "/MainWindow/ErrorDialogClose").ShowAsync();
+
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText)
+    {
+        var dialog = CreateDialog(title, message, closeText: "/MainWindow/DialogCancel");
+        dialog.PrimaryButtonText = confirmText;
+        dialog.DefaultButton = ContentDialogButton.Close; // so Enter alone changes nothing
+
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    private ContentDialog CreateDialog(string title, string message, string closeText)
     {
         var root = (FrameworkElement)_window.Content;
 
-        var dialog = new ContentDialog
+        return new ContentDialog
         {
             XamlRoot = root.XamlRoot,
             RequestedTheme = root.ActualTheme,
             Title = title,
             Content = message,
-            CloseButtonText = Localizer.Get().GetLocalizedString("/MainWindow/ErrorDialogClose")
+            CloseButtonText = Localizer.Get().GetLocalizedString(closeText)
         };
-
-        await dialog.ShowAsync();
     }
 
     public async Task<string?> PickSaveFileAsync(string suggestedName, string typeName, string extension)

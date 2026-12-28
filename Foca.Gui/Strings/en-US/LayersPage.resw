@@ -148,10 +148,10 @@
     <value>No layers yet. Drag an app into the box above.</value>
   </data>
   <data name="OfflineBar.Message" xml:space="preserve">
-    <value>Start the overlay to see and edit your layers.</value>
+    <value>Press Start to see and edit your layers.</value>
   </data>
   <data name="OfflineBar.Title" xml:space="preserve">
-    <value>Overlay isn't running.</value>
+    <value>Foca isn't running.</value>
   </data>
   <data name="PageHeader.Text" xml:space="preserve">
     <value>Layers</value>

@@ -9,6 +9,7 @@
 
 #include <gtest/gtest.h>
 
+#include "App/TrayTexts.h"
 #include "Overlay/OverlayController.h"
 #include "Overlay/OverlayRpc.h"
 #include "Windowing/Tracking/WindowManager.h"
@@ -31,8 +32,17 @@ namespace
         std::vector<HWND> GetTopLevelWindowsTopToBottom() const override { return {}; }
         bool PlaceWindowAfter(HWND, HWND) override { return true; }
         void FocusWindow(HWND) override {}
-        HMONITOR GetScreen(HWND) const override { return nullptr; }
+        HWND GetWindowBelow(HWND, POINT) const override { return nullptr; }
         std::vector<Screen> GetScreens() const override { return screens_; }
+
+        /// The tests put a second screen at 300. This doesn't use the list of screens, because
+        /// it is called on the window event thread too.
+        HMONITOR GetScreen(HWND hwnd) const override
+        {
+            RECT rect{};
+            ::GetWindowRect(hwnd, &rect);
+            return reinterpret_cast<HMONITOR>(std::intptr_t{ rect.left < 300 ? 1 : 2 });
+        }
 
     private:
         const std::vector<Screen>& screens_;
@@ -333,9 +343,14 @@ TEST_F(OverlayTest, OnlyTheChosenScreensAreDimmed)
     expect_dimmed(FindOverlayAt(0));
     EXPECT_FALSE(::IsWindowVisible(FindOverlayAt(300)));
 
+    // Ctrl+Shift+click is for the program on a screen that isn't dimmed.
+    EXPECT_TRUE(controller_.IsEnabledOnScreenOf(FindOverlayAt(0)));
+    EXPECT_FALSE(controller_.IsEnabledOnScreenOf(FindOverlayAt(300)));
+
     set_undimmed("[]");
     expect_dimmed(FindOverlayAt(0));
     expect_dimmed(FindOverlayAt(300));
+    EXPECT_TRUE(controller_.IsEnabledOnScreenOf(FindOverlayAt(300)));
 }
 
 TEST(Screens, EachHasItsOwnId)
@@ -350,6 +365,44 @@ TEST(Screens, EachHasItsOwnId)
     }
 
     EXPECT_EQ(ids.size(), screens.size());
+}
+
+// Ctrl+Shift+click needs this when the overlay doesn't let clicks through.
+TEST(WindowSystem, FindsTheVisibleWindowBelowAnother)
+{
+    // Outside the screens, so the windows on the desktop don't matter.
+    constexpr int left = -30000;
+
+    const auto create = [](int x, DWORD ex_style = 0)
+    {
+        return ::CreateWindowExW(
+            WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | ex_style, L"Static", L"Foca test", WS_POPUP,
+            x, left, 10, 10, nullptr, nullptr, nullptr, nullptr);
+    };
+
+    const HWND top = create(left);
+    const HWND hidden = create(left);
+    const HWND click_through = create(left, WS_EX_TRANSPARENT | WS_EX_LAYERED);
+    const HWND beside = create(left + 20);
+    const HWND below = create(left);
+
+    for (const HWND hwnd : { top, click_through, beside, below })
+        ::ShowWindow(hwnd, SW_SHOWNA);
+
+    HWND above = top;
+
+    for (const HWND hwnd : { hidden, click_through, beside, below })
+    {
+        ::SetWindowPos(hwnd, above, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        above = hwnd;
+    }
+
+    const Win32WindowSystem windows;
+    EXPECT_EQ(windows.GetWindowBelow(top, { left + 5, left + 5 }), below);
+    EXPECT_EQ(windows.GetWindowBelow(below, { left + 5, left + 5 }), nullptr);
+
+    for (const HWND hwnd : { top, hidden, click_through, beside, below })
+        ::DestroyWindow(hwnd);
 }
 
 TEST_F(OverlayTest, WindowsCannotMoveTheOverlay)
@@ -432,6 +485,55 @@ TEST_F(OverlayTest, TheGuiIsToldWhenFocaQuits)
 
         EXPECT_EQ(message.at("method"), expected.at("method"));
         EXPECT_EQ(message.at("params"), expected.at("params"));
+    });
+}
+
+TEST_F(OverlayTest, TheTrayMenuFollowsTheLanguage)
+{
+    const auto settings_text = [this] { return Foca::GetTrayTexts(controller_.GetLanguage()).settings; };
+    EXPECT_EQ(settings_text(), L"Settings");
+
+    RunWith([](Client& gui)
+    {
+        gui.Call("settings.apply", Json::parse(R"([ { "system": { "language": "fi-FI" } } ])"));
+    });
+
+    EXPECT_EQ(settings_text(), L"Asetukset");
+}
+
+TEST_F(OverlayTest, TheGuiTurnsTheDimmingOnAndOffAndIsTold)
+{
+    const Json expected = Foca::Tests::Contract::Read("rpc.json").at("notifications").at(2);
+
+    RunWith([&](Client& gui)
+    {
+        // Returns what dimming.changed said. It can arrive before the reply.
+        const auto set = [&](bool on)
+        {
+            const Json call{ { "jsonrpc", "2.0" }, { "id", 1 }, { "method", "dimming.set" }, { "params", { on } } };
+            gui.Send(Foca::Tests::Frame(call.dump()));
+
+            bool replied = false;
+            Json changed;
+
+            while (!replied || changed.is_null())
+            {
+                const Json message = gui.Receive();
+
+                if (message.contains("id"))
+                    replied = true;
+                else if (message.at("method") == expected.at("method"))
+                    changed = message.at("params");
+            }
+
+            return changed;
+        };
+
+        EXPECT_EQ(gui.Call("dimming.get").at("result"), true);
+
+        EXPECT_EQ(set(false), expected.at("params"));
+        EXPECT_EQ(gui.Call("dimming.get").at("result"), false);
+        EXPECT_EQ(set(true), Json::array({ true }));
     });
 }
 
