@@ -46,6 +46,9 @@ namespace Foca::Overlay
         /// @return false if the user turned the dimming off. Can be called on any thread.
         bool IsEnabled() const { return enabled_; }
 
+        /// The language setting. Can be called on any thread.
+        std::string GetLanguage() const;
+
         /// Turns the dimming on or off soon, on the window's thread. The layers are kept.
         /// Can be called on any thread.
         /// @return false if it is closed already.
@@ -75,6 +78,7 @@ namespace Foca::Overlay
         void SetEnabled(bool enabled);
 
         void ApplyHotkeys();
+        void ApplyLanguage();
         void ApplyQueuedSettingsPatches();
 
         struct ScreenOverlay
@@ -100,6 +104,10 @@ namespace Foca::Overlay
         Foca::Settings::AppSettings settings_; // window thread only, so it needs no lock
         std::atomic<bool> enabled_ = true; // changed only on the window thread
         std::function<void(bool)> on_enabled_changed_;
+
+        // A copy of the setting for other threads.
+        mutable std::mutex language_mutex_;
+        std::string language_;
 
         // Changes from other threads, waiting for the window thread.
         std::mutex queue_mutex_;

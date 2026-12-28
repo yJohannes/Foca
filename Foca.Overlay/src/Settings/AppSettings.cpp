@@ -60,6 +60,7 @@ namespace Foca::Settings
     void from_json(const json& j, SystemSettings& s)
     {
         JsonReader::ReadSection(j, "hotkeys", s.hotkeys);
+        JsonReader::Read(j, "language", s.language);
     }
 
     void from_json(const json& j, OverlaySettings& s)

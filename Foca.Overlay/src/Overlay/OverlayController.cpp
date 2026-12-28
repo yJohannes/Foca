@@ -49,6 +49,7 @@ namespace Foca::Overlay
         window_manager_.SetOpenWindowsChangedCallback([this] { control_.RequestUpdate(); });
 
         ApplyHotkeys();
+        ApplyLanguage();
         UpdateVisibility(); // Last, so the overlays appear in the right place.
 
         return true;
@@ -245,6 +246,18 @@ namespace Foca::Overlay
         control_.SetHotkey(ToggleLayer, settings_.system.hotkeys.toggle_layer, "toggle layer");
     }
 
+    void OverlayController::ApplyLanguage()
+    {
+        std::lock_guard lock(language_mutex_);
+        language_ = settings_.system.language;
+    }
+
+    std::string OverlayController::GetLanguage() const
+    {
+        std::lock_guard lock(language_mutex_);
+        return language_;
+    }
+
     void OverlayController::ApplyQueuedSettingsPatches()
     {
         std::vector<Foca::Settings::json> patches;
@@ -281,5 +294,8 @@ namespace Foca::Overlay
 
         if (hotkeys_changed)
             ApplyHotkeys();
+
+        if (settings_.system.language != before.system.language)
+            ApplyLanguage();
     }
 }

@@ -23,7 +23,9 @@ namespace
         // The overlay doesn't support this hotkey yet. Remove this line when it does.
         hotkeys.erase("toggle_click_through");
 
-        return { { "overlay", settings.at("overlay") }, { "system", { { "hotkeys", hotkeys } } } };
+        return {
+            { "overlay", settings.at("overlay") },
+            { "system", { { "hotkeys", hotkeys }, { "language", settings.at("system").at("language") } } } };
     }
 }
 

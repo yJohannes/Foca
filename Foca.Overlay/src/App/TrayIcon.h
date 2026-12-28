@@ -21,9 +21,9 @@ namespace Foca
     //   TrayIcon tray;
     //   tray.SetIcon(hIcon);
     //   tray.SetTooltip(L"Foca");
-    //   tray.AddItem(L"Settings",  [] { ... });
+    //   tray.AddItem([] { return L"Settings"; },  [] { ... });
     //   tray.AddSeparator();
-    //   tray.AddItem(L"Quit Foca", [] { ... });
+    //   tray.AddItem([] { return L"Quit Foca"; }, [] { ... });
     //   tray.Start();            // spawns its own thread with a message loop
     //   ...
     //   tray.Stop();             // (also called by the destructor)
@@ -34,6 +34,7 @@ namespace Foca
     class TrayIcon {
     public:
         using Action = std::function<void()>;
+        using Text   = std::function<std::wstring()>;  // asked each time the menu opens
 
         TrayIcon();
         ~TrayIcon();
@@ -45,7 +46,7 @@ namespace Foca
         TrayIcon& SetIcon(HICON icon);                 // not owned; must outlive the tray
         TrayIcon& SetTooltip(std::wstring tooltip);
         TrayIcon& SetDefaultAction(Action action);     // left click / Enter on the icon
-        TrayIcon& AddItem(std::wstring text, Action action);
+        TrayIcon& AddItem(Text text, Action action);
         TrayIcon& AddSeparator();
 
         bool Start();   // returns false if the window/icon could not be created
@@ -53,7 +54,7 @@ namespace Foca
 
     private:
         struct Item {
-            std::wstring text;
+            Text         text;
             Action       action;
             bool         separator = false;
         };

@@ -9,6 +9,7 @@
 
 #include <gtest/gtest.h>
 
+#include "App/TrayTexts.h"
 #include "Overlay/OverlayController.h"
 #include "Overlay/OverlayRpc.h"
 #include "Windowing/Tracking/WindowManager.h"
@@ -472,6 +473,19 @@ TEST_F(OverlayTest, TheGuiIsToldWhenFocaQuits)
         EXPECT_EQ(message.at("method"), expected.at("method"));
         EXPECT_EQ(message.at("params"), expected.at("params"));
     });
+}
+
+TEST_F(OverlayTest, TheTrayMenuFollowsTheLanguage)
+{
+    const auto settings_text = [this] { return Foca::GetTrayTexts(controller_.GetLanguage()).settings; };
+    EXPECT_EQ(settings_text(), L"Settings");
+
+    RunWith([](Client& gui)
+    {
+        gui.Call("settings.apply", Json::parse(R"([ { "system": { "language": "fi-FI" } } ])"));
+    });
+
+    EXPECT_EQ(settings_text(), L"Asetukset");
 }
 
 TEST_F(OverlayTest, TheGuiTurnsTheDimmingOnAndOffAndIsTold)

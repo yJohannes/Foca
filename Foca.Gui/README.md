@@ -50,4 +50,4 @@ Settings and logs are stored in `%LocalAppData%\Foca`. For the installed app, Wi
 
 ## Adding texts
 
-Add each text to the same file under both `Strings/en-US` and `Strings/fi-FI`. A new file must also be added to the list in `src/Services/LocalizationService.cs`. The tests check both.
+Add each text to the same file under both `Strings/en-US` and `Strings/fi-FI`. A new file must also be added to the list in `src/Services/LocalizationService.cs`. The tests check both. The texts of the tray menu are in the overlay, in `src/App/TrayTexts.cpp`.

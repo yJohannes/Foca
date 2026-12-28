@@ -93,6 +93,7 @@ namespace Foca::Settings
     struct SystemSettings
     {
         HotkeySettings hotkeys;
+        std::string language = "en-US"; // of the tray menu, see GetTrayTexts()
 
         bool operator==(const SystemSettings&) const = default;
     };
@@ -123,7 +124,7 @@ namespace Foca::Settings
     // Writing is only for the tests and the log. A missing hotkey is written as null.
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(Hotkey, ctrl, shift, alt, win, key)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(HotkeySettings, quit, toggle_overlay, toggle_layer)
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(SystemSettings, hotkeys)
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(SystemSettings, hotkeys, language)
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_ONLY_SERIALIZE(
         OverlaySettings,
         backdrop_material, acrylic_opacity, overlay_opacity, theme,

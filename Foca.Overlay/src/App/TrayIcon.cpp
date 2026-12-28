@@ -50,7 +50,7 @@ namespace Foca
     TrayIcon& TrayIcon::SetTooltip(std::wstring tip)   { tooltip_ = std::move(tip); return *this; }
     TrayIcon& TrayIcon::SetDefaultAction(Action a)     { default_action_ = std::move(a); return *this; }
 
-    TrayIcon& TrayIcon::AddItem(std::wstring text, Action action)
+    TrayIcon& TrayIcon::AddItem(Text text, Action action)
     {
         items_.push_back({ std::move(text), std::move(action), false });
         return *this;
@@ -170,7 +170,7 @@ namespace Foca
                 ::AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
             else
                 ::AppendMenuW(menu, MF_STRING, first_cmd_id + static_cast<UINT>(i),
-                            items_[i].text.c_str());
+                            items_[i].text().c_str());
         }
 
         // Required so the menu dismisses when the user clicks elsewhere.

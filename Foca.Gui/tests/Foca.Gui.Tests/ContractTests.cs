@@ -90,6 +90,7 @@ public class ContractTests
 
         AssertSame(Custom["overlay"], everything["overlay"]);
         AssertSame(Custom["system"]!["hotkeys"], everything["system"]!["hotkeys"]);
+        AssertSame(Custom["system"]!["language"], everything["system"]!["language"]);
     }
 
     [Fact]
